@@ -3,15 +3,16 @@
 //
 // Performance work in general form: measure, fix the largest consumer, measure again. Each round keeps the
 // smallest set of heaviest items that holds 80% of what the previous round kept, until about 1% of the items
-// remain or a cut stops shrinking the set. If the first cut keeps more than half the items, the measure is
-// flat: no few items dominate it, and fixing them one by one will not move it. Design: docs/hotspots/design.md.
+// remain or the next cut is no more concentrated than equal weights. If the first cut keeps more than half the
+// items, the measure is flat: no few items dominate it, and fixing them one by one will not move it.
+// Design: docs/hotspots/design.md.
 //
 //   node scripts/hotspots.ts [churn|fixes|lines] [--since <date>] [--max-files N] [-- <git pathspec>...]
 //   node scripts/hotspots.ts --input <file|-> [--sep <s>]      # `key number` lines, or a .cpuprofile
 //   common: [--depth N | --leaf] [--share 0.8] [--target 0.01] [--top 20] [--json]
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs as parseFlags } from 'node:util';
@@ -20,13 +21,15 @@ export interface Item { key: string; weight: number }
 export interface Round { kept: number; itemShare: number; weightShare: number }
 /** `stopped` is the cut that was refused because it was no more concentrated than equal weights. */
 export interface Cut { items: number; total: number; rounds: Round[]; stopped?: Round; flat: boolean; focus: Item[] }
+export interface Measured { items: Item[]; notes: string[] }
 
-export const DEFAULT_SHARE = 0.8;
-export const DEFAULT_TARGET = 0.01;
+const DEFAULT_SHARE = 0.8;
+const DEFAULT_TARGET = 0.01;
 const FLAT_SHARE = 0.5;
 const EPSILON = 1e-9;
 
 const sum = (list: Item[]): number => list.reduce((total, item) => total + item.weight, 0);
+const toItems = (totals: Map<string, number>): Item[] => [...totals].map(([key, weight]) => ({ key, weight }));
 const heaviestFirst = (a: Item, b: Item): number => b.weight - a.weight || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
 /** The smallest heaviest-first prefix of `sorted` that holds at least `share` of its weight. */
@@ -73,11 +76,13 @@ export function cutRounds(input: Item[], share = DEFAULT_SHARE, target = DEFAULT
 // ── Input: `key number` lines and grouping ──────────────────────────────────────────────────────────
 
 const WEIGHT_LINE = /^(.*\S)\s+(\S+)\s*$/;
+// `# note` and a bare `#` are comments; `#build 12` is a key that starts with #.
+const COMMENT = /^\s*#(\s|$)/;
 
-/** One item per `key number` line (folded stacks, `path<TAB>ms`, …); blank and `#` lines are skipped. */
+/** One item per `key number` line (folded stacks, `path<TAB>ms`, …); blank and comment lines are skipped. */
 export function parseWeights(text: string): Item[] {
   return text.split('\n').flatMap((line, index) => {
-    if (!line.trim() || line.trimStart().startsWith('#')) return [];
+    if (!line.trim() || COMMENT.test(line)) return [];
     const match = WEIGHT_LINE.exec(line);
     const weight = match ? Number(match[2]) : NaN;
     if (!match || !Number.isFinite(weight) || weight < 0) throw new Error(`line ${index + 1}: expected "<key> <non-negative number>"`);
@@ -101,17 +106,21 @@ export function group(items: Item[], { sep, depth, leaf }: Grouping): Item[] {
   };
   const totals = new Map<string, number>();
   for (const item of items) totals.set(keyOf(item.key), (totals.get(keyOf(item.key)) ?? 0) + item.weight);
-  return [...totals].map(([key, weight]) => ({ key, weight }));
+  return toItems(totals);
+}
+
+function groupingLabel({ sep, depth, leaf }: Grouping): string {
+  if (leaf) return `last segment of "${sep}"`;
+  if (depth !== undefined) return `first ${plural(depth, 'segment')} of "${sep}"`;
+  return 'full key';
 }
 
 // ── Input: .cpuprofile (node --cpu-prof, Chrome DevTools) ───────────────────────────────────────────
 
 interface CallFrame { functionName: string; url: string; lineNumber: number }
 interface ProfileNode { id: number; callFrame: CallFrame; hitCount?: number; children?: number[] }
-interface Profile { nodes: ProfileNode[]; samples?: number[]; timeDeltas?: number[] }
-export interface Measured { items: Item[]; notes: string[] }
+interface Profile { nodes: ProfileNode[]; startTime?: number; endTime?: number; samples?: number[]; timeDeltas?: number[] }
 
-const ROOT_FRAME = '(root)';
 const IDLE_FRAME = '(idle)';
 const MICROSECONDS_PER_MS = 1000;
 
@@ -133,17 +142,46 @@ function frameLabel({ functionName, url, lineNumber }: CallFrame, cwd: string): 
   return `${name} ${path.replaceAll(';', '_')}:${lineNumber + 1}`;
 }
 
-/** Self time per node: sample time deltas when recorded, otherwise hit counts. */
-function selfWeights(profile: Profile, notes: string[]): { self: Map<number, number>; unit: string } {
+/** Sample i lasts until sample i+1 (DevTools' rule): `timeDeltas[i + 1]`, and the last one until `endTime`. */
+function sampleDurations({ startTime, endTime, timeDeltas }: Profile & { timeDeltas: number[] }): number[] {
+  const lastAt = (startTime ?? 0) + timeDeltas.reduce((total, delta) => total + delta, 0);
+  return timeDeltas.map((_, i) => i + 1 < timeDeltas.length ? timeDeltas[i + 1] : Math.max(0, (endTime ?? lastAt) - lastAt));
+}
+
+interface Weights { self: Map<number, number>; unit: string }
+
+function countSamples(samples: number[], weightOf: (i: number) => number): Map<number, number> {
   const self = new Map<number, number>();
+  samples.forEach((id, i) => self.set(id, (self.get(id) ?? 0) + weightOf(i)));
+  return self;
+}
+
+/** Self time per node: sample durations when recorded, else one per sample, else hit counts. */
+function selfWeights(profile: Profile, notes: string[]): Weights {
   const { samples, timeDeltas } = profile;
   if (samples?.length && timeDeltas?.length === samples.length) {
-    samples.forEach((id, i) => self.set(id, (self.get(id) ?? 0) + timeDeltas[i] / MICROSECONDS_PER_MS));
-    return { self, unit: 'ms' };
+    const durations = sampleDurations({ ...profile, timeDeltas });
+    return { self: countSamples(samples, i => durations[i] / MICROSECONDS_PER_MS), unit: 'ms' };
   }
-  notes.push('the profile has no sample timings: weights are sample counts, not ms');
-  for (const node of profile.nodes) self.set(node.id, node.hitCount ?? 0);
-  return { self, unit: 'samples' };
+  if (samples?.length) {
+    notes.push(`${timeDeltas ? 'timeDeltas do not match samples' : 'the profile has no sample timings'}: weights are sample counts, not ms`);
+    return { self: countSamples(samples, () => 1), unit: 'samples' };
+  }
+  if (!profile.nodes.some(node => node.hitCount !== undefined)) throw new Error('not a .cpuprofile: no samples or hit counts, so the measure is unknown');
+  notes.push('the profile has no samples: weights are hit counts, not ms');
+  return { self: new Map(profile.nodes.map(node => [node.id, node.hitCount ?? 0])), unit: 'samples' };
+}
+
+/** Frame labels from the root's child down to `id`; the parentless root itself is not a frame. */
+function stackOf(id: number, byId: Map<number, ProfileNode>, parent: Map<number, number>, cwd: string): string[] {
+  const frames: string[] = [];
+  const seen = new Set<number>();
+  for (let at = id; parent.has(at); at = parent.get(at)!) {
+    if (seen.has(at)) throw new Error('not a .cpuprofile: a cycle in nodes');
+    seen.add(at);
+    frames.unshift(frameLabel(byId.get(at)!.callFrame, cwd));
+  }
+  return frames;
 }
 
 /** Items are call stacks (root first, `;`-separated) weighted by self time; `(idle)` is excluded. */
@@ -153,83 +191,93 @@ export function readCpuProfile(text: string, cwd: string): Measured {
   const byId = new Map(profile.nodes.map(node => [node.id, node]));
   const parent = new Map<number, number>();
   for (const node of profile.nodes) for (const child of node.children ?? []) parent.set(child, node.id);
-  const stack = (id: number): string[] => {
-    const frames: string[] = [];
-    for (let at: number | undefined = id; at !== undefined; at = parent.get(at)) {
-      const node = byId.get(at);
-      if (node && !(node.callFrame.functionName === ROOT_FRAME && !parent.has(at))) frames.unshift(frameLabel(node.callFrame, cwd));
-    }
-    return frames;
-  };
-  let idle = 0;
-  const totals = new Map<string, number>();
   const { self, unit } = selfWeights(profile, notes);
+  let idle = 0;
+  const items: Item[] = [];
   for (const [id, weight] of self) {
-    const frames = stack(id);
-    if (frames.at(-1) === IDLE_FRAME) { idle += weight; continue; }
-    if (weight > 0 && frames.length) totals.set(frames.join(';'), (totals.get(frames.join(';')) ?? 0) + weight);
+    if (!byId.has(id)) continue;
+    const frames = stackOf(id, byId, parent, cwd);
+    if (frames.at(-1) === IDLE_FRAME) idle += weight;
+    else if (weight > 0 && frames.length) items.push({ key: frames.join(';'), weight });
   }
   if (idle > 0) notes.push(`excluded ${idle.toFixed(1)} ${unit} of ${IDLE_FRAME} (time not spent working)`);
-  return { items: [...totals].map(([key, weight]) => ({ key, weight })), notes };
+  return { items, notes };
 }
 
 // ── Input: git (churn, fixes, lines over tracked files) ─────────────────────────────────────────────
 
-export type GitMeasure = 'churn' | 'fixes' | 'lines';
-export interface GitOptions { root: string; since?: string; maxFiles: number; pathspec: string[] }
+type GitMeasure = 'churn' | 'fixes' | 'lines';
+interface GitOptions { cwd: string; since?: string; maxFiles: number; pathspec: string[] }
+/** GitOptions plus the repository's top directory, which `git log` paths are relative to. */
+interface GitRun extends GitOptions { top: string }
 
-export const DEFAULT_MAX_FILES = 50;
+const DEFAULT_MAX_FILES = 50;
 // Lockfiles change with every dependency bump and would dominate churn without saying anything about the code.
 const LOCKFILE = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|Gemfile\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|composer\.lock|go\.sum|mix\.lock|pubspec\.lock|Podfile\.lock|flake\.lock)$/;
 const FIX_SUBJECT = /^(fix|hotfix|revert)\b/i;
+const SUBJECT_MARK = '\x1e';
 const GIT_BUFFER = 1 << 30;
 
-const git = (root: string, args: string[]): string =>
-  execFileSync('git', ['-C', root, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8', maxBuffer: GIT_BUFFER });
+const git = (cwd: string, args: string[]): string => execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: GIT_BUFFER });
 
-function trackedFiles({ root, pathspec }: GitOptions, notes: string[]): string[] {
-  const all = git(root, ['ls-files', '-z', '--', ...pathspec]).split('\0').filter(Boolean);
+/** Tracked files matching the pathspec (relative to `cwd`), named from the repository root like `git log`. */
+function trackedFiles({ cwd, pathspec }: GitOptions, notes: string[]): string[] {
+  const all = git(cwd, ['ls-files', '-z', '--full-name', '--', ...pathspec]).split('\0').filter(Boolean);
   const kept = all.filter(file => !LOCKFILE.test(file));
   if (kept.length < all.length) notes.push(`excluded ${all.length - kept.length} lockfile(s)`);
   return kept;
 }
 
-function lineCounts(root: string, files: string[], notes: string[]): Item[] {
-  let binary = 0;
+function lineCounts(top: string, files: string[], notes: string[]): Item[] {
+  let binary = 0, unreadable = 0;
   const items = files.flatMap(file => {
     let content: Buffer;
-    try { content = readFileSync(join(root, file)); } catch { return []; }
+    try { content = readFileSync(join(top, file)); } catch { unreadable++; return []; }
     if (content.includes(0)) { binary++; return []; }
     const text = content.toString('utf8');
     return [{ key: file, weight: text.split('\n').length - (text.endsWith('\n') || !text ? 1 : 0) }];
   });
   if (binary) notes.push(`${binary} binary file(s) are not items`);
+  if (unreadable) notes.push(`${unreadable} tracked path(s) could not be read as files (submodules, directory links, deleted files) and are not items`);
   return items;
 }
 
-function commitCounts(measure: GitMeasure, opts: GitOptions, files: string[], notes: string[]): Item[] {
+/** Commits as [subject, files], from `git log -z`: a subject token starts with SUBJECT_MARK, files follow. */
+function commits(top: string, since: string | undefined): [string, string[]][] {
+  const window = since ? [`--since=${since}`] : [];
+  const out: [string, string[]][] = [];
+  for (const token of git(top, ['log', '--no-merges', '-z', `--format=${SUBJECT_MARK}%s`, '--name-only', ...window]).split('\0')) {
+    if (token.startsWith(SUBJECT_MARK)) out.push([token.slice(1), []]);
+    else if (token && out.length) out.at(-1)![1].push(out.at(-1)![1].length ? token : token.replace(/^\n/, ''));
+  }
+  return out;
+}
+
+/**
+ * Commits per tracked file. Bulk commits are judged by every file they touched, not only files the pathspec
+ * selects, and in `fixes` only fix commits count toward the skipped total.
+ */
+function commitCounts(measure: GitMeasure, opts: GitRun, files: string[], notes: string[]): Item[] {
   const counts = new Map(files.map(file => [file, 0]));
-  const window = opts.since ? [`--since=${opts.since}`] : [];
-  const log = git(opts.root, ['log', '--no-merges', '--format=%x00%s', '--name-only', ...window, '--', ...opts.pathspec]);
   let counted = 0, skipped = 0;
-  for (const record of log.split('\0').slice(1)) {
-    const [subject, ...rest] = record.split('\n');
-    const touched = rest.filter(Boolean);
-    if (touched.length > opts.maxFiles) { skipped++; continue; }
+  for (const [subject, touched] of commits(opts.top, opts.since)) {
     if (measure === 'fixes' && !FIX_SUBJECT.test(subject)) continue;
+    const relevant = touched.filter(file => counts.has(file));
+    if (!relevant.length) continue;
+    if (touched.length > opts.maxFiles) { skipped++; continue; }
     counted++;
-    for (const file of touched) if (counts.has(file)) counts.set(file, counts.get(file)! + 1);
+    for (const file of relevant) counts.set(file, counts.get(file)! + 1);
   }
   notes.push(...historyNotes(measure, opts, counted, skipped));
-  return [...counts].map(([key, weight]) => ({ key, weight }));
+  return toItems(counts);
 }
 
 /** What the commit counts cover, and every way they could undercount. */
-function historyNotes(measure: GitMeasure, opts: GitOptions, counted: number, skipped: number): string[] {
+function historyNotes(measure: GitMeasure, opts: GitRun, counted: number, skipped: number): string[] {
   const notes = [`counted ${counted} ${measure === 'fixes' ? 'fix ' : ''}commit(s)${opts.since ? ` since ${opts.since}` : ''}`];
   if (skipped) notes.push(`skipped ${skipped} commit(s) touching more than ${opts.maxFiles} files (bulk changes; --max-files)`);
   if (measure === 'fixes' && !counted) notes.push('no commit subject starts with fix, hotfix or revert in this window: the fixes measure is unknown, not zero');
-  if (git(opts.root, ['rev-parse', '--is-shallow-repository']).trim() === 'true')
+  if (git(opts.top, ['rev-parse', '--is-shallow-repository']).trim() === 'true')
     notes.push('shallow clone: history is truncated, so churn and fixes undercount (git fetch --unshallow)');
   return notes;
 }
@@ -237,14 +285,15 @@ function historyNotes(measure: GitMeasure, opts: GitOptions, counted: number, sk
 /** Items are tracked files: commits that touched each (churn), fix commits (fixes), or line counts (lines). */
 export function readGit(measure: GitMeasure, opts: GitOptions): Measured {
   const notes: string[] = [];
-  const files = trackedFiles(opts, notes);
-  const items = measure === 'lines' ? lineCounts(opts.root, files, notes) : commitCounts(measure, opts, files, notes);
+  const run: GitRun = { ...opts, top: git(opts.cwd, ['rev-parse', '--show-toplevel']).trim() };
+  const files = trackedFiles(run, notes);
+  const items = measure === 'lines' ? lineCounts(run.top, files, notes) : commitCounts(measure, run, files, notes);
   return { items, notes };
 }
 
 // ── CLI ─────────────────────────────────────────────────────────────────────────────────────────────
 
-export interface Options {
+interface Options {
   measure?: GitMeasure; since?: string; maxFiles: number; pathspec: string[]; input?: string; sep?: string;
   depth?: number; leaf: boolean; share: number; target: number; top: number; json: boolean;
 }
@@ -256,15 +305,13 @@ const FLAGS = {
   depth: { type: 'string' }, leaf: { type: 'boolean' }, share: { type: 'string' }, target: { type: 'string' },
   top: { type: 'string' }, json: { type: 'boolean' },
 } as const;
+type Flags = ReturnType<typeof parseFlags<{ options: typeof FLAGS; allowPositionals: true }>>['values'];
 
-function whole(name: string, text: string | undefined, fallback?: number): number | undefined {
-  if (text === undefined) return fallback;
+function whole(name: string, text: string): number {
   const value = Number(text);
   if (!Number.isInteger(value) || value < 1) throw new Error(`--${name} must be a whole number of 1 or more`);
   return value;
 }
-
-type Flags = ReturnType<typeof parseFlags<{ options: typeof FLAGS; allowPositionals: true }>>['values'];
 
 function checkCombination(values: Flags, positionals: string[], pathspec: string[]): void {
   if (positionals.length > 1 || (positionals[0] && !MEASURES.includes(positionals[0] as GitMeasure)))
@@ -275,11 +322,15 @@ function checkCombination(values: Flags, positionals: string[], pathspec: string
     throw new Error('--since, --max-files and a pathspec apply to git measures only');
 }
 
-const fractionFlag = (name: string, text: string | undefined, fallback: number): number => {
-  const value = text === undefined ? fallback : Number(text);
-  fraction(name, value);
-  return value;
-};
+/** Numeric flags with their defaults; ranges are checked where the values are used (cutRounds, group). */
+function numbers(values: Flags): Pick<Options, 'maxFiles' | 'depth' | 'share' | 'target' | 'top'> {
+  return {
+    maxFiles: whole('max-files', values['max-files'] ?? String(DEFAULT_MAX_FILES)),
+    depth: values.depth === undefined ? undefined : Number(values.depth),
+    share: Number(values.share ?? DEFAULT_SHARE), target: Number(values.target ?? DEFAULT_TARGET),
+    top: whole('top', values.top ?? String(DEFAULT_TOP)),
+  };
+}
 
 /** Parse the command line; throws a usage error naming the bad argument. */
 export function parseArgs(argv: string[]): Options {
@@ -289,10 +340,8 @@ export function parseArgs(argv: string[]): Options {
   checkCombination(values, positionals, pathspec);
   return {
     measure: values.input === undefined ? (positionals[0] as GitMeasure | undefined) ?? 'churn' : undefined,
-    since: values.since, maxFiles: whole('max-files', values['max-files'], DEFAULT_MAX_FILES)!, pathspec,
-    input: values.input, sep: values.sep, depth: whole('depth', values.depth), leaf: values.leaf ?? false,
-    share: fractionFlag('share', values.share, DEFAULT_SHARE), target: fractionFlag('target', values.target, DEFAULT_TARGET),
-    top: whole('top', values.top, DEFAULT_TOP)!, json: values.json ?? false,
+    since: values.since, pathspec, input: values.input, sep: values.sep, leaf: values.leaf ?? false,
+    json: values.json ?? false, ...numbers(values),
   };
 }
 
@@ -300,6 +349,7 @@ export interface Source { source: string; grouping: string; notes: string[] }
 
 const PERCENT = 100;
 const percent = (share: number): string => `${(share * PERCENT).toFixed(1)}%`;
+const SHARE_WIDTH = percent(1).length;
 const amount = (weight: number): string => Number.isInteger(weight) ? String(weight) : weight.toFixed(1);
 const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -314,11 +364,10 @@ export function report({ source, grouping, notes }: Source, cut: Cut, top: numbe
     + 'no more concentrated than equal weights');
   if (cut.flat) lines.push('flat: the first cut keeps more than half the items, so no few items dominate this measure. '
     + 'Try a coarser grouping (--depth) or a different measure before fixing items one by one.');
-  const held = cut.focus.reduce((total, item) => total + item.weight, 0) / cut.total;
-  lines.push(`focus (${plural(cut.focus.length, 'item')}, ${percent(held)} of the measure):`);
-  const width = Math.max(...cut.focus.slice(0, top).map(item => amount(item.weight).length));
-  for (const item of cut.focus.slice(0, top))
-    lines.push(`  ${amount(item.weight).padStart(width)}  ${percent(item.weight / cut.total).padStart('100.0%'.length)}  ${item.key}`);
+  lines.push(`focus (${plural(cut.focus.length, 'item')}, ${percent(sum(cut.focus) / cut.total)} of the measure):`);
+  const shown = cut.focus.slice(0, top);
+  const width = Math.max(...shown.map(item => amount(item.weight).length));
+  for (const item of shown) lines.push(`  ${amount(item.weight).padStart(width)}  ${percent(item.weight / cut.total).padStart(SHARE_WIDTH)}  ${item.key}`);
   if (cut.focus.length > top) lines.push(`  ... and ${cut.focus.length - top} more (--top)`);
   return lines.join('\n');
 }
@@ -327,24 +376,32 @@ const GIT_SOURCES: Record<GitMeasure, string> = {
   churn: 'commits per tracked file', fixes: 'fix commits per tracked file', lines: 'lines per tracked file',
 };
 
-function measure(options: Options, cwd: string): Measured & { source: string } {
-  if (options.measure) return { ...readGit(options.measure, { root: cwd, ...options }), source: `${options.measure} (${GIT_SOURCES[options.measure]})` };
-  const text = readFileSync(options.input === '-' ? 0 : options.input!, 'utf8');
-  if (options.input!.endsWith('.cpuprofile')) return { ...readCpuProfile(text, cwd), source: `${options.input} (self time per call stack)` };
-  return { items: parseWeights(text), notes: [], source: options.input === '-' ? 'stdin' : options.input! };
+/** Read the chosen source; `sep` is set where the source fixes it (stacks in a .cpuprofile). */
+function measure(options: Options, cwd: string): Measured & { source: string; sep?: string } {
+  const { measure: gitMeasure, input, since, maxFiles, pathspec } = options;
+  if (gitMeasure) return { ...readGit(gitMeasure, { cwd, since, maxFiles, pathspec }), source: `${gitMeasure} (${GIT_SOURCES[gitMeasure]})` };
+  const path = input!;
+  const text = readFileSync(path === '-' ? 0 : path, 'utf8');
+  if (path.endsWith('.cpuprofile')) return { ...readCpuProfile(text, cwd), source: `${path} (self time per call stack)`, sep: ';' };
+  return { items: parseWeights(text), notes: [], source: path === '-' ? 'stdin' : path };
 }
 
-export function main(argv: string[], cwd = process.cwd()): string {
+function main(argv: string[], cwd = process.cwd()): string {
   const options = parseArgs(argv);
-  const { items, notes, source } = measure(options, cwd);
-  const sep = options.sep ?? (options.input?.endsWith('.cpuprofile') ? ';' : defaultSep(items));
-  const grouping = options.leaf ? `last segment of "${sep}"` : options.depth ? `first ${plural(options.depth, 'segment')} of "${sep}"` : 'full key';
-  const cut = cutRounds(group(items, { sep, depth: options.depth, leaf: options.leaf }), options.share, options.target);
-  if (options.json) return JSON.stringify({ source, grouping, notes, ...cut }, null, 2);
-  return report({ source, grouping, notes }, cut, options.top);
+  const measured = measure(options, cwd);
+  const grouping: Grouping = { sep: options.sep ?? measured.sep ?? defaultSep(measured.items), depth: options.depth, leaf: options.leaf };
+  const cut = cutRounds(group(measured.items, grouping), options.share, options.target);
+  const source: Source = { source: measured.source, grouping: groupingLabel(grouping), notes: measured.notes };
+  return options.json ? JSON.stringify({ ...source, ...cut }, null, 2) : report(source, cut, options.top);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+/** True when this file is the entry point; compares real paths so spaces and symlinks in the path work. */
+function isEntryPoint(): boolean {
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; } // no script path (a REPL or eval): imported, not run
+}
+
+if (isEntryPoint()) {
   try { console.log(main(process.argv.slice(2))); }
   catch (error) { console.error(`hotspots: ${error instanceof Error ? error.message : String(error)}`); process.exitCode = 1; }
 }

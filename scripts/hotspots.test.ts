@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cutRounds, defaultSep, group, parseArgs, parseWeights, readCpuProfile, readGit, report, type Item } from './hotspots.ts';
 
+const asMap = (list: Item[]) => Object.fromEntries(list.map(i => [i.key, i.weight]));
 const items = (weights: number[]): Item[] => weights.map((weight, i) => ({ key: `k${String(i).padStart(3, '0')}`, weight }));
 
 // ── Slice 1: cut rounds ─────────────────────────────────────────────────────────────────────────────
@@ -91,6 +92,7 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
   assert.deepEqual(parsed, [
     { key: 'a/b.ts', weight: 10 }, { key: 'main;parse;lex', weight: 2.5 }, { key: 'tokenize src/lex.ts:40', weight: 3 },
   ]);
+  assert.deepEqual(parseWeights('#\n# comment 5\n#build 12'), [{ key: '#build', weight: 12 }]);
   assert.throws(() => parseWeights('ok 1\nnokey'), /line 2/);
   assert.throws(() => parseWeights('x -1'), /line 1/);
   assert.throws(() => parseWeights('x NaN'), /line 1/);
@@ -99,7 +101,6 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
 }
 {
   const files: Item[] = [{ key: 'a/b/c.ts', weight: 1 }, { key: 'a/b/d.ts', weight: 2 }, { key: 'a/e.ts', weight: 4 }, { key: 'f.ts', weight: 8 }];
-  const asMap = (list: Item[]) => Object.fromEntries(list.map(i => [i.key, i.weight]));
   assert.deepEqual(asMap(group(files, { sep: '/' })), asMap(files));
   assert.deepEqual(asMap(group(files, { sep: '/', depth: 1 })), { a: 7, 'f.ts': 8 });
   assert.deepEqual(asMap(group(files, { sep: '/', depth: 2 })), { 'a/b': 3, 'a/e.ts': 4, 'f.ts': 8 });
@@ -124,9 +125,10 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
       { id: 5, callFrame: frame('(garbage collector)') },
       { id: 6, callFrame: frame('a;b', 'node:internal/x', 9) },
     ],
+    // Sample i lasts until sample i+1, and the last until endTime: 1000, 1000, 500, 4000, 250, 250 µs.
     startTime: 0, endTime: 7000,
     samples: [3, 3, 2, 4, 5, 6],
-    timeDeltas: [1000, 1000, 500, 4000, 250, 250],
+    timeDeltas: [0, 1000, 1000, 500, 4000, 250],
   };
   const { items: stacks, notes } = readCpuProfile(JSON.stringify(profile), '/work');
   assert.deepEqual(Object.fromEntries(stacks.map(i => [i.key, i.weight])), {
@@ -137,13 +139,24 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
   });
   assert.ok(notes.some(n => /excluded 4\.0 ms of \(idle\)/.test(n)), notes.join('\n'));
 
-  // No sample timings: fall back to hit counts and say the unit changed.
+  // No samples: fall back to hit counts and say the unit changed.
   const counts = readCpuProfile(JSON.stringify({ nodes: [
     { id: 1, callFrame: frame('(root)'), children: [2] },
     { id: 2, callFrame: frame('work', 'file:///work/w.js', 0), hitCount: 7 },
   ] }), '/work');
   assert.deepEqual(counts.items, [{ key: 'work w.js:1', weight: 7 }]);
-  assert.ok(counts.notes.some(n => /sample counts/.test(n)));
+  assert.ok(counts.notes.some(n => /hit counts/.test(n)));
+
+  // Samples whose timings do not line up count one per sample, never a silent zero.
+  const two = { nodes: [{ id: 1, callFrame: frame('(root)'), children: [2] }, { id: 2, callFrame: frame('work', 'file:///work/w.js', 0) }] };
+  const mismatched = readCpuProfile(JSON.stringify({ ...two, samples: [2, 2], timeDeltas: [1] }), '/work');
+  assert.deepEqual(mismatched.items, [{ key: 'work w.js:1', weight: 2 }]);
+  assert.ok(mismatched.notes.some(n => /do not match/.test(n)));
+  // Neither samples nor hit counts: the measure is unknown, so refuse rather than report zero.
+  assert.throws(() => readCpuProfile(JSON.stringify(two), '/work'), /unknown/);
+  // A cycle in children is malformed input, not an endless walk.
+  const cyclic = { nodes: [{ id: 1, callFrame: frame('a'), children: [2] }, { id: 2, callFrame: frame('b'), children: [1] }], samples: [1], timeDeltas: [5] };
+  assert.throws(() => readCpuProfile(JSON.stringify(cyclic), '/work'), /cycle/);
 
   assert.throws(() => readCpuProfile('{"nodes": 3}', '/work'), /cpuprofile/);
   assert.throws(() => readCpuProfile('not json', '/work'), /cpuprofile/);
@@ -173,8 +186,7 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
     commit('Revert "something"', { 'a.ts': 'a\n2\n3\n' });
     commit('feat: d', { 'd.ts': 'd\n' });
     commit('chore: drop d', { 'd.ts': null });
-    const opts = { root, maxFiles: 3, pathspec: [] as string[] };
-    const asMap = (list: Item[]) => Object.fromEntries(list.map(i => [i.key, i.weight]));
+    const opts = { cwd: root, maxFiles: 3, pathspec: [] as string[] };
 
     // Churn: commits per tracked file. The 4-file commit is skipped, lockfiles are excluded, and the deleted
     // d.ts is not an item. Untouched tracked files would still be items with weight 0.
@@ -183,8 +195,13 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
     assert.ok(churn.notes.some(n => /skipped 1 commit/.test(n)), churn.notes.join('\n'));
     assert.ok(churn.notes.some(n => /excluded 1 lockfile/.test(n)));
 
-    // Fixes: only commits whose subject starts with fix, hotfix or revert.
-    assert.deepEqual(asMap(readGit('fixes', opts).items), { 'a.ts': 3, 'b.ts': 1, 'c.ts': 0, 'img.bin': 0 });
+    // Fixes: only commits whose subject starts with fix, hotfix or revert; the skipped bulk commit was not a fix.
+    const fixes = readGit('fixes', opts);
+    assert.deepEqual(asMap(fixes.items), { 'a.ts': 3, 'b.ts': 1, 'c.ts': 0, 'img.bin': 0 });
+    assert.ok(!fixes.notes.some(n => /skipped/.test(n)), fixes.notes.join('\n'));
+
+    // A bulk commit is judged by every file it touched, even when the pathspec selects one of them.
+    assert.deepEqual(asMap(readGit('churn', { ...opts, pathspec: ['a.ts'] }).items), { 'a.ts': 4 });
 
     // Window and pathspec narrow the same way git does.
     assert.deepEqual(asMap(readGit('churn', { ...opts, since: '2026-06-01' }).items), { 'a.ts': 3, 'b.ts': 1, 'c.ts': 0, 'img.bin': 0 });
@@ -202,7 +219,29 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
     // A shallow clone undercounts history and says so.
     const shallow = join(root, 'shallow');
     execFileSync('git', ['clone', '-q', '--depth', '1', `file://${root}`, shallow], { stdio: 'pipe' });
-    assert.ok(readGit('churn', { ...opts, root: shallow }).notes.some(n => /shallow clone/.test(n)));
+    assert.ok(readGit('churn', { ...opts, cwd: shallow }).notes.some(n => /shallow clone/.test(n)));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+{
+  // Paths git would quote, and runs from a subdirectory, still match their commits.
+  const root = mkdtempSync(join(tmpdir(), 'hotspots-paths-'));
+  const git = (args: string[], cwd = root) => execFileSync('git', args, { cwd, stdio: 'pipe', encoding: 'utf8',
+    env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' } });
+  try {
+    git(['init', '-q']);
+    mkdirSync(join(root, 'sub'));
+    for (const file of ['sub/x.ts', 'a"b.ts', 't\tab.ts', 'ü.ts']) writeFileSync(join(root, file), 'x\n');
+    git(['add', '-A']);
+    git(['commit', '-q', '-m', 'feat: add']);
+    const opts = { maxFiles: 50, pathspec: [] as string[] };
+    assert.deepEqual(asMap(readGit('churn', { ...opts, cwd: root }).items), { 'sub/x.ts': 1, 'a"b.ts': 1, 't\tab.ts': 1, 'ü.ts': 1 });
+    assert.deepEqual(asMap(readGit('churn', { ...opts, cwd: join(root, 'sub') }).items), { 'sub/x.ts': 1 });
+    assert.deepEqual(asMap(readGit('lines', { ...opts, cwd: join(root, 'sub') }).items), { 'sub/x.ts': 1 });
+    // A tracked path that cannot be read is reported, not silently dropped.
+    rmSync(join(root, 'ü.ts'));
+    assert.ok(readGit('lines', { ...opts, cwd: root }).notes.some(n => /1 tracked path\(s\) could not be read/.test(n)));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -259,4 +298,15 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
   // A usage error exits 1 with the reason on stderr.
   assert.throws(() => execFileSync(process.execPath, [join(import.meta.dirname, 'hotspots.ts'), 'speed'], { stdio: 'pipe' }),
     (error: { status: number; stderr: Buffer }) => error.status === 1 && /measure/.test(error.stderr.toString()));
+}
+{
+  // The CLI runs from a path with a space in it.
+  const dir = mkdtempSync(join(tmpdir(), 'hotspots cli '));
+  try {
+    copyFileSync(join(import.meta.dirname, 'hotspots.ts'), join(dir, 'h.ts'));
+    const out = execFileSync(process.execPath, [join(dir, 'h.ts'), '--input', '-'], { input: 'a 3\nb 1\n', encoding: 'utf8' });
+    assert.match(out, /^hotspots: stdin/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }

@@ -30,7 +30,7 @@ only when two measures fit and would give different answers.
 | Code to read and maintain | `node scripts/hotspots.ts lines` |
 | CPU time of a Node program | `node --cpu-prof --cpu-prof-dir=<scratch> <entry>`, then `node scripts/hotspots.ts --input <scratch>/<file>.cpuprofile --leaf` |
 | CPU time of a Python program | `py-spy record --format raw -o <scratch>/stacks.txt -- python <entry>`, then `--input <scratch>/stacks.txt --leaf` |
-| CPU time of a native program on Linux | `perf record -g <entry>`, then `perf script \| stackcollapse-perf.pl > <scratch>/stacks.txt` (FlameGraph scripts) |
+| CPU time of a native program on Linux | `perf record -g <entry>`, then `perf script \| stackcollapse-perf.pl > <scratch>/stacks.txt` (FlameGraph scripts), then `--input <scratch>/stacks.txt --leaf` |
 | Anything else (test, CI or build durations, bundle bytes) | Write `key number` lines and pass `--input <file>` (or `-` for stdin) |
 
 - **Git measures:** `--since <date>` sets the window, and a pathspec after `--` narrows or excludes paths,
