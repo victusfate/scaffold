@@ -301,7 +301,7 @@ export function phaseScaffold(rows: ResolverRow[], { fail, warn, MANIFEST, liste
 }
 ```
 
-[`scripts/resolver-phases.ts:202-211`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L202-L211)
+[`scripts/resolver-phases.ts:177-186`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L177-L186)
 
 **Why it matters.** The 'scaffold way' includes adding new files to the manifest. Without this check a new skill could merge into scaffold and never reach a consumer.
 
@@ -328,14 +328,13 @@ export interface PhaseCtx {
   INTERNAL: string;
   STRICT: boolean;
   skillDirs: string[];
-  bundledSkills: Set<string>;
   trackedFiles: string[];
   manifestSet: Set<string>;
   listedInManifest: (p: string) => boolean;
 }
 ```
 
-[`scripts/resolver-phases.ts:12-29`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L29)
+[`scripts/resolver-phases.ts:12-28`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L28)
 
 </details>
 
@@ -386,7 +385,7 @@ export function phaseManifestCompleteness(_rows: ResolverRow[], { fail, MANIFEST
 }
 ```
 
-[`scripts/resolver-phases.ts:235-256`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L235-L256)
+[`scripts/resolver-phases.ts:210-231`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L210-L231)
 
 **Why it matters.** A script or tool added upstream must be classified before the gates pass. This closes the 'added a file but forgot the manifest' gap.
 
@@ -413,19 +412,18 @@ export interface PhaseCtx {
   INTERNAL: string;
   STRICT: boolean;
   skillDirs: string[];
-  bundledSkills: Set<string>;
   trackedFiles: string[];
   manifestSet: Set<string>;
   listedInManifest: (p: string) => boolean;
 }
 ```
 
-[`scripts/resolver-phases.ts:12-29`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L29)
+[`scripts/resolver-phases.ts:12-28`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L28)
 
 </details>
 
 <details>
-<summary><code>compileIgnore</code> · const · scripts/resolver-phases.ts:213</summary>
+<summary><code>compileIgnore</code> · const · scripts/resolver-phases.ts:188</summary>
 
 Takes a list of path patterns and returns a function that tests whether a repo-relative path matches any of them. A pattern containing `*` is matched as a whole-path glob; any other pattern matches that exact path or anything under it as a directory. It is the same function as compileKeepMatcher from tools/lib/safe-write.ts.
 
@@ -433,12 +431,12 @@ Takes a list of path patterns and returns a function that tests whether a repo-r
 const compileIgnore = compileKeepMatcher;
 ```
 
-[`scripts/resolver-phases.ts:213`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L213)
+[`scripts/resolver-phases.ts:188`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L188)
 
 </details>
 
 <details>
-<summary><code>groupByTopDir</code> · function · scripts/resolver-phases.ts:218</summary>
+<summary><code>groupByTopDir</code> · function · scripts/resolver-phases.ts:193</summary>
 
 Takes a list of repo-relative file paths and returns a Map that groups them by their first directory segment with a trailing slash (for example `packages/`). A file at the repo root is keyed by its own name.
 
@@ -456,7 +454,7 @@ function groupByTopDir(files: string[]): Map<string, string[]> {
 }
 ```
 
-[`scripts/resolver-phases.ts:218-226`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L218-L226)
+[`scripts/resolver-phases.ts:193-201`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L193-L201)
 
 </details>
 

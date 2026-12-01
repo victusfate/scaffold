@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseResolverRows, parseBundledRows } from '../tools/lib/resolver-parse.ts';
+import { parseResolverRows } from '../tools/lib/resolver-parse.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RESOLVER = join(ROOT, '.claude', 'skills', 'RESOLVER.md');
@@ -28,25 +28,19 @@ function pad(name: string, col: number): string {
   return name + ' '.repeat(Math.max(2, col - name.length));
 }
 
-function generateInvocation(rows: SkillRow[], bundled: SkillRow[]): string {
+function generateInvocation(rows: SkillRow[]): string {
   const list = rows.map(r => `\`/${r.skill}\``).join(', ');
-  let out = `Skills can be invoked individually: ${list}.`;
-  out += '\n\nIn Codex, use `$skill-name` or `/skills` to select these workflows from `.agents/skills`. '
+  return `Skills can be invoked individually: ${list}.`
+    + '\n\nIn Codex, use `$skill-name` or `/skills` to select these workflows from `.agents/skills`. '
     + 'See [Codex support](codex.md) for setup and client-specific behavior.';
-  if (bundled.length) {
-    const blist = bundled.map(b => `\`${b.skill}\``).join(', ');
-    out += `\n\nBundled skills (self-contained upstream Agent Skills): ${blist}.`;
-  }
-  return out;
 }
 
-function generateStructure(rows: SkillRow[], bundled: SkillRow[]): string {
+function generateStructure(rows: SkillRow[]): string {
   // Compute alignment column per section (longest entry + 2 spaces before #)
   const col = (names: string[]): number => Math.max(...names.map(n => n.length)) + 2;
 
   const claudeCol = col([
     ...rows.map(r => `    ${r.skill}/SKILL.md`),
-    ...bundled.map(b => `    ${b.skill}/SKILL.md`),
     '    RESOLVER.md',
   ]);
   const cursorCol = col([...rows.map(r => `    ${r.skill}.mdc`),      '    agents.mdc']);
@@ -55,11 +49,6 @@ function generateStructure(rows: SkillRow[], bundled: SkillRow[]): string {
 
   const claudeSkills = rows.map(r =>
     `${pad(`    ${r.skill}/SKILL.md`, claudeCol)}# ${r.purpose}`
-  ).join('\n');
-
-  // Bundled sources live under .claude/skills/.
-  const bundledSkills = bundled.map(b =>
-    `${pad(`    ${b.skill}/SKILL.md`, claudeCol)}# (bundled) ${b.purpose}`
   ).join('\n');
 
   const cursorSkills = rows.map(r =>
@@ -98,7 +87,7 @@ tools/
 .claude/
   skills/
 ${pad('    RESOLVER.md', claudeCol)}# central routing table — skill → regex → path
-${claudeSkills}${bundled.length ? '\n' + bundledSkills : ''}
+${claudeSkills}
   session-start/
     hook.sh                      # SessionStart hook: fetches origin/main, warns if branch is behind
   read-once/
@@ -156,15 +145,14 @@ if (!existsSync(DOC))      { console.error(`docs/skills.md not found at ${DOC}`)
 
 const rows = parseResolverRows(RESOLVER).map(r => ({ skill: r.name, purpose: r.purpose }));
 if (rows.length === 0) { console.error('No skill rows found in RESOLVER.md'); process.exit(1); }
-const bundled = parseBundledRows(RESOLVER);
 
 const original = readFileSync(DOC, 'utf8');
 let doc = original;
-doc = replaceBetween(doc, 'BEGIN_SKILLS_INVOCATION', 'END_SKILLS_INVOCATION', generateInvocation(rows, bundled));
-doc = replaceBetween(doc, 'BEGIN_SKILLS_STRUCTURE',  'END_SKILLS_STRUCTURE',  generateStructure(rows, bundled));
+doc = replaceBetween(doc, 'BEGIN_SKILLS_INVOCATION', 'END_SKILLS_INVOCATION', generateInvocation(rows));
+doc = replaceBetween(doc, 'BEGIN_SKILLS_STRUCTURE',  'END_SKILLS_STRUCTURE',  generateStructure(rows));
 
 if (original === doc) {
-  console.log(`✓ docs/skills.md sections are up to date — ${rows.length} skills, ${bundled.length} bundled.`);
+  console.log(`✓ docs/skills.md sections are up to date — ${rows.length} skills.`);
   process.exit(0);
 }
 
@@ -174,4 +162,4 @@ if (CHECK) {
 }
 
 writeFileSync(DOC, doc, 'utf8');
-console.log(`✓ docs/skills.md updated — ${rows.length} skills, ${bundled.length} bundled.`);
+console.log(`✓ docs/skills.md updated — ${rows.length} skills.`);
