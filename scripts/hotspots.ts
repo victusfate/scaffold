@@ -30,7 +30,11 @@ const EPSILON = 1e-9;
 
 const sum = (list: Item[]): number => list.reduce((total, item) => total + item.weight, 0);
 const toItems = (totals: Map<string, number>): Item[] => [...totals].map(([key, weight]) => ({ key, weight }));
-const heaviestFirst = (a: Item, b: Item): number => b.weight - a.weight || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+function byKey(a: Item, b: Item): number {
+  if (a.key < b.key) return -1;
+  return a.key > b.key ? 1 : 0;
+}
+const heaviestFirst = (a: Item, b: Item): number => b.weight - a.weight || byKey(a, b);
 
 /** The smallest heaviest-first prefix of `sorted` that holds at least `share` of its weight. */
 function cut(sorted: Item[], share: number): Item[] {
@@ -105,7 +109,10 @@ export function group(items: Item[], { sep, depth, leaf }: Grouping): Item[] {
     return depth === undefined ? key : segments.slice(0, depth).join(sep);
   };
   const totals = new Map<string, number>();
-  for (const item of items) totals.set(keyOf(item.key), (totals.get(keyOf(item.key)) ?? 0) + item.weight);
+  for (const item of items) {
+    const key = keyOf(item.key);
+    totals.set(key, (totals.get(key) ?? 0) + item.weight);
+  }
   return toItems(totals);
 }
 
@@ -192,16 +199,24 @@ export function readCpuProfile(text: string, cwd: string): Measured {
   const parent = new Map<number, number>();
   for (const node of profile.nodes) for (const child of node.children ?? []) parent.set(child, node.id);
   const { self, unit } = selfWeights(profile, notes);
-  let idle = 0;
+  let idle = 0, atRoot = 0;
   const items: Item[] = [];
   for (const [id, weight] of self) {
     if (!byId.has(id)) continue;
     const frames = stackOf(id, byId, parent, cwd);
-    if (frames.at(-1) === IDLE_FRAME) idle += weight;
-    else if (weight > 0 && frames.length) items.push({ key: frames.join(';'), weight });
+    if (!frames.length) atRoot += weight;
+    else if (frames.at(-1) === IDLE_FRAME) idle += weight;
+    else if (weight > 0) items.push({ key: frames.join(';'), weight });
   }
-  if (idle > 0) notes.push(`excluded ${idle.toFixed(1)} ${unit} of ${IDLE_FRAME} (time not spent working)`);
+  notes.push(...exclusionNotes(idle, atRoot, unit));
   return { items, notes };
+}
+
+function exclusionNotes(idle: number, atRoot: number, unit: string): string[] {
+  const notes: string[] = [];
+  if (idle > 0) notes.push(`excluded ${idle.toFixed(1)} ${unit} of ${IDLE_FRAME} (time not spent working)`);
+  if (atRoot > 0) notes.push(`excluded ${atRoot.toFixed(1)} ${unit} sampled at the root node (no function to name)`);
+  return notes;
 }
 
 // ── Input: git (churn, fixes, lines over tracked files) ─────────────────────────────────────────────
@@ -248,7 +263,10 @@ function commits(top: string, since: string | undefined): [string, string[]][] {
   const out: [string, string[]][] = [];
   for (const token of git(top, ['log', '--no-merges', '-z', `--format=${SUBJECT_MARK}%s`, '--name-only', ...window]).split('\0')) {
     if (token.startsWith(SUBJECT_MARK)) out.push([token.slice(1), []]);
-    else if (token && out.length) out.at(-1)![1].push(out.at(-1)![1].length ? token : token.replace(/^\n/, ''));
+    else if (token && out.length) {
+      const files = out.at(-1)![1];
+      files.push(files.length ? token : token.replace(/^\n/, ''));
+    }
   }
   return out;
 }

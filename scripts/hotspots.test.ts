@@ -131,7 +131,7 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
     timeDeltas: [0, 1000, 1000, 500, 4000, 250],
   };
   const { items: stacks, notes } = readCpuProfile(JSON.stringify(profile), '/work');
-  assert.deepEqual(Object.fromEntries(stacks.map(i => [i.key, i.weight])), {
+  assert.deepEqual(asMap(stacks), {
     'main src/app.js:1;lex src/lex.js:40': 2,
     'main src/app.js:1': 0.5,
     '(garbage collector)': 0.25,
@@ -152,6 +152,11 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
   const mismatched = readCpuProfile(JSON.stringify({ ...two, samples: [2, 2], timeDeltas: [1] }), '/work');
   assert.deepEqual(mismatched.items, [{ key: 'work w.js:1', weight: 2 }]);
   assert.ok(mismatched.notes.some(n => /do not match/.test(n)));
+  // Samples without timings count one per sample; samples on the root node are excluded with a note.
+  const untimed = readCpuProfile(JSON.stringify({ ...two, samples: [2, 1, 2] }), '/work');
+  assert.deepEqual(untimed.items, [{ key: 'work w.js:1', weight: 2 }]);
+  assert.ok(untimed.notes.some(n => /no sample timings/.test(n)), untimed.notes.join('\n'));
+  assert.ok(untimed.notes.some(n => /excluded 1\.0 samples sampled at the root/.test(n)), untimed.notes.join('\n'));
   // Neither samples nor hit counts: the measure is unknown, so refuse rather than report zero.
   assert.throws(() => readCpuProfile(JSON.stringify(two), '/work'), /unknown/);
   // A cycle in children is malformed input, not an endless walk.
