@@ -2,8 +2,8 @@
   "title": "Review gates",
   "lede": "How a diff gets reviewed, fixed and verified before merge: two independent reviewers, one fixer, and a receipt so the same code is not checked twice.",
   "detail": "../generated/review-gates.svg",
-  "sources": ["docs/diagrams/src/review-gates.mmd", "skills/code-refiner.md", "AGENTS.md", "docs/agents-detail.md", "skills/audit.md", "skills/simplify.md"],
-  "reviewed": "bf15fa985929",
+  "sources": ["docs/diagrams/src/review-gates.mmd", "skills/code-refiner.md", "AGENTS.md", "docs/agents-detail.md", "skills/simplify.md"],
+  "reviewed": "534903dadba1",
   "lanes": [
     { "id": "review", "name": "Review" },
     { "id": "fix", "name": "Fix" },
@@ -11,7 +11,7 @@
   ],
   "nodes": {
     "gather": { "lane": "review", "name": "Gather the diff", "role": "Collect the branch's diff and the full text of every changed file.",
-      "details": ["The diff is git diff main...HEAD.", "For the whole repo instead of a diff, /audit ranks the worst files first."] },
+      "details": ["The diff is git diff main...HEAD.", "For the whole repo instead of a diff, /simplify --full ranks the worst files first."] },
     "reviewers": { "lane": "review", "name": "Two reviewers", "role": "A correctness reviewer and a structure reviewer read the diff in parallel, without editing.", "link": "../../../skills/code-refiner.md",
       "details": [{ "t": "Correctness: /validate", "more": ["Finds correctness bugs.", "A test weakened to pass counts as a defect."] },
         { "t": "Structure: /simplify", "more": ["Scores the rubric and lists cleanups.", "Checks diff economy and repeated code across files."] },

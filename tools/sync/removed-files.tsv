@@ -80,3 +80,8 @@ skills/voice-chat.md	-	-	2026-11-19	Retire voice-chat (never used; owner: "I gue
 .agents/skills/voice-chat/SKILL.md	-	-	2026-11-19	Retire voice-chat (never used; owner: "I guess I'm just a typer")
 .agent/workflows/voice-chat.md	-	-	2026-11-19	Retire voice-chat (never used; owner: "I guess I'm just a typer")
 scripts/voice/agent.ts	-	-	2026-11-19	Retire voice-chat (never used; owner: "I guess I'm just a typer")
+skills/audit.md	skills/simplify.md	-	2026-12-01	Fold audit into simplify --full (owner: "agree with all recommendations")
+.claude/skills/audit/SKILL.md	.claude/skills/simplify/SKILL.md	-	2026-12-01	Fold audit into simplify --full (owner: "agree with all recommendations")
+.cursor/rules/audit.mdc	.cursor/rules/simplify.mdc	-	2026-12-01	Fold audit into simplify --full (owner: "agree with all recommendations")
+.agents/skills/audit/SKILL.md	.agents/skills/simplify/SKILL.md	-	2026-12-01	Fold audit into simplify --full (owner: "agree with all recommendations")
+.agent/workflows/audit.md	.agent/workflows/simplify.md	-	2026-12-01	Fold audit into simplify --full (owner: "agree with all recommendations")

@@ -67,8 +67,8 @@ The rubric is used at three points in the chain:
 - **`/simplify`** scores the changed files once the slices pass
   (auto-fix in the chain, review mode standalone). All files must reach 10/10
   before a PR is opened, and `create-pr` re-runs it as a gate.
-- **`/audit`** is the standalone counterpart — score any scope of files, ranked
-  worst-first, with `--fix` to apply small fixes in place.
+- **`/simplify --full [path]`** is the standalone survey — score any scope of files,
+  ranked worst-first, with `--fix` to apply small fixes in place.
 
 A mechanical pre-flight runs in CI on every PR via
 [`.github/workflows/quality.yml`](.github/workflows/quality.yml) →

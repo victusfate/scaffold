@@ -5,7 +5,7 @@
 > changing skills. Do not edit the generated blocks below by hand.
 
 <!-- BEGIN_SKILLS_INVOCATION -->
-Skills can be invoked individually: `/loop`, `/feature-chain`, `/co-plan`, `/to-prd`, `/tdd`, `/design-review`, `/skillify`, `/sync-scaffold`, `/create-pr`, `/validate`, `/simplify`, `/code-refiner`, `/prune`, `/pause`, `/resume`, `/save`, `/hoist-skill`, `/protect-branch`, `/frontend-design`, `/mind-meld`, `/modern-web`, `/audit`, `/hotspots`, `/add-linter`, `/dependency-watch`, `/ponytail`, `/diagram`, `/council`, `/statusline`, `/jev-typesafe`, `/queue`, `/deslop`, `/upstream`, `/investigate`, `/qa`, `/gmail-automation`, `/retro`.
+Skills can be invoked individually: `/loop`, `/feature-chain`, `/co-plan`, `/to-prd`, `/tdd`, `/design-review`, `/skillify`, `/sync-scaffold`, `/create-pr`, `/validate`, `/simplify`, `/code-refiner`, `/prune`, `/pause`, `/resume`, `/save`, `/hoist-skill`, `/protect-branch`, `/frontend-design`, `/mind-meld`, `/modern-web`, `/hotspots`, `/add-linter`, `/dependency-watch`, `/ponytail`, `/diagram`, `/council`, `/statusline`, `/jev-typesafe`, `/queue`, `/deslop`, `/upstream`, `/investigate`, `/qa`, `/gmail-automation`, `/retro`.
 
 In Codex, use `$skill-name` or `/skills` to select these workflows from `.agents/skills`. See [Codex support](codex.md) for setup and client-specific behavior.
 
@@ -49,7 +49,7 @@ tools/
     sync-scaffold/SKILL.md     # Bootstrap scaffold into a repo or sync an existing one from upstream
     create-pr/SKILL.md         # Create a PR for the current branch and immediately subscribe to its activity
     validate/SKILL.md          # Validate the current diff for correctness bugs and test-integrity regressions at a configurable effort level
-    simplify/SKILL.md          # Structural-quality review of changed code: score against the rubric, gate at 10/10, and apply reuse/simplification/efficiency/altitude cleanups
+    simplify/SKILL.md          # Structural-quality review of changed code: score against the rubric, gate at 10/10, and apply reuse/simplification/efficiency/altitude cleanups; --full surveys a path or the whole repo ranked worst-first
     code-refiner/SKILL.md      # Composite review-and-fix: parallel validate + simplify reviews, merged findings, then a single serial fixer with re-verify
     prune/SKILL.md             # Run all quality review skills and funnel findings into design→PRD→TDD→PR
     pause/SKILL.md             # Checkpoint the session into git — write a handoff, commit work in flight, and push so any device can resume
@@ -60,7 +60,6 @@ tools/
     frontend-design/SKILL.md   # Create distinctive, production-grade frontend interfaces that avoid generic AI aesthetics
     mind-meld/SKILL.md         # Map a whole repo as drill-down pages (any language, no execution), then record real runs where behavior matters
     modern-web/SKILL.md        # Apply Chrome's Modern Web Guidance before writing or reviewing HTML/CSS/client-side JS — native plugin or package where the harness has one (Claude Code, agy, Codex, pi), else search → retrieve → verify via the npm CLI
-    audit/SKILL.md             # Score source files ranked worst-first across all four rubric dimensions with cited violations
     hotspots/SKILL.md          # Find the ~1% of a project that carries most of a measure (churn, fixes, size, CPU time, durations) by recursive 80/20 cuts, then optionally fix the largest item and re-measure
     add-linter/SKILL.md        # Add linter configs and GitHub Actions workflows for languages detected in the current repo
     dependency-watch/SKILL.md  # Scheduled dependency + runtime vulnerability watch (one issue); `fix` opens the patch PR
@@ -107,7 +106,6 @@ tools/
     frontend-design.mdc   # mirrors frontend-design for Cursor
     mind-meld.mdc         # mirrors mind-meld for Cursor
     modern-web.mdc        # mirrors modern-web for Cursor
-    audit.mdc             # mirrors audit for Cursor
     hotspots.mdc          # mirrors hotspots for Cursor
     add-linter.mdc        # mirrors add-linter for Cursor
     dependency-watch.mdc  # mirrors dependency-watch for Cursor
@@ -135,7 +133,7 @@ tools/
     sync-scaffold/SKILL.md     # Bootstrap scaffold into a repo or sync an existing one from upstream
     create-pr/SKILL.md         # Create a PR for the current branch and immediately subscribe to its activity
     validate/SKILL.md          # Validate the current diff for correctness bugs and test-integrity regressions at a configurable effort level
-    simplify/SKILL.md          # Structural-quality review of changed code: score against the rubric, gate at 10/10, and apply reuse/simplification/efficiency/altitude cleanups
+    simplify/SKILL.md          # Structural-quality review of changed code: score against the rubric, gate at 10/10, and apply reuse/simplification/efficiency/altitude cleanups; --full surveys a path or the whole repo ranked worst-first
     code-refiner/SKILL.md      # Composite review-and-fix: parallel validate + simplify reviews, merged findings, then a single serial fixer with re-verify
     prune/SKILL.md             # Run all quality review skills and funnel findings into design→PRD→TDD→PR
     pause/SKILL.md             # Checkpoint the session into git — write a handoff, commit work in flight, and push so any device can resume
@@ -146,7 +144,6 @@ tools/
     frontend-design/SKILL.md   # Create distinctive, production-grade frontend interfaces that avoid generic AI aesthetics
     mind-meld/SKILL.md         # Map a whole repo as drill-down pages (any language, no execution), then record real runs where behavior matters
     modern-web/SKILL.md        # Apply Chrome's Modern Web Guidance before writing or reviewing HTML/CSS/client-side JS — native plugin or package where the harness has one (Claude Code, agy, Codex, pi), else search → retrieve → verify via the npm CLI
-    audit/SKILL.md             # Score source files ranked worst-first across all four rubric dimensions with cited violations
     hotspots/SKILL.md          # Find the ~1% of a project that carries most of a measure (churn, fixes, size, CPU time, durations) by recursive 80/20 cuts, then optionally fix the largest item and re-measure
     add-linter/SKILL.md        # Add linter configs and GitHub Actions workflows for languages detected in the current repo
     dependency-watch/SKILL.md  # Scheduled dependency + runtime vulnerability watch (one issue); `fix` opens the patch PR
@@ -177,7 +174,7 @@ tools/
     sync-scaffold.md     # Bootstrap scaffold into a repo or sync an existing one from upstream
     create-pr.md         # Create a PR for the current branch and immediately subscribe to its activity
     validate.md          # Validate the current diff for correctness bugs and test-integrity regressions at a configurable effort level
-    simplify.md          # Structural-quality review of changed code: score against the rubric, gate at 10/10, and apply reuse/simplification/efficiency/altitude cleanups
+    simplify.md          # Structural-quality review of changed code: score against the rubric, gate at 10/10, and apply reuse/simplification/efficiency/altitude cleanups; --full surveys a path or the whole repo ranked worst-first
     code-refiner.md      # Composite review-and-fix: parallel validate + simplify reviews, merged findings, then a single serial fixer with re-verify
     prune.md             # Run all quality review skills and funnel findings into design→PRD→TDD→PR
     pause.md             # Checkpoint the session into git — write a handoff, commit work in flight, and push so any device can resume
@@ -188,7 +185,6 @@ tools/
     frontend-design.md   # Create distinctive, production-grade frontend interfaces that avoid generic AI aesthetics
     mind-meld.md         # Map a whole repo as drill-down pages (any language, no execution), then record real runs where behavior matters
     modern-web.md        # Apply Chrome's Modern Web Guidance before writing or reviewing HTML/CSS/client-side JS — native plugin or package where the harness has one (Claude Code, agy, Codex, pi), else search → retrieve → verify via the npm CLI
-    audit.md             # Score source files ranked worst-first across all four rubric dimensions with cited violations
     hotspots.md          # Find the ~1% of a project that carries most of a measure (churn, fixes, size, CPU time, durations) by recursive 80/20 cuts, then optionally fix the largest item and re-measure
     add-linter.md        # Add linter configs and GitHub Actions workflows for languages detected in the current repo
     dependency-watch.md  # Scheduled dependency + runtime vulnerability watch (one issue); `fix` opens the patch PR

@@ -23,11 +23,11 @@
       "node": "gather",
       "origin": "spec",
       "kind": "detail",
-      "claim": "For the whole repo instead of a diff, /audit ranks the worst files first.",
+      "claim": "For the whole repo instead of a diff, /simplify --full ranks the worst files first.",
       "verdict": "confirmed",
-      "file": "skills/audit.md",
-      "quote": "Score any scope of source files against the four rubric dimensions and report the worst-offending files first, with cited violations.",
-      "note": "skills/code-refiner.md only says to use /audit for a full-repo survey; the worst-first ranking is stated in skills/audit.md, which would need adding to sources."
+      "file": "skills/simplify.md",
+      "quote": "Files are ranked worst-first and there is no 10/10 gate",
+      "note": "skills/simplify.md documents the --full survey that replaced /audit."
     },
     {
       "node": "reviewers",

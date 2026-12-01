@@ -35,7 +35,7 @@ goes stale in a consumer repo.
 - Client APIs — Temporal dates, Navigation API, WebAuthn/FedCM, built-in AI
   (Translator, Summarizer, Prompt API), WebMCP.
 - Framework work (React, Vue, Angular, Svelte…) that ends in DOM/CSS output.
-- Reviewing web code (`/validate`, `/simplify`, `/audit`) for legacy patterns.
+- Reviewing web code (`/validate`, `/simplify`, including their `--full` surveys) for legacy patterns.
 
 **Skip it** for backend code, databases, CI/CD, Docker, lint config, git, and
 non-browser scripts.

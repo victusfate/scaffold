@@ -4,8 +4,8 @@ Validate that a change is **correct** — hunt for bugs. Default scope is the cu
 branch diff; `--full` scans the entire codebase to catch issues before CI.
 
 Correctness only. Structural quality (reuse, simplification, abstraction,
-readability scoring) belongs to `/simplify`; a full-repo quality survey belongs
-to `/audit`.
+readability scoring) belongs to `/simplify`, including its full-repo survey
+(`/simplify --full`).
 
 **Args (pass after `/validate`):**
 - `--effort low|medium|high|max` — scope of findings (default: `medium`)
@@ -26,7 +26,7 @@ Without `--full`:
 3. Start a reviewer subagent with the diff text and all review criteria embedded verbatim in the prompt.
 
 With `--full`:
-1. Run `git ls-files` to get all tracked source files, excluding generated files, lock files, and fixtures (same exclusions as `/audit`).
+1. Run `git ls-files` to get all tracked source files, excluding generated files, lock files, and fixtures (the same exclusions as `/simplify --full`).
 2. Read each file in full.
 3. Start a reviewer subagent with all file contents and all review criteria embedded verbatim in the prompt.
 
@@ -94,4 +94,4 @@ Receive the reviewer's findings, then:
 - `--comment` is only valid without `--full` (there is no single PR to comment on when reviewing the whole codebase); warn and skip if both are passed.
 - At `low`/`medium`: omit uncertain findings rather than flagging them.
 - `--fix` applies only what was identified as a finding — no opportunistic extras.
-- Structural quality is out of scope — route it to `/simplify` (apply) or `/audit` (survey).
+- Structural quality is out of scope — route it to `/simplify` (a diff) or `/simplify --full` (a survey).

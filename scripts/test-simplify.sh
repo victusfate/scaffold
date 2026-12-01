@@ -26,6 +26,13 @@ grep -q '10/10\|score.*10\|10 on all\|all.*10' "$FILE" \
 grep -qE 'auto.?fix|auto fix' "$FILE" \
   && ok "auto-fix mode described" || fail "missing auto-fix mode"
 
+# --full replaced /audit: a ranked survey of a path or the whole repo.
+grep -q -- '--full \[<path>\]' "$FILE" \
+  && ok "--full survey documented" || fail "missing --full survey"
+
+grep -qE 'worst-first|Worst offenders' "$FILE" \
+  && ok "ranked survey output described" || fail "ranked survey output not described"
+
 echo ""
 echo "$PASS passed, $FAIL failed."
 [ $FAIL -eq 0 ]
