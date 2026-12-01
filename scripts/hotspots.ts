@@ -371,7 +371,6 @@ export function parseArgs(argv: string[]): Options {
 
 export interface Source { source: string; grouping: string; notes: string[] }
 
-
 /** The text report: where the numbers came from, each round, and the focus set. */
 export function report({ source, grouping, notes }: Source, cut: Cut, top: number): string {
   const lines = [`hotspots: ${source}, grouped by ${grouping}`, ...notes.map(note => `  note: ${note}`),
