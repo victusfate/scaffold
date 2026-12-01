@@ -12,6 +12,8 @@ scripts/delivery-metrics.ts
 scripts/delivery-metrics.test.ts
 scripts/dispatch-orientation.ts
 scripts/dispatch-orientation.test.ts
+scripts/hotspots.ts
+scripts/hotspots.test.ts
 docs/agents-detail.md
 CLAUDE.md
 CODEOWNERS

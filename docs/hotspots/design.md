@@ -19,7 +19,7 @@ related to performance optimization where you play whack a mole with the largest
 | **cut** | The smallest set of heaviest items whose weights sum to at least the share (default 80%) of the current set's weight. |
 | **round** | One cut, applied to what the previous round kept. |
 | **focus set** | What the last round kept: the ~1% to work on. |
-| **flat** | The first cut keeps at least half the items: the measure has no Pareto concentration, so fixing a few items will not move it. |
+| **flat** | The first cut keeps more than half the items: the measure has no Pareto concentration, so fixing a few items will not move it. |
 
 ## Decisions
 
@@ -39,7 +39,7 @@ the agent's choices, recorded so the owner can overrule them.
 4. **D4 Per-round facts, no blended score.** The output lists each round's item count, share of items and
    share of the measure. It never combines measures with weights. A combined score would hide a judgment in
    arbitrary coefficients.
-5. **D5 Flat is a result.** The output says `flat` when the first cut keeps at least half the items. The skill
+5. **D5 Flat is a result.** The output says `flat` when the first cut keeps more than half the items. The skill
    then recommends a coarser grouping or a different measure, not a list of fixes.
 6. **D6 Unknown is not zero.** A shallow clone, skipped bulk commits, excluded lockfiles, idle profile time
    and an empty `fixes` match are reported as notes. Untouched tracked files count as items with weight 0,
