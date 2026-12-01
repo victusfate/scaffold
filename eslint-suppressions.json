@@ -54,7 +54,7 @@
   },
   "tools/lib/resolver-parse.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     }
   },
   "tools/lib/safe-write.ts": {

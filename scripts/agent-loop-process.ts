@@ -32,7 +32,7 @@ export function readDirective(path: string): AgentDirective | undefined {
     const directive: AgentDirective = { status, summary: summary.trim() };
     if (typeof resume === 'string' && resume.trim()) directive.resume = resume.trim();
     return directive;
-  } catch { return; }
+  } catch { return; } // malformed JSON is the same as no directive; the caller handles undefined
 }
 
 async function terminate(child: ChildProcess): Promise<void> {

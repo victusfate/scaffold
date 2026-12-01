@@ -192,7 +192,7 @@ async function main(argv: string[]): Promise<void> {
     // time, heavy). runMmdc auto-handles root/--no-sandbox and portable labels.
     try {
       runMmdc(input, svg, { portable });
-    } catch {
+    } catch { // mmdc's stderr is inherited, so its own error is already printed above this one
       die('local render failed via mmdc — ensure network access for the one-time Chromium pull, or use --no-render --publish');
     }
     process.stdout.write(`rendered: ${svg}\n`);
@@ -207,7 +207,7 @@ async function main(argv: string[]): Promise<void> {
       const pngPath = `${stem}.png`;
       try {
         runMmdc(input, pngPath, { portable, scale: Number(scale), background: 'white' });
-      } catch {
+      } catch { // mmdc's stderr is inherited, so its own error is already printed above this one
         die('PNG render failed via mmdc — ensure network access for the one-time Chromium pull');
       }
       process.stdout.write(`rendered: ${pngPath}\n`);

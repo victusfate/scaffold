@@ -83,6 +83,42 @@ printf "const OPEN_RE = /\\(/;\nconst OPEN = '{';\nfunction f() { return delay(8
 CLOSE_TAIL="$FIXTURES/close-tail.ts"
 printf 'const LIMITS = {\n  retries: 30,\n}; const w = delay(86400);\n' > "$CLOSE_TAIL"
 
+# Silent catch (issue: Zen of Python "errors should never pass silently, unless explicitly silenced")
+SILENT="$FIXTURES/silent.ts"
+printf 'function load() {\n  try { return read(); } catch { return null; }\n}\n' > "$SILENT"
+SILENT_PROMISE="$FIXTURES/silent-promise.js"
+printf 'fetchIt().catch(() => {});\n' > "$SILENT_PROMISE"
+SILENT_UNDERSCORE="$FIXTURES/silent-underscore.ts"
+printf 'try {\n  go();\n} catch (_err) {\n  done = false;\n}\n' > "$SILENT_UNDERSCORE"
+SILENT_PY="$FIXTURES/silent.py"
+printf 'try:\n    go()\nexcept OSError:\n    pass\n' > "$SILENT_PY"
+SILENT_PROMISE_UNDERSCORE="$FIXTURES/silent-promise-underscore.js"
+printf 'p.catch((_e) => {});\n' > "$SILENT_PROMISE_UNDERSCORE"
+SILENT_PROMISE_ASYNC="$FIXTURES/silent-promise-async.js"
+printf 'p.catch(async () => {});\n' > "$SILENT_PROMISE_ASYNC"
+SILENT_PROMISE_FN="$FIXTURES/silent-promise-fn.js"
+printf 'p.catch(function () {});\n' > "$SILENT_PROMISE_FN"
+SILENT_PY_INLINE="$FIXTURES/silent-inline.py"
+printf 'try:\n    go()\nexcept OSError: pass\n' > "$SILENT_PY_INLINE"
+SILENT_PY_ELLIPSIS="$FIXTURES/silent-ellipsis.py"
+printf 'try:\n    go()\nexcept OSError:\n    ...\n' > "$SILENT_PY_ELLIPSIS"
+SILENT_THROW_IN_STRING="$FIXTURES/silent-throw-string.ts"
+printf 'try { a(); } catch { log("will not throw"); }\n' > "$SILENT_THROW_IN_STRING"
+CATCH_IN_STRING="$FIXTURES/catch-in-string.ts"
+printf "const s = 'wrap it in try/catch {} blocks';\n" > "$CATCH_IN_STRING"
+REASONED_SAME="$FIXTURES/reasoned-same.ts"
+printf 'try { lock(); } catch { return true; } // released meanwhile: retry now\n' > "$REASONED_SAME"
+REASONED_NEXT="$FIXTURES/reasoned-next.ts"
+printf 'try {\n  go();\n} catch {\n  // a missing cache file just means a cold start\n  return null;\n}\n' > "$REASONED_NEXT"
+REASONED_PRAGMA="$FIXTURES/reasoned-pragma.ts"
+printf '// quality-ok: silent-catch — probing for an optional binary\ntry { which(); } catch { return false; }\n' > "$REASONED_PRAGMA"
+RETHROWN="$FIXTURES/rethrown.ts"
+printf 'try {\n  parse();\n} catch {\n  throw new Error("not a profile");\n}\n' > "$RETHROWN"
+BOUND="$FIXTURES/bound.ts"
+printf 'try { go(); } catch (error) { log(error); }\n' > "$BOUND"
+REASONED_PY="$FIXTURES/reasoned.py"
+printf 'try:\n    go()\nexcept OSError:  # optional file, absent on first run\n    pass\n' > "$REASONED_PY"
+
 # Fixture repo for .quality-ignore: fixtures/ is held back, src/ is not (issue #183 item 6)
 IGNORE_REPO="$FIXTURES/ignore-repo"
 mkdir -p "$IGNORE_REPO/fixtures/sample" "$IGNORE_REPO/src"
@@ -249,6 +285,26 @@ if (cd "$IGNORE_REPO" && bash "$ABS_SCRIPT" src/bad.js > /dev/null 2>&1); then
 else
   ok "files outside .quality-ignore are still checked"
 fi
+
+# Silent catch: a dropped error with no stated reason fails, with a citation
+for f in "$SILENT" "$SILENT_PROMISE" "$SILENT_UNDERSCORE" "$SILENT_PY" "$SILENT_PROMISE_UNDERSCORE" "$SILENT_PROMISE_ASYNC" \
+  "$SILENT_PROMISE_FN" "$SILENT_PY_INLINE" "$SILENT_PY_ELLIPSIS" "$SILENT_THROW_IN_STRING"; do
+  output=$(bash "$SCRIPT" "$f" 2>&1 || true)
+  if echo "$output" | grep -qE "$(basename "$f"):[0-9]+ \[Quality/major\] silent catch"; then
+    ok "silent catch flagged: $(basename "$f")"
+  else
+    fail "silent catch should be flagged with a citation: $(basename "$f") — got: $output"
+  fi
+done
+
+# Silent catch: a reason (comment before/on/after, or pragma), a rethrow, or a bound error passes
+for f in "$REASONED_SAME" "$REASONED_NEXT" "$REASONED_PRAGMA" "$RETHROWN" "$BOUND" "$REASONED_PY" "$CATCH_IN_STRING"; do
+  if bash "$SCRIPT" "$f" > /dev/null 2>&1; then
+    ok "explained or rethrown catch passes: $(basename "$f")"
+  else
+    fail "should pass: $(basename "$f") — got: $(bash "$SCRIPT" "$f" 2>&1 || true)"
+  fi
+done
 
 echo ""
 echo "$PASS passed, $FAIL failed."

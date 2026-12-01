@@ -13,5 +13,5 @@ export const todayIso = (): string => new Date().toISOString().slice(0, ISO_DATE
 export function isEntryPoint(moduleUrl: string): boolean {
   const script = process.argv[1];
   if (!script) return false;
-  try { return pathToFileURL(realpathSync(script)).href === moduleUrl; } catch { return false; }
+  try { return pathToFileURL(realpathSync(script)).href === moduleUrl; } catch { return false; } // no real script path (eval, REPL, deleted file): not the entry point
 }

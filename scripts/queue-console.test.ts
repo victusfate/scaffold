@@ -472,7 +472,7 @@ maxParallel: 2
     server.close(() => { clearTimeout(timer); resolve(true); });
   });
   assert('close completes with an open SSE client', closed);
-  await reader.cancel().catch(() => {});
+  await reader.cancel().catch(() => {}); // the server may already have closed the stream; this is cleanup only
   delete process.env.QUEUE_FILE;
 }
 

@@ -478,7 +478,7 @@ function dispatch(argv: string[], stdinItems?: string[]): number {
 }
 
 function readStdin(): string[] {
-  try { return readFileSync(0, 'utf8').split('\n'); } catch { return []; }
+  try { return readFileSync(0, 'utf8').split('\n'); } catch { return []; } // no readable stdin (closed or a TTY error) means no items
 }
 function cleanItem(line: string): string {
   return line.replace(/^\s*[-*]\s*(\[[ >xX!~]?\]\s*)?/, '').trim();

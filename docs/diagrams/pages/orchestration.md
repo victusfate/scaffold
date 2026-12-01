@@ -629,7 +629,7 @@ Returns the name of the branch checked out in the repo root, from `git rev-parse
 
 ```ts
 function currentBranch(): string {
-  try { return git('rev-parse --abbrev-ref HEAD'); } catch { return 'main'; }
+  try { return git('rev-parse --abbrev-ref HEAD'); } catch { return 'main'; } // not a repo or no commits yet: assume the default branch
 }
 ```
 
@@ -1625,7 +1625,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Only the owner creates tasks; the agent records the request in the queue.
   > \*\*Only the owner creates tasks:\*\* add one only when the owner explicitly asks, quoting their words
   >
-  > [`AGENTS.md:72`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L72)
+  > [`AGENTS.md:73`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L73)
 
 - **Confirmed**: The agent runs queue add --requested with the owner's words and an acceptance check.
   > \#   agents: add --requested "&lt;human words&gt;" (tasks are human-owned; --parent adds lineage only)
@@ -1645,7 +1645,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: An agent never adds its own tasks; its findings go to the owner instead.
   > is no exception; findings go to the owner, never into new tasks.
   >
-  > [`AGENTS.md:73`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L73)
+  > [`AGENTS.md:74`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L74)
 
 - **Confirmed**: request → dispatch: Task waits in the queue (payload: queue task)
   > A resumed \`active\` task is preferred next wake; otherwise the topmost \*\*eligible\*\*

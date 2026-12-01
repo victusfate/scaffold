@@ -118,7 +118,7 @@ export function phaseMece(rows: ResolverRow[], { fail }: PhaseCtx): void {
 }
 ```
 
-[`scripts/resolver-phases.ts:127-140`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L127-L140)
+[`scripts/resolver-phases.ts:102-115`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L102-L115)
 
 **Why it matters.** This is the machine form of the 'Stay MECE' rule in the Name and dedupe stage. Without it a new skill whose purpose repeats an existing one could be registered.
 
@@ -145,14 +145,13 @@ export interface PhaseCtx {
   INTERNAL: string;
   STRICT: boolean;
   skillDirs: string[];
-  bundledSkills: Set<string>;
   trackedFiles: string[];
   manifestSet: Set<string>;
   listedInManifest: (p: string) => boolean;
 }
 ```
 
-[`scripts/resolver-phases.ts:12-29`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L29)
+[`scripts/resolver-phases.ts:12-28`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L28)
 
 </details>
 
@@ -327,13 +326,13 @@ export function parseResolverRows(resolverPath: string): ResolverRow[] {
 
 #### phaseReachability: registered, present, anchored
 
-*Enforces the rule.* First it fails any skill directory under .claude/skills that has no RESOLVER row and is not a bundled skill. Then for each row it checks that the canonical path exists, that the regex anchor equals the slug, and that the Claude wrapper file exists.
+*Enforces the rule.* First it fails any skill directory under .claude/skills that has no RESOLVER row. Then for each row it checks that the canonical path exists, that the regex anchor equals the slug, and that the Claude wrapper file exists.
 
 ```ts
-export function phaseReachability(rows: ResolverRow[], { fail, ROOT, SKILLS_DIR, skillDirs, bundledSkills, rel }: PhaseCtx): void {
+export function phaseReachability(rows: ResolverRow[], { fail, ROOT, SKILLS_DIR, skillDirs, rel }: PhaseCtx): void {
   const registered = new Set(rows.map(r => r.name));
   for (const slug of skillDirs) {
-    if (!registered.has(slug) && !bundledSkills.has(slug))
+    if (!registered.has(slug))
       fail('Reachability', `orphaned skill '${slug}' on disk but missing from RESOLVER.md`);
   }
   for (const r of rows) {
@@ -348,7 +347,7 @@ export function phaseReachability(rows: ResolverRow[], { fail, ROOT, SKILLS_DIR,
 }
 ```
 
-[`scripts/resolver-phases.ts:31-46`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L31-L46)
+[`scripts/resolver-phases.ts:30-45`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L30-L45)
 
 **Why it matters.** This enforces 'Register or it doesn't ship' and 'Slug is canonical'. Without it a skill could exist on disk with no route, or a row could point at a file that is not there.
 
@@ -375,14 +374,13 @@ export interface PhaseCtx {
   INTERNAL: string;
   STRICT: boolean;
   skillDirs: string[];
-  bundledSkills: Set<string>;
   trackedFiles: string[];
   manifestSet: Set<string>;
   listedInManifest: (p: string) => boolean;
 }
 ```
 
-[`scripts/resolver-phases.ts:12-29`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L29)
+[`scripts/resolver-phases.ts:12-28`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L28)
 
 </details>
 
@@ -432,7 +430,7 @@ export function phaseAmbiguity(rows: ResolverRow[], { fail }: PhaseCtx): void {
 }
 ```
 
-[`scripts/resolver-phases.ts:72-92`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L72-L92)
+[`scripts/resolver-phases.ts:47-67`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L47-L67)
 
 **Why it matters.** The Register step requires a unique ^/slug anchor. Without this check a new skill's regex could capture another skill's slash command, or fail to match its own.
 
@@ -459,14 +457,13 @@ export interface PhaseCtx {
   INTERNAL: string;
   STRICT: boolean;
   skillDirs: string[];
-  bundledSkills: Set<string>;
   trackedFiles: string[];
   manifestSet: Set<string>;
   listedInManifest: (p: string) => boolean;
 }
 ```
 
-[`scripts/resolver-phases.ts:12-29`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L29)
+[`scripts/resolver-phases.ts:12-28`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L28)
 
 </details>
 
@@ -540,7 +537,7 @@ export function phaseWrapperIntegrity(rows: ResolverRow[], { fail, SKILLS_DIR, C
 }
 ```
 
-[`scripts/resolver-phases.ts:142-155`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L142-L155)
+[`scripts/resolver-phases.ts:117-130`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L117-L130)
 
 **Why it matters.** The Generate stage writes one canonical body and four thin wrappers. This check stops a wrapper from carrying its own copy of the instructions or pointing at the wrong file.
 
@@ -567,14 +564,13 @@ export interface PhaseCtx {
   INTERNAL: string;
   STRICT: boolean;
   skillDirs: string[];
-  bundledSkills: Set<string>;
   trackedFiles: string[];
   manifestSet: Set<string>;
   listedInManifest: (p: string) => boolean;
 }
 ```
 
-[`scripts/resolver-phases.ts:12-29`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L29)
+[`scripts/resolver-phases.ts:12-28`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L28)
 
 </details>
 
@@ -615,7 +611,7 @@ export function phaseAntigravityParity(rows: ResolverRow[], { fail, ANTIGRAVITY_
 }
 ```
 
-[`scripts/resolver-phases.ts:166-177`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L166-L177)
+[`scripts/resolver-phases.ts:141-152`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L141-L152)
 
 **Why it matters.** Skillify says five files per skill and that the validator requires every form. These phases are where a missing wrapper, or one left out of scaffold-files.txt, becomes an error.
 
@@ -642,14 +638,13 @@ export interface PhaseCtx {
   INTERNAL: string;
   STRICT: boolean;
   skillDirs: string[];
-  bundledSkills: Set<string>;
   trackedFiles: string[];
   manifestSet: Set<string>;
   listedInManifest: (p: string) => boolean;
 }
 ```
 
-[`scripts/resolver-phases.ts:12-29`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L29)
+[`scripts/resolver-phases.ts:12-28`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L28)
 
 </details>
 
@@ -700,7 +695,7 @@ export function phaseFrontmatterParity(rows: ResolverRow[], { fail, SKILLS_DIR, 
 }
 ```
 
-[`scripts/resolver-phases.ts:179-200`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L179-L200)
+[`scripts/resolver-phases.ts:154-175`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L154-L175)
 
 **Why it matters.** The Generate stage says the description must be identical across all four wrappers. Other harnesses use that text to decide when to activate the skill, so drift would make the skill trigger differently per client.
 
@@ -727,14 +722,13 @@ export interface PhaseCtx {
   INTERNAL: string;
   STRICT: boolean;
   skillDirs: string[];
-  bundledSkills: Set<string>;
   trackedFiles: string[];
   manifestSet: Set<string>;
   listedInManifest: (p: string) => boolean;
 }
 ```
 
-[`scripts/resolver-phases.ts:12-29`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L29)
+[`scripts/resolver-phases.ts:12-28`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L28)
 
 </details>
 
@@ -834,7 +828,7 @@ export function phaseScaffold(rows: ResolverRow[], { fail, warn, MANIFEST, liste
 }
 ```
 
-[`scripts/resolver-phases.ts:202-211`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L202-L211)
+[`scripts/resolver-phases.ts:177-186`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L177-L186)
 
 **Why it matters.** The Register step appends new paths to scaffold-files.txt so sync copies them. A skill missing from the manifest would exist in scaffold but never reach consumer repos.
 
@@ -861,14 +855,13 @@ export interface PhaseCtx {
   INTERNAL: string;
   STRICT: boolean;
   skillDirs: string[];
-  bundledSkills: Set<string>;
   trackedFiles: string[];
   manifestSet: Set<string>;
   listedInManifest: (p: string) => boolean;
 }
 ```
 
-[`scripts/resolver-phases.ts:12-29`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L29)
+[`scripts/resolver-phases.ts:12-28`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L28)
 
 </details>
 
@@ -919,7 +912,7 @@ export function phaseManifestCompleteness(_rows: ResolverRow[], { fail, MANIFEST
 }
 ```
 
-[`scripts/resolver-phases.ts:235-256`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L235-L256)
+[`scripts/resolver-phases.ts:210-231`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L210-L231)
 
 **Why it matters.** This catches the 'added a file but forgot the manifest' case for any of the new skill's files, including a test script. It fires on the scaffold PR, not in the consumer repo.
 
@@ -946,19 +939,18 @@ export interface PhaseCtx {
   INTERNAL: string;
   STRICT: boolean;
   skillDirs: string[];
-  bundledSkills: Set<string>;
   trackedFiles: string[];
   manifestSet: Set<string>;
   listedInManifest: (p: string) => boolean;
 }
 ```
 
-[`scripts/resolver-phases.ts:12-29`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L29)
+[`scripts/resolver-phases.ts:12-28`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L28)
 
 </details>
 
 <details>
-<summary><code>compileIgnore</code> · const · scripts/resolver-phases.ts:213</summary>
+<summary><code>compileIgnore</code> · const · scripts/resolver-phases.ts:188</summary>
 
 Takes a list of path patterns and returns a function that tests whether a repo-relative path matches any of them. A pattern containing `*` is matched as a whole-path glob; any other pattern matches that exact path or anything under it as a directory. It is the same function as compileKeepMatcher from tools/lib/safe-write.ts.
 
@@ -966,12 +958,12 @@ Takes a list of path patterns and returns a function that tests whether a repo-r
 const compileIgnore = compileKeepMatcher;
 ```
 
-[`scripts/resolver-phases.ts:213`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L213)
+[`scripts/resolver-phases.ts:188`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L188)
 
 </details>
 
 <details>
-<summary><code>groupByTopDir</code> · function · scripts/resolver-phases.ts:218</summary>
+<summary><code>groupByTopDir</code> · function · scripts/resolver-phases.ts:193</summary>
 
 Takes a list of repo-relative file paths and returns a Map that groups them by their first directory segment with a trailing slash (for example `packages/`). A file at the repo root is keyed by its own name.
 
@@ -989,7 +981,7 @@ function groupByTopDir(files: string[]): Map<string, string[]> {
 }
 ```
 
-[`scripts/resolver-phases.ts:218-226`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L218-L226)
+[`scripts/resolver-phases.ts:193-201`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L193-L201)
 
 </details>
 
@@ -1016,9 +1008,9 @@ export interface ResolverRow {
 *Carries out the step.* If the table parsed to at least one row it runs the ten row-based phases in order. It always runs the manifest completeness phase. It prints warnings unless --quiet, then prints every error and exits 1 if there are any; otherwise it prints a pass line with the skill count.
 
 ```ts
+
 if (rows.length) {
   phaseReachability(rows, ctx);
-  phaseBundled(rows, ctx);
   phaseAmbiguity(rows, ctx);
   phaseDry(rows, ctx);
   phaseMece(rows, ctx);
@@ -1045,7 +1037,7 @@ if (errors.length) {
 console.log(`✓ RESOLVER check passed — ${rows.length} skills, ${warnings.length} warning(s).`);
 ```
 
-[`scripts/check-resolvable.ts:72-98`](https://github.com/victusfate/scaffold/blob/main/scripts/check-resolvable.ts#L72-L98)
+[`scripts/check-resolvable.ts:70-96`](https://github.com/victusfate/scaffold/blob/main/scripts/check-resolvable.ts#L70-L96)
 
 **Why it matters.** This is the 'node scripts/check-resolvable.ts' command the Validate step tells the agent to run and fix until clean. The exit code is what makes it a gate.
 
@@ -1126,25 +1118,24 @@ const ctx: PhaseCtx = {
   fail, warn, ROOT, STRICT, MANIFEST, INTERNAL, SKILLS_DIR, CURSOR_RULES,
   ANTIGRAVITY_SKILLS, ANTIGRAVITY_WORKFLOWS,
   skillDirs: skillDirsOnDisk(),
-  bundledSkills: new Set(parseBundledSkills(RESOLVER)),
   trackedFiles, manifestSet, listedInManifest, rel,
 };
 ```
 
-[`scripts/check-resolvable.ts:64-70`](https://github.com/victusfate/scaffold/blob/main/scripts/check-resolvable.ts#L64-L70)
+[`scripts/check-resolvable.ts:64-69`](https://github.com/victusfate/scaffold/blob/main/scripts/check-resolvable.ts#L64-L69)
 
 </details>
 
 <details>
-<summary><code>phaseReachability</code> · function · scripts/resolver-phases.ts:31</summary>
+<summary><code>phaseReachability</code> · function · scripts/resolver-phases.ts:30</summary>
 
-Takes the resolver rows and the phase context and calls ctx.fail for each skill directory on disk that is neither a registered row nor a bundled skill. For each row it also fails when the row's path does not exist under ROOT, when the slug anchored in its regex cell differs from the row name, or when SKILLS_DIR/&lt;name&gt;/SKILL.md is missing; it returns nothing.
+Takes the resolver rows and the phase context and calls ctx.fail for each skill directory on disk that is not a registered row. For each row it also fails when the row's path does not exist under ROOT, when the slug anchored in its regex cell differs from the row name, or when SKILLS_DIR/&lt;name&gt;/SKILL.md is missing; it returns nothing.
 
 ```ts
-export function phaseReachability(rows: ResolverRow[], { fail, ROOT, SKILLS_DIR, skillDirs, bundledSkills, rel }: PhaseCtx): void {
+export function phaseReachability(rows: ResolverRow[], { fail, ROOT, SKILLS_DIR, skillDirs, rel }: PhaseCtx): void {
   const registered = new Set(rows.map(r => r.name));
   for (const slug of skillDirs) {
-    if (!registered.has(slug) && !bundledSkills.has(slug))
+    if (!registered.has(slug))
       fail('Reachability', `orphaned skill '${slug}' on disk but missing from RESOLVER.md`);
   }
   for (const r of rows) {
@@ -1159,43 +1150,12 @@ export function phaseReachability(rows: ResolverRow[], { fail, ROOT, SKILLS_DIR,
 }
 ```
 
-[`scripts/resolver-phases.ts:31-46`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L31-L46)
+[`scripts/resolver-phases.ts:30-45`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L30-L45)
 
 </details>
 
 <details>
-<summary><code>phaseBundled</code> · function · scripts/resolver-phases.ts:54</summary>
-
-Ignores the rows and checks every bundled skill in the phase context. It calls fail('Bundled', ...) when the skill has no directory on disk, when its SKILL.md frontmatter has no `name`, when that name differs from the directory name, or when the frontmatter has no description. It returns nothing.
-
-Comment in the source: Validate bundled (vendored, self-contained) skills. Each ships as a single .claude/skills/&lt;slug&gt;/ tree with its own SKILL.md frontmatter and is exempt from the canonical/@-include/multi-harness wrapper contract — so the only invariants are: the dir exists on disk, and SKILL.md carries a frontmatter `name` matching the slug plus a `description`. Their files are covered by the manifest-completeness phase like any other tracked file.
-
-```ts
-export function phaseBundled(_rows: ResolverRow[], { fail, SKILLS_DIR, skillDirs, bundledSkills, rel }: PhaseCtx): void {
-  const onDisk = new Set(skillDirs);
-  for (const slug of bundledSkills) {
-    const skillMd = join(SKILLS_DIR, slug, 'SKILL.md');
-    if (!onDisk.has(slug)) {
-      fail('Bundled', `'${slug}' registered as bundled but ${rel(skillMd)} not found on disk`);
-      continue;
-    }
-    const frontmatter = frontmatterBlock(skillMd) ?? '';
-    const name = frontmatter.match(/^name:\s*(.+?)\s*$/m)?.[1]?.replace(/['"]/g, '');
-    if (!name) fail('Bundled', `${rel(skillMd)} missing frontmatter 'name:'`);
-    else if (name !== slug)
-      fail('Bundled', `${rel(skillMd)} frontmatter name '${name}' must equal dir '${slug}'`);
-    if (!frontmatterDescription(skillMd))
-      fail('Bundled', `${rel(skillMd)} missing frontmatter 'description:'`);
-  }
-}
-```
-
-[`scripts/resolver-phases.ts:54-70`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L54-L70)
-
-</details>
-
-<details>
-<summary><code>phaseAmbiguity</code> · function · scripts/resolver-phases.ts:72</summary>
+<summary><code>phaseAmbiguity</code> · function · scripts/resolver-phases.ts:47</summary>
 
 Takes the resolver rows and the phase context and compiles each row's regex, skipping rows whose regex fails to compile. It calls fail('Ambiguity', ...) when two rows share the same anchor slug, when a row's regex does not match its own `/<name>` invocation, or when one skill's invocation also matches another row's regex. It returns nothing.
 
@@ -1223,12 +1183,12 @@ export function phaseAmbiguity(rows: ResolverRow[], { fail }: PhaseCtx): void {
 }
 ```
 
-[`scripts/resolver-phases.ts:72-92`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L72-L92)
+[`scripts/resolver-phases.ts:47-67`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L47-L67)
 
 </details>
 
 <details>
-<summary><code>phaseDry</code> · function · scripts/resolver-phases.ts:94</summary>
+<summary><code>phaseDry</code> · function · scripts/resolver-phases.ts:69</summary>
 
 Takes the resolver rows and the phase context, reads each row's skill file that exists, and looks for runs of three consecutive trimmed lines, each at least 20 characters and not a heading or empty bullet, that appear in two or more skills. Each such block is reported under 'DRY' through fail when STRICT is set and through warn otherwise. It returns nothing.
 
@@ -1259,12 +1219,12 @@ export function phaseDry(rows: ResolverRow[], { fail, warn, ROOT, STRICT }: Phas
     }
 ```
 
-[`scripts/resolver-phases.ts:94-117`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L94-L117) (first 24 lines shown)
+[`scripts/resolver-phases.ts:69-92`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L69-L92) (first 24 lines shown)
 
 </details>
 
 <details>
-<summary><code>phaseMece</code> · function · scripts/resolver-phases.ts:127</summary>
+<summary><code>phaseMece</code> · function · scripts/resolver-phases.ts:102</summary>
 
 Takes the resolver rows and the phase context, tokenizes each row's purpose text, and computes the Jaccard similarity of every pair of rows. It calls ctx.fail with category 'MECE' for each pair scoring 0.7 or higher and returns nothing.
 
@@ -1285,12 +1245,12 @@ export function phaseMece(rows: ResolverRow[], { fail }: PhaseCtx): void {
 }
 ```
 
-[`scripts/resolver-phases.ts:127-140`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L127-L140)
+[`scripts/resolver-phases.ts:102-115`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L102-L115)
 
 </details>
 
 <details>
-<summary><code>phaseWrapperIntegrity</code> · function · scripts/resolver-phases.ts:142</summary>
+<summary><code>phaseWrapperIntegrity</code> · function · scripts/resolver-phases.ts:117</summary>
 
 Takes the resolver rows and the phase context and, for each row, reads the Claude wrapper, Cursor rule, Antigravity skill and Antigravity workflow files that exist. It calls ctx.fail for any of them whose text does not contain the expected relative include path to skills/&lt;name&gt;.md; missing files are skipped and nothing is returned.
 
@@ -1311,7 +1271,25 @@ export function phaseWrapperIntegrity(rows: ResolverRow[], { fail, SKILLS_DIR, C
 }
 ```
 
-[`scripts/resolver-phases.ts:142-155`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L142-L155)
+[`scripts/resolver-phases.ts:117-130`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L117-L130)
+
+</details>
+
+<details>
+<summary><code>phaseCursorParity</code> · function · scripts/resolver-phases.ts:132</summary>
+
+```ts
+export function phaseCursorParity(rows: ResolverRow[], { fail, CURSOR_RULES, listedInManifest, rel }: PhaseCtx): void {
+  for (const r of rows) {
+    const mirror = join(CURSOR_RULES, `${r.name}.mdc`);
+    if (!existsSync(mirror)) fail('Cursor', `'${r.name}' has no Cursor mirror at ${rel(mirror)}`);
+    else if (!listedInManifest(`.cursor/rules/${r.name}.mdc`))
+      fail('Cursor', `.cursor/rules/${r.name}.mdc not in scaffold manifest — won't sync downstream`);
+  }
+}
+```
+
+[`scripts/resolver-phases.ts:132-139`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L132-L139)
 
 </details>
 
@@ -1530,7 +1508,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: (reason half of the above) so sync copies them
   >       fail('Scaffold', \`'${r.name}' path ${r.path} not in scaffold manifest — won't sync downstream\`);
   >
-  > [`scripts/resolver-phases.ts:206`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L206)
+  > [`scripts/resolver-phases.ts:181`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L181)
 
 - **Confirmed**: A focused test for any script logic.
   > \2. \*\*Tests\*\* — add a focused test for any logic the skill ships in a script.
@@ -1550,7 +1528,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: it rejects wrapper descriptions that drift apart.
   >         fail('Parity', \`'${r.name}' description drift in ${rel(f)} — sync it with the Claude form\`);
   >
-  > [`scripts/resolver-phases.ts:197`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L197)
+  > [`scripts/resolver-phases.ts:172`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L172)
 
 - **Confirmed**: generate → upstream: Validator passes (five files + RESOLVER row)
   > \3. \*\*Validate\*\* — the skill must pass \`node scripts/check-resolvable.ts\`. Fix every error.
@@ -1570,7 +1548,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Legend: check-resolvable.ts — validator: every skill is registered and wrappers match
   >       fail('Reachability', \`orphaned skill '${slug}' on disk but missing from RESOLVER.md\`);
   >
-  > [`scripts/resolver-phases.ts:35`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L35)
+  > [`scripts/resolver-phases.ts:34`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L34)
 
 </details>
 

@@ -779,7 +779,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: The Security scan check must pass.
   > must pass before merge. Fix a finding, or suppress a reviewed false positive in the tool's own in-repo format
   >
-  > [`AGENTS.md:89`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L89)
+  > [`AGENTS.md:90`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L90)
 
 - **Confirmed**: GitHub counts a skipped required check as passing; treat a skip as suspect.
   > path filter / \`if:\` that never runs, \*\*skips\*\* on failure, and GitHub counts the skip as passing.
@@ -799,7 +799,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Legend Security scan: CI check: gitleaks, osv-scanner, zizmor on the changes
   > The \`Security scan\` CI check (\`.github/workflows/security.yml\`: gitleaks, osv-scanner, zizmor on what the PR changes)
   >
-  > [`AGENTS.md:88`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L88)
+  > [`AGENTS.md:89`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L89)
 
 </details>
 

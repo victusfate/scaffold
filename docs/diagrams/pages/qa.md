@@ -121,7 +121,7 @@ export function phaseWrapperIntegrity(rows: ResolverRow[], { fail, SKILLS_DIR, C
 }
 ```
 
-[`scripts/resolver-phases.ts:142-155`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L142-L155)
+[`scripts/resolver-phases.ts:117-130`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L117-L130)
 
 **Why it matters.** This is the only code on the way into /qa: it guarantees the command loads skills/qa.md and not a stale copy. Everything after that entry is the agent following the text.
 
@@ -148,14 +148,13 @@ export interface PhaseCtx {
   INTERNAL: string;
   STRICT: boolean;
   skillDirs: string[];
-  bundledSkills: Set<string>;
   trackedFiles: string[];
   manifestSet: Set<string>;
   listedInManifest: (p: string) => boolean;
 }
 ```
 
-[`scripts/resolver-phases.ts:12-29`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L29)
+[`scripts/resolver-phases.ts:12-28`](https://github.com/victusfate/scaffold/blob/main/scripts/resolver-phases.ts#L12-L28)
 
 </details>
 

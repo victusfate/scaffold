@@ -46,7 +46,7 @@ function readOne(path: string): LaneState | null {
     const raw = JSON.parse(readFileSync(path, 'utf8')) as Partial<LaneState>;
     if (typeof raw.id !== 'string') return null;
     return { ...blank(raw.id), ...raw, id: raw.id, updatedAt: String(raw.updatedAt ?? now()) };
-  } catch { return null; }
+  } catch { return null; } // unreadable or malformed lane state is treated as no state
 }
 
 /**

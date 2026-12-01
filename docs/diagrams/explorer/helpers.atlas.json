@@ -72,8 +72,8 @@
     "hash": "6a2e917f4f75"
   },
   "scripts/check-quality-mechanical.sh#check_file": {
-    "explain": "Takes one file path and scans it, calling emit for each violation: more than 500 lines without a 'quality-ok: file-length' pragma, a bare integer of two or more digits outside a named constant, string literal, return/exit statement or pragma-covered line (this check is skipped for files whose name contains test or spec), and two or more consecutive comment lines that look like code. It returns 0 without checking anything when the path is not a regular file, is matched by .quality-ignore, or has '@generated' in its first five lines.",
-    "hash": "c7ad56670ddd"
+    "explain": "Takes one file path and scans it, calling emit for each violation: more than 500 lines without a 'quality-ok: file-length' pragma, a bare integer of two or more digits outside a named constant, string literal, return/exit statement or pragma-covered line (this check is skipped for files whose name contains test or spec), two or more consecutive comment lines that look like code, and (through check_silent_catch) a JS/TS or Python catch that drops the error with no comment saying why and no rethrow. It returns 0 without checking anything when the path is not a regular file, is matched by .quality-ignore, or has '@generated' in its first five lines.",
+    "hash": "f876d4b16b3e"
   },
   "scripts/check-quality-mechanical.sh#emit": {
     "explain": "Prints its first argument, a violation message, to stdout and adds one to the global VIOLATIONS counter. The script exits 1 at the end when that counter is above zero.",
@@ -89,7 +89,7 @@
   },
   "scripts/check-resolvable.ts#ctx": {
     "explain": "The context object passed to every check phase. It holds the fail and warn collectors, the repo root and the paths of the skills, manifest, internal list, Cursor rules and Antigravity directories, the STRICT flag, the skill directories found on disk, the set of bundled skills from RESOLVER.md, the git-tracked file list, and the manifest set with its lookup and relative-path helpers.",
-    "hash": "c69d2337f960"
+    "hash": "386b9d42abdc"
   },
   "scripts/check-resolvable.ts#errors": {
     "explain": "A module-level array of error message strings that the fail collector appends to during the check phases. If it is non-empty at the end, the script prints every entry to stderr and exits 1.",
@@ -509,7 +509,7 @@
   },
   "scripts/queue-lanes.ts#readOne": {
     "explain": "Takes the path of a lane JSON file and returns its lane record, with missing fields filled from a blank record and updatedAt defaulting to the current time. Returns null when the file cannot be read or parsed, or has no string id.",
-    "hash": "316118482161"
+    "hash": "06c11fef0e39"
   },
   "scripts/queue-lanes.ts#stopRequested": {
     "explain": "Takes a task id and returns true when its stop flag file (<lanes directory>/<id>.stop) exists. It changes nothing.",
@@ -645,7 +645,7 @@
   },
   "scripts/queue-worktrees.ts#currentBranch": {
     "explain": "Returns the name of the branch checked out in the repo root, from `git rev-parse --abbrev-ref HEAD`. If that git command fails it returns 'main'.",
-    "hash": "12d62ea46016"
+    "hash": "a5a689f60012"
   },
   "scripts/queue-worktrees.ts#git": {
     "explain": "Takes a git argument string and an optional working directory (default the repo root), runs `git <args>` through the shell and returns its trimmed standard output. It throws if the command exits non-zero.",
@@ -673,7 +673,7 @@
   },
   "scripts/resolver-phases.ts#PhaseCtx": {
     "explain": "The shared context handed to every resolver check phase: the fail and warn reporter functions, a function that makes a path repo-relative, the repo root and the skill, Cursor, Antigravity, manifest and internal-list paths, the STRICT flag, the skill directories on disk, the set of bundled skills, the tracked files, the manifest entries, and a function that tests whether a path is listed in the manifest.",
-    "hash": "823c793fb18d"
+    "hash": "1b8bfe13976c"
   },
   "scripts/resolver-phases.ts#compileIgnore": {
     "explain": "Takes a list of path patterns and returns a function that tests whether a repo-relative path matches any of them. A pattern containing `*` is matched as a whole-path glob; any other pattern matches that exact path or anything under it as a directory. It is the same function as compileKeepMatcher from tools/lib/safe-write.ts.",
@@ -687,10 +687,6 @@
     "explain": "Takes the resolver rows and the phase context and compiles each row's regex, skipping rows whose regex fails to compile. It calls fail('Ambiguity', ...) when two rows share the same anchor slug, when a row's regex does not match its own `/<name>` invocation, or when one skill's invocation also matches another row's regex. It returns nothing.",
     "hash": "0c53fc3f7ed7"
   },
-  "scripts/resolver-phases.ts#phaseBundled": {
-    "explain": "Ignores the rows and checks every bundled skill in the phase context. It calls fail('Bundled', ...) when the skill has no directory on disk, when its SKILL.md frontmatter has no `name`, when that name differs from the directory name, or when the frontmatter has no description. It returns nothing.",
-    "hash": "e83ff595e436"
-  },
   "scripts/resolver-phases.ts#phaseDry": {
     "explain": "Takes the resolver rows and the phase context, reads each row's skill file that exists, and looks for runs of three consecutive trimmed lines, each at least 20 characters and not a heading or empty bullet, that appear in two or more skills. Each such block is reported under 'DRY' through fail when STRICT is set and through warn otherwise. It returns nothing.",
     "hash": "86ee25889194"
@@ -700,8 +696,8 @@
     "hash": "4962c89c65e2"
   },
   "scripts/resolver-phases.ts#phaseReachability": {
-    "explain": "Takes the resolver rows and the phase context and calls ctx.fail for each skill directory on disk that is neither a registered row nor a bundled skill. For each row it also fails when the row's path does not exist under ROOT, when the slug anchored in its regex cell differs from the row name, or when SKILLS_DIR/<name>/SKILL.md is missing; it returns nothing.",
-    "hash": "eec0998720e0"
+    "explain": "Takes the resolver rows and the phase context and calls ctx.fail for each skill directory on disk that is not a registered row. For each row it also fails when the row's path does not exist under ROOT, when the slug anchored in its regex cell differs from the row name, or when SKILLS_DIR/<name>/SKILL.md is missing; it returns nothing.",
+    "hash": "09ce8e97a03d"
   },
   "scripts/resolver-phases.ts#phaseWrapperIntegrity": {
     "explain": "Takes the resolver rows and the phase context and, for each row, reads the Claude wrapper, Cursor rule, Antigravity skill and Antigravity workflow files that exist. It calls ctx.fail for any of them whose text does not contain the expected relative include path to skills/<name>.md; missing files are skipped and nothing is returned.",
@@ -821,7 +817,7 @@
   },
   "tools/lib/resolver-parse.ts#splitRow": {
     "explain": "Takes one markdown table row and returns its cells as trimmed strings, splitting on '|' except where the pipe is inside a backtick span. An empty first or last cell is dropped, so the row's leading and trailing pipes produce no cells.",
-    "hash": "2d2dac62326a"
+    "hash": "7ecbe9a0a04f"
   },
   "tools/linter-setup/deps.ts#MergeResult": {
     "explain": "The result of a package.json merge: added lists the names that were newly inserted, and status is one of 'none', 'no-package-json', 'unparsable', 'satisfied', 'written' or 'sidecar'. mergeDevDependencies and mergeScripts return it.",

@@ -189,6 +189,62 @@ check_file() {
       prev_was_comment=0
     fi
   done < "$file"
+
+  check_silent_catch "$file" "$ext"
+}
+
+# Silent catch: an error dropped with no stated reason ("errors should never pass
+# silently, unless explicitly silenced"). Flags a JS/TS `catch` with no binding or a
+# `_`-named one, a `.catch(...)` handler that takes no error or an `_`-named one, and
+# a Python `except ...:` whose body is `pass` or `...`. The catch passes when a
+# comment on the line before, the same line or the next line says why
+# (`quality-ok: silent-catch — <reason>` is the explicit form), or when the same or
+# next line rethrows. A bound error is left to the linter's unused-variable rule.
+# Quoted text is ignored. Known limits: a `catch` split from its `{` across lines,
+# multi-line strings and docstrings are not seen, and any comment on the line
+# before counts as the reason.
+check_silent_catch() {
+  local file="$1" ext="$2" pattern comment rethrow
+  case "$ext" in
+    js|mjs|ts|tsx)
+      local unbound='(\{|\([[:space:]]*_[[:alnum:]_]*[[:space:]]*\))'
+      local bare_catch="(^|[^.[:alnum:]_])catch[[:space:]]*${unbound}"
+      local no_arg='(\([[:space:]]*(_[[:alnum:]_]*)?[[:space:]]*\)|_[[:alnum:]_]*|function[[:space:]]*\([[:space:]]*\))'
+      local promise_catch="\\.catch\\([[:space:]]*(async[[:space:]]*)?${no_arg}"
+      pattern="${bare_catch}|${promise_catch}"
+      comment='(^|[[:space:]])(//|/\*)'; rethrow='(^|[^[:alnum:]_])throw([^[:alnum:]_]|$)' ;;
+    py)
+      pattern='^[[:space:]]*except([[:space:]][^:]*)?:[[:space:]]*(pass|\.\.\.)?[[:space:]]*(#.*)?$'
+      comment='(^|[[:space:]])#'; rethrow='(^|[^[:alnum:]_])raise([^[:alnum:]_]|$)' ;;
+    *) return 0 ;;
+  esac
+  local lines=() line i
+  while IFS= read -r line || [ -n "$line" ]; do lines+=("$line"); done < "$file"
+  for ((i = 0; i < ${#lines[@]}; i++)); do
+    # Cheap filter first: quote stripping spawns a process, so only candidate lines pay for it.
+    case "${lines[$i]}" in *catch*|*except*) ;; *) continue ;; esac
+    line=$(code_only "${lines[$i]}")
+    [[ "$line" =~ ^[[:space:]]*(//|\*|/\*|#) ]] && continue
+    [[ "$line" =~ $pattern ]] || continue
+    local next="" prev=""
+    [ $((i + 1)) -lt ${#lines[@]} ] && next=$(code_only "${lines[$((i + 1))]}")
+    [ "$i" -gt 0 ] && prev=$(code_only "${lines[$((i - 1))]}")
+    # Python: only an `except` whose body is `pass` or `...` is silent.
+    if [ "$ext" = py ] && ! [[ "$line" =~ :[[:space:]]*(pass|\.\.\.) ]] \
+       && ! [[ "$next" =~ ^[[:space:]]*(pass|\.\.\.)[[:space:]]*$ ]]; then continue; fi
+    [[ "$line" =~ $comment || "$next" =~ $comment || "$prev" =~ $comment ]] && continue
+    [[ "$line" =~ $rethrow || "$next" =~ $rethrow ]] && continue
+    emit "${file}:$((i + 1)) [Quality/major] silent catch — the error is dropped without a reason; rethrow or report it, or say why it is expected in a comment (explicit form: 'quality-ok: silent-catch — <reason>' on the line above)"
+  done
+}
+
+# A line with its single-line quoted text removed, so words inside strings are not
+# read as code. The sed only spawns when the line has a quote.
+code_only() {
+  case "$1" in
+    *\'*|*\"*|*\`*) printf '%s' "$1" | sed "s/'[^']*'//g; s/\"[^\"]*\"//g; s/\`[^\`]*\`//g" ;;
+    *) printf '%s' "$1" ;;
+  esac
 }
 
 # Resolve files: explicit args, staged files, or files changed vs main.

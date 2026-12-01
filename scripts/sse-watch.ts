@@ -31,7 +31,7 @@ export function createSseChannel(): SseChannel {
     },
     broadcast(data): void {
       for (const res of clients) {
-        try { res.write(`data: ${data}\n\n`); } catch { clients.delete(res); }
+        try { res.write(`data: ${data}\n\n`); } catch { clients.delete(res); } // the client disconnected; drop it
       }
     },
     end(): void {

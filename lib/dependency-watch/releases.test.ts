@@ -50,16 +50,16 @@ const releases = (runtime: Runtime, file: string): string[] => parseReleases(run
 {
   for (const bad of [null, '', 'soon', 2027, '2026-03-31\n## x']) {
     let threw = false;
-    try { parseEol(JSON.stringify([{ cycle: '3.4', eol: bad }])); } catch { threw = true; }
+    try { parseEol(JSON.stringify([{ cycle: '3.4', eol: bad }])); } catch { threw = true; } // the throw is what this test asserts
     assert(`eol ${JSON.stringify(bad)} is malformed, not end-of-life`, threw);
   }
 }
 {
   let threw = false;
-  try { parseReleases('node', '<html>maintenance</html>'); } catch { threw = true; }
+  try { parseReleases('node', '<html>maintenance</html>'); } catch { threw = true; } // the throw is what this test asserts
   assert('malformed payload throws (never parsed as "no releases")', threw);
   threw = false;
-  try { parseReleases('ruby', 'name\turl\n'); } catch { threw = true; }
+  try { parseReleases('ruby', 'name\turl\n'); } catch { threw = true; } // the throw is what this test asserts
   assert('empty release list throws', threw);
 }
 
