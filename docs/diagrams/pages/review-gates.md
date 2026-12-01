@@ -31,7 +31,7 @@ flowchart LR
 Collect the branch's diff and the full text of every changed file.
 
 - The diff is git diff main...HEAD.
-- For the whole repo instead of a diff, /audit ranks the worst files first.
+- For the whole repo instead of a diff, /simplify --full ranks the worst files first.
 
 ## Two reviewers
 
@@ -775,7 +775,7 @@ No code here: No script writes, reads or compares a receipt keyed to tree identi
 
 ## Checked against the source
 
-Stages 1–5 match skills/code-refiner.md line for line, and the receipt and scope-by-risk facts match AGENTS.md and docs/agents-detail.md. The weakest point is the join between re-verify and the receipt: no source says the code-refiner re-verify is the run that writes the receipt. Two true claims (the /audit worst-first ranking and the diff-economy definition) rest on skills/audit.md and skills/simplify.md, which are not in the spec's sources.
+Stages 1–5 match skills/code-refiner.md line for line, and the receipt and scope-by-risk facts match AGENTS.md and docs/agents-detail.md. The weakest point is the join between re-verify and the receipt: no source says the code-refiner re-verify is the run that writes the receipt. The worst-first survey claim rests on the --full mode in skills/simplify.md, which is in the spec's sources.
 
 | Confirmed | Partly | Not found | Contradicted | In the source, not shown in the flow | Code excerpts |
 |---:|---:|---:|---:|---:|---:|
@@ -798,12 +798,12 @@ An agent judged each claim against the source; each quote is found in its file w
   >
   > [`skills/code-refiner.md:38`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L38)
 
-- **Confirmed**: For the whole repo instead of a diff, /audit ranks the worst files first.
-  > Score any scope of source files against the four rubric dimensions and report the worst-offending files first, with cited violations.
+- **Confirmed**: For the whole repo instead of a diff, /simplify --full ranks the worst files first.
+  > Files are ranked worst-first and there is no 10/10 gate
   >
-  > [`skills/audit.md:3`](https://github.com/victusfate/scaffold/blob/main/skills/audit.md#L3)
+  > [`skills/simplify.md:10`](https://github.com/victusfate/scaffold/blob/main/skills/simplify.md#L10)
 
-  skills/code-refiner.md only says to use /audit for a full-repo survey; the worst-first ranking is stated in skills/audit.md, which would need adding to sources.
+  skills/simplify.md documents the --full survey that replaced /audit.
 
 - **Confirmed**: gather → reviewers: Diff collected (payload: diff + changed files)
   > Pass each the diff (\`git diff main...HEAD\`) and the changed-file contents.
@@ -867,7 +867,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Diff economy: Added lines must earn their place; deletions that keep behavior count as credit.
   > \- \*\*Credit deletions.\*\* A change that removes complexity while behavior remains is the target, not a red flag.
   >
-  > [`skills/simplify.md:31`](https://github.com/victusfate/scaffold/blob/main/skills/simplify.md#L31)
+  > [`skills/simplify.md:39`](https://github.com/victusfate/scaffold/blob/main/skills/simplify.md#L39)
 
   The listed sources only name the diff-economy lens; its definition is in skills/simplify.md, which would need adding to sources.
 

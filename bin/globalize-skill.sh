@@ -20,7 +20,7 @@
 # Usage:
 #   bash bin/globalize-skill.sh <name> [--from <repo>] [--target <dir>] [--force] [--dry-run]
 #
-#   <name>        skill directory name (e.g. audit, create-pr)
+#   <name>        skill directory name (e.g. validate, create-pr)
 #   --from <repo> source repo root. Default: this scaffold checkout.
 #   --target <d>  where it lands. Default: ~/.claude/skills
 #   --force       override the repo-bound / built-in-collision guards

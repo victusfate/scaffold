@@ -35,8 +35,7 @@ function generateInvocation(rows: SkillRow[], bundled: SkillRow[]): string {
     + 'See [Codex support](codex.md) for setup and client-specific behavior.';
   if (bundled.length) {
     const blist = bundled.map(b => `\`${b.skill}\``).join(', ');
-    out += `\n\nBundled skills (self-contained upstream Agent Skills): ${blist}. `
-      + 'The bundled `improve` advisor is also available to Codex through `.agents/skills/improve/SKILL.md`.';
+    out += `\n\nBundled skills (self-contained upstream Agent Skills): ${blist}.`;
   }
   return out;
 }
@@ -58,7 +57,7 @@ function generateStructure(rows: SkillRow[], bundled: SkillRow[]): string {
     `${pad(`    ${r.skill}/SKILL.md`, claudeCol)}# ${r.purpose}`
   ).join('\n');
 
-  // Bundled sources live under .claude/skills/; improve has an Agent Skills bridge.
+  // Bundled sources live under .claude/skills/.
   const bundledSkills = bundled.map(b =>
     `${pad(`    ${b.skill}/SKILL.md`, claudeCol)}# (bundled) ${b.purpose}`
   ).join('\n');
@@ -113,7 +112,6 @@ ${cursorSkills}
 .agents/
   skills/
 ${agentSkills}
-    improve/SKILL.md              # bridge to the bundled advisor and its references
 .agent/
   rules/
 ${pad('    agents.md', agentWCol)}# thin pointer to AGENTS.md (always-on)

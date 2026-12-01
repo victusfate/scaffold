@@ -18,7 +18,7 @@ flowchart TB
   subgraph GATHER["1 · Gather the diff"]
     direction TB
     G1["git diff main...HEAD<br/>+ changed files in full"]:::git
-    G2["Whole repo instead?<br/>/audit ranks worst<br/>files first"]:::orch
+    G2["Whole repo instead?<br/>/simplify --full ranks<br/>worst files first"]:::orch
     G1 ~~~ G2
   end
 

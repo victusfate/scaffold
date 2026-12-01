@@ -64,8 +64,8 @@ that selection. Route selected work through the existing workflow:
 - Use [`add-linter`](add-linter.md) for language linter setup.
 - Use [`feature-chain`](feature-chain.md) for a substantial implementation.
 - Use [`upstream`](upstream.md) when a generic remedy belongs in scaffold.
-- Use [`improve`](../.claude/skills/improve/SKILL.md) for a codebase survey,
-  or [`code-refiner`](code-refiner.md) / [`prune`](prune.md) for code-quality work.
+- Use [`hotspots`](hotspots.md) to find where work concentrates, `/simplify --full` or
+  `/validate --full` for a codebase survey, or [`code-refiner`](code-refiner.md) for code-quality work.
 
 When implementing a selected documentation remedy, use short imperative steps,
 one home per rule, explicit completion criteria, and conditional pointers to detail.

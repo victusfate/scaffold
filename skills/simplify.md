@@ -2,7 +2,14 @@
 
 Seek **ambitious structural simplification**, not only the absence of bad patterns. Hunt for *code judo moves*: reorganizations that preserve behavior while sharply reducing complexity. Working code is not enough; push for designs that feel inevitable in hindsight. A missed simplification is a failure, not an oversight.
 
-This is the **structural-quality** skill: it scores changed code against the rubric, gates it at 10/10, and in auto-fix mode applies the cleanups. Correctness is `/validate`; a full-repo survey is `/audit`.
+This is the **structural-quality** skill: it scores changed code against the rubric, gates it at 10/10, and in auto-fix mode applies the cleanups. Correctness is `/validate`.
+
+**Args (pass after `/simplify`):**
+- `--fix` — apply the fixes (default standalone: review only, present and wait)
+- `--full [<path>]` — survey a path or glob, or every tracked source file, instead of the branch diff. Generated
+  files, lock files and fixtures are excluded. Files are ranked worst-first and there is no 10/10 gate; with
+  `--fix`, violations under 30 lines are fixed and the rest are surfaced. To aim a survey where work concentrates,
+  pass the focus files from `/hotspots`.
 
 ## Execution model
 
@@ -10,9 +17,10 @@ This is the **structural-quality** skill: it scores changed code against the rub
 Run the review as a separate Agent with isolated context. The agent invoking this skill has already internalized the session's work and cannot review it objectively. A fresh subagent has no such priors.
 
 **Phase 1 — gather (main agent):**
-1. Run `git diff main...HEAD --name-only` to get changed files.
+1. Run `git diff main...HEAD --name-only` to get changed files. With `--full`, take the path argument (or
+   `git ls-files`) instead, minus generated files, lock files and fixtures.
 2. Read each changed file in full; structural issues need full context, not diff hunks.
-3. Capture the diff's shape (`git diff main...HEAD --stat`) for the diff-economy lens.
+3. Capture the diff's shape (`git diff main...HEAD --stat`) for the diff-economy lens (not with `--full`).
 4. Spawn a reviewer subagent (via the Agent tool) with all changed file contents, the diff stat, the rubric criteria, and the mode embedded verbatim in the prompt. It has no session context.
 
 **Phase 2 — review (reviewer subagent, isolated context):**
@@ -49,7 +57,7 @@ Triggered automatically from feature-chain or tdd: use auto-fix. Invoked directl
 
 ## Gate
 
-All files must score 10/10 on all four dimensions before the completion summary is emitted. Any dimension below 10 triggers the auto-fix loop.
+On a diff, all files must score 10/10 on all four dimensions before the completion summary is emitted (a `--full` survey reports instead of gating). Any dimension below 10 triggers the auto-fix loop.
 
 - **< 30 lines changed:** apply the fix directly and re-score.
 - **≥ 30 lines or architectural change:** surface the violation, describe the fix, wait for user approval.
@@ -72,3 +80,24 @@ Violations: none
 ```
 
 This table must appear in the TDD completion summary; `/create-pr` includes it in the PR body.
+
+**With `--full`**, the reviewer sorts files by their lowest single-dimension score, then by violation count, with
+10/10 files last, and returns:
+
+```
+## Survey — <scope>
+
+### Worst offenders
+| File | Quality | Readability | Encapsulation | Clarity | Violations |
+|------|---------|-------------|---------------|---------|-----------|
+| path/to/worst.js | 6 | 8 | 10 | 7 | 4 |
+
+### All scores
+| File | Quality | Readability | Encapsulation | Clarity |
+|------|---------|-------------|---------------|---------|
+
+### Violations
+- path/to/worst.js:47 [Readability/minor] bare number 86400 — extract to MAX_AGE_SECONDS
+```
+
+With `--fix`, apply the fixes under 30 lines, then start a second reviewer to re-score and show before/after.

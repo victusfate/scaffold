@@ -20,7 +20,6 @@ flowchart LR
     n_gates["Review gates"]
     n_qa["QA"]
     n_investigate["Investigate"]
-    n_prune["Prune"]
     n_linter["Add linter"]
   end
   subgraph l_share["Share and improve"]
@@ -47,7 +46,7 @@ flowchart LR
   classDef lane4 fill:#fecaca,stroke:#b91c1c,color:#1f2937
   class n_orchestration,n_queue,n_loop,n_continuity,n_taskqueue lane0
   class n_feature,n_tdd,n_pr lane1
-  class n_gates,n_qa,n_investigate,n_prune,n_linter lane2
+  class n_gates,n_qa,n_investigate,n_linter lane2
   class n_sync,n_skillify,n_retro lane3
   class n_council,n_mindmeld lane4
   style l_run fill:#f9fafb,stroke:#d1d5db,color:#374151
@@ -68,7 +67,6 @@ flowchart LR
 - [Review gates](review-gates.md): Independent correctness and structure reviews, one fix pass, re-verified.
 - [QA](qa.md): Drive the real app the way a user would and fix what breaks.
 - [Investigate](investigate.md): Find the root cause before changing code.
-- [Prune](prune.md): Run every quality lens, then fix the findings through the feature chain.
 - [Add linter](add-linter.md): Add linter configs and CI workflows for each language in a repo.
 - [Scaffold sync](scaffold-sync.md): Sync skills down to consumer repos, upstream improvements, hoist skills out.
 - [Skillify](skillify.md): Turn finished work into a reusable, registered skill.
@@ -78,7 +76,7 @@ flowchart LR
 
 ## Scaffold Flow Atlas
 
-18 diagrams, checked against their source docs. Each page below shows its stages, the code that carries each stage out with the helpers that code calls, and every claim set beside the line of source it rests on.
+17 diagrams, checked against their source docs. Each page below shows its stages, the code that carries each stage out with the helpers that code calls, and every claim set beside the line of source it rests on.
 
 | Flow | Confirmed | Partly | Not found | Contradicted | In the source, not shown in the flow | Code excerpts |
 |---|---:|---:|---:|---:|---:|---:|
@@ -93,14 +91,13 @@ flowchart LR
 | [Review gates](review-gates.md) | 36 | 3 | 0 | 0 | 6 | 12 |
 | [QA](qa.md) | 41 | 0 | 0 | 0 | 10 | 6 |
 | [Investigate](investigate.md) | 32 | 1 | 0 | 0 | 6 | 6 |
-| [Prune](prune.md) | 26 | 0 | 0 | 0 | 4 | 11 |
 | [Add linter](add-linter.md) | 31 | 2 | 0 | 0 | 9 | 13 |
 | [Scaffold sync](scaffold-sync.md) | 38 | 3 | 0 | 0 | 9 | 14 |
 | [Skillify](skillify.md) | 36 | 1 | 0 | 0 | 4 | 14 |
 | [Retro](retro.md) | 44 | 1 | 0 | 0 | 9 | 1 |
 | [Council](council.md) | 43 | 1 | 0 | 0 | 4 | 6 |
 | [Mind meld](mind-meld.md) | 45 | 1 | 0 | 0 | 7 | 14 |
-| **All flows** | **645** | **32** | **0** | **0** | **125** | **196** |
+| **All flows** | **619** | **32** | **0** | **0** | **121** | **185** |
 
 The verdicts and explanations were written by an agent and are judgments. Quotes and code are read from the repo when the pages are built, and `npm test` fails when a quoted line or an explained block of code changes.
 

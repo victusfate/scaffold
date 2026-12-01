@@ -8,7 +8,7 @@ the first match.
 | Skill | Invocation Regex | Path | Purpose |
 |---|---|---|---|
 | loop | `/(?:^\/loop\b)/i` | `skills/loop.md` | Schedule recurring work, inspect or stop loops, and route user steering to an active main-orchestrator loop by default; portable macOS/Linux/WSL/Windows driver |
-| feature-chain | `/(?:^\/feature-chain\b)\|(?:build\|implement\|add)\s+(?:a\s+)?(?:new\s+)?(?:feature\|capability)/i` | `skills/feature-chain.md` | Orchestrate design → PRD → TDD → review end to end |
+| feature-chain | `/(?:^\/feature-chain\b)\|(?:build\|implement\|add)\s+(?:a\s+)?(?:new\s+)?(?:feature\|capability)\|(?:deep\s+clean\|full\s+quality\s+rework)\s+(?:the\s+)?codebase/i` | `skills/feature-chain.md` | Orchestrate design → PRD → TDD → review end to end |
 | co-plan | `/(?:^\/co-plan\b)\|(?:stress[-\s]?test\|sharpen)\s+(?:the\s+)?(?:plan\|design\|idea)/i` | `skills/co-plan.md` | Collaborate with the user to resolve a feature idea, constraints, and design decisions into design.md before implementation |
 | to-prd | `/(?:^\/to-prd\b)\|(?:write\|create\|generate)\s+(?:a\s+)?prd/i` | `skills/to-prd.md` | Synthesize context + codebase → prd.md |
 | tdd | `/(?:^\/tdd\b)\|red[-\s]?green[-\s]?refactor\|test[-\s]?(?:first\|driven)/i` | `skills/tdd.md` | Vertical-slice TDD → plan.md + tdd-log.md |
@@ -17,9 +17,8 @@ the first match.
 | sync-scaffold | `/(?:^\/sync-scaffold\b)\|(?:sync\|bootstrap)\s+(?:from\s+)?(?:the\s+)?scaffold/i` | `skills/sync-scaffold.md` | Bootstrap scaffold into a repo or sync an existing one from upstream |
 | create-pr | `/(?:^\/create-pr\b)\|(?:open\|create\|submit\|make)\s+(?:a\s+)?(?:pull\s+request\|PR)/i` | `skills/create-pr.md` | Create a PR for the current branch and immediately subscribe to its activity |
 | validate | `/(?:^\/validate\b)\|(?:validate\|review\|check)\s+(?:the\s+)?(?:diff\|pr\|change)\s*(?:for\s+bugs)?/i` | `skills/validate.md` | Validate the current diff for correctness bugs and test-integrity regressions at a configurable effort level |
-| simplify | `/(?:^\/simplify\b)\|(?:simplify\s+(?:the\s+)?(?:code\|changed\s+files)\|review\s+(?:the\s+)?(?:code\|implementation)\s+quality)/i` | `skills/simplify.md` | Structural-quality review of changed code: score against the rubric, gate at 10/10, and apply reuse/simplification/efficiency/altitude cleanups |
+| simplify | `/(?:^\/simplify\b)\|(?:simplify\s+(?:the\s+)?(?:code\|changed\s+files)\|review\s+(?:the\s+)?(?:code\|implementation)\s+quality\|(?:score\|audit)\s+(?:the\s+)?(?:codebase\|repo\|source\s+files))/i` | `skills/simplify.md` | Structural-quality review of changed code: score against the rubric, gate at 10/10, and apply reuse/simplification/efficiency/altitude cleanups; --full surveys a path or the whole repo ranked worst-first |
 | code-refiner | `/(?:^\/code-refiner\b)\|(?:review\s+and\s+fix\|refine)\s+(?:the\s+)?(?:diff\|change\|code)/i` | `skills/code-refiner.md` | Composite review-and-fix: parallel validate + simplify reviews, merged findings, then a single serial fixer with re-verify |
-| prune | `/(?:^\/prune\b)|(?:deep\s+clean|full\s+quality\s+rework)\s+(?:the\s+)?codebase/i` | `skills/prune.md` | Run all quality review skills and funnel findings into design→PRD→TDD→PR |
 | pause | `/(?:^\/pause\b)|(?:pause|checkpoint)\s+(?:the\s+)?(?:session|work)|cache\s+(?:this\s+)?session|save\s+my\s+place|stepping\s+away/i` | `skills/pause.md` | Checkpoint the session into git — write a handoff, commit work in flight, and push so any device can resume |
 | resume | `/(?:^\/resume\b)|resume\s+(?:the\s+)?(?:session|work)|pick\s+up\s+where|continue\s+from\s+(?:the\s+)?handoff|load\s+(?:the\s+)?handoff/i` | `skills/resume.md` | Reload a checkpointed session from the pushed handoff and continue from its next steps, cold or cross-device |
 | save | `/(?:^\/save\b)|save\s+(?:the\s+)?(?:session|progress|checkpoint|state)|checkpoint\s+(?:this\s+)?(?:step|progress)|incremental\s+(?:save|checkpoint)/i` | `skills/save.md` | Lightweight incremental checkpoint for a long run — refresh the handoff, commit, and push after each merge or step, and near the usage limit schedule a wakeup past the reset; complements /pause and /resume |
@@ -28,7 +27,7 @@ the first match.
 | frontend-design | `/(?:^\/frontend-design\b)/i` | `skills/frontend-design.md` | Create distinctive, production-grade frontend interfaces that avoid generic AI aesthetics |
 | mind-meld | `/(?:^\/mind-meld\b)\|mind\s+meld\|(?:learning\s+IDE\|visual\s+code\s+walkthrough)/i` | `skills/mind-meld.md` | Map a whole repo as drill-down pages (any language, no execution), then record real runs where behavior matters |
 | modern-web | `/(?:^\/modern-web\b)\|modern\s+web\s+(?:guidance\|best\s+practices?)\|web\s+platform\s+best\s+practices?/i` | `skills/modern-web.md` | Apply Chrome's Modern Web Guidance before writing or reviewing HTML/CSS/client-side JS — native plugin or package where the harness has one (Claude Code, agy, Codex, pi), else search → retrieve → verify via the npm CLI |
-| audit | `/(?:^\/audit\b)\|(?:score\|audit)\s+(?:the\s+)?(?:codebase\|repo\|source\s+files)/i` | `skills/audit.md` | Score source files ranked worst-first across all four rubric dimensions with cited violations |
+| hotspots | `/(?:^\/hotspots\b)\|hot\s?spots?\b\|(?:80\/20\|pareto)\s+(?:analysis\|cut)\|(?:biggest\|largest)\s+(?:time\s+)?(?:consumers?\|bottlenecks?)/i` | `skills/hotspots.md` | Find the ~1% of a project that carries most of a measure (churn, fixes, size, CPU time, durations) by recursive 80/20 cuts, then optionally fix the largest item and re-measure |
 | add-linter | `/(?:^\/add-linter\b)\|(?:add\|set\s+up\|configure)\s+(?:a\s+)?linter/i` | `skills/add-linter.md` | Add linter configs and GitHub Actions workflows for languages detected in the current repo |
 | dependency-watch | `/(?:^\/dependency-watch\b)\|(?:scan\|watch\|check)\s+(?:my\s+\|the\s+)?dependencies\s+(?:on\s+a\s+)?(?:schedule\|daily\|nightly)\|(?:auto[-\s]?patch\|automate\s+patching)\b\|set\s+up\s+dependabot/i` | `skills/dependency-watch.md` | Scheduled dependency + runtime vulnerability watch (one issue); `fix` opens the patch PR |
 | ponytail | `/(?:^\/ponytail\b)|lazy\s+senior\s+dev\s+mode/i` | `skills/ponytail.md` | Lazy-senior-dev generation mode — force the simplest working solution (YAGNI, stdlib first, no unrequested abstractions) |
@@ -70,9 +69,7 @@ ship as a single `.claude/skills/<slug>/` tree. Registered here so they are not
 flagged as orphaned and are covered by the manifest, but **exempt** from the
 prompt-skill wrapper contract: no canonical `skills/<slug>.md`, no
 required cross-harness wrappers, no Invocation Regex (the skill's own
-`description` drives loading). The bundled `improve` skill also has a Codex-compatible
-`.agents/skills/improve/SKILL.md` bridge to its unchanged source tree.
+`description` drives loading).
 
 | Skill | Source (license) | Purpose |
 |---|---|---|
-| improve | github.com/shadcn/improve (MIT) | Survey a codebase as a read-only senior advisor and produce prioritized, self-contained implementation plans for other agents to execute |

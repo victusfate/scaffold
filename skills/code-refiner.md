@@ -8,7 +8,7 @@ pass** and re-verify.
 This is a thin wrapper — it delegates the review criteria to `validate` and
 `simplify` and does not reimplement them. Use it as the feature-chain's post-TDD
 gate, or standalone before a PR. For a full-repo survey (not a diff), use
-`/audit` instead.
+`/simplify --full` or `/validate --full` instead.
 
 **Args (pass after `/code-refiner`):**
 - `--effort low|medium|high|max` — passed through to the correctness review (default: `medium`)

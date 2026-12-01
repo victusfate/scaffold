@@ -22,11 +22,6 @@ commands. For example, Codex `/resume` restores a chat; scaffold `$resume` reads
 the pushed `.pause/handoff.md`. Local full history uses `codex resume --last`.
 Read referenced `@path` files explicitly, relative to their containing document.
 
-The bundled `$improve` advisor also has an Agent Skills wrapper that reads its
-unchanged upstream source and references under `.claude/skills/improve/`. It
-produces plans; use the implementation workflow to build them. Full sync ships
-this bundle; selective hoisting lists only the shared canonical skills.
-
 ## Install into another development project
 
 The full scaffold sync manifest includes instructions, wrappers, canonical skill
