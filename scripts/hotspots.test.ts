@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { cutRounds, defaultSep, group, parseWeights, readCpuProfile, readGit, type Item } from './hotspots.ts';
+import { cutRounds, defaultSep, group, parseArgs, parseWeights, readCpuProfile, readGit, report, type Item } from './hotspots.ts';
 
 const items = (weights: number[]): Item[] => weights.map((weight, i) => ({ key: `k${String(i).padStart(3, '0')}`, weight }));
 
@@ -18,26 +18,32 @@ const items = (weights: number[]): Item[] => weights.map((weight, i) => ({ key: 
   assert.equal(cut.flat, false);
 }
 {
-  // Steep geometric weights: each round keeps fewer, until at most ceil(1% of 300) = 3 items remain.
-  const cut = cutRounds(items(Array.from({ length: 300 }, (_, i) => 0.7 ** i)));
+  // Tiers of 3 × 1000, 27 × 100 and 270 × 1: rounds narrow until the 3 heaviest (1% of 300) remain.
+  const tiers = [...Array<number>(3).fill(1000), ...Array<number>(27).fill(100), ...Array<number>(270).fill(1)];
+  const cut = cutRounds(items(tiers));
   assert.ok(cut.rounds.length >= 2, 'recurses past one round');
   for (let r = 1; r < cut.rounds.length; r++) assert.ok(cut.rounds[r].kept < cut.rounds[r - 1].kept);
-  assert.ok(cut.focus.length <= 3);
+  assert.deepEqual(cut.focus.map(i => i.key), ['k000', 'k001', 'k002']);
+  assert.equal(cut.stopped, undefined);
   assert.equal(cut.rounds.at(-1)!.kept, cut.focus.length);
   assert.ok(cut.rounds[0].weightShare >= 0.8);
   assert.ok(Math.abs(cut.rounds[0].itemShare - cut.rounds[0].kept / 300) < 1e-12);
 }
 {
-  // Gentle geometric weights: the top items end up nearly equal, so rounds stop when a cut keeps them all,
-  // above the 1% target. Stopping there is correct: nothing among them dominates.
+  // Gentle geometric weights: the top items end up nearly equal, so rounds stop above the 1% target when the
+  // next cut is no more concentrated than equal weights. Stopping there is correct: nothing among them dominates.
   const cut = cutRounds(items(Array.from({ length: 300 }, (_, i) => 0.97 ** i)));
   assert.ok(cut.focus.length > 3);
+  assert.ok(cut.stopped && cut.stopped.kept >= cut.focus.length * 0.8);
   assert.equal(cutRounds(cut.focus).rounds.length, 0);
 }
 {
-  // Uniform weights: the first cut keeps 80% of items, so the measure is flat, and the next cut runs anyway.
+  // Uniform weights: the first cut would keep 80% of items, so it is refused, nothing is picked by key order,
+  // and the measure is flat.
   const cut = cutRounds(items(Array<number>(10).fill(5)));
-  assert.equal(cut.rounds[0].kept, 8);
+  assert.deepEqual(cut.rounds, []);
+  assert.equal(cut.stopped?.kept, 8);
+  assert.equal(cut.focus.length, 10);
   assert.equal(cut.flat, true);
 }
 {
@@ -62,8 +68,9 @@ const items = (weights: number[]): Item[] => weights.map((weight, i) => ({ key: 
 }
 {
   // Ties break by key, so the result is the same whatever the input order.
-  const a = cutRounds([{ key: 'b', weight: 5 }, { key: 'a', weight: 5 }, { key: 'c', weight: 1 }], 0.5);
-  const b = cutRounds([{ key: 'c', weight: 1 }, { key: 'a', weight: 5 }, { key: 'b', weight: 5 }], 0.5);
+  const small = Array.from({ length: 8 }, (_, i) => ({ key: `s${i}`, weight: 1 }));
+  const a = cutRounds([{ key: 'b', weight: 50 }, { key: 'a', weight: 50 }, ...small], 0.4);
+  const b = cutRounds([...small].reverse().concat([{ key: 'a', weight: 50 }, { key: 'b', weight: 50 }]), 0.4);
   assert.deepEqual(a, b);
   assert.deepEqual(a.focus.map(i => i.key), ['a']);
 }
@@ -199,4 +206,57 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+}
+
+// ── Slice 5: CLI ────────────────────────────────────────────────────────────────────────────────────
+{
+  assert.deepEqual(parseArgs([]), { measure: 'churn', since: undefined, maxFiles: 50, pathspec: [], input: undefined, sep: undefined,
+    depth: undefined, leaf: false, share: 0.8, target: 0.01, top: 20, json: false });
+  const parsed = parseArgs(['fixes', '--since', '90 days ago', '--max-files', '10', '--depth', '2', '--json', '--', 'src', ':!src/gen']);
+  assert.equal(parsed.measure, 'fixes');
+  assert.equal(parsed.since, '90 days ago');
+  assert.equal(parsed.maxFiles, 10);
+  assert.equal(parsed.depth, 2);
+  assert.equal(parsed.json, true);
+  assert.deepEqual(parsed.pathspec, ['src', ':!src/gen']);
+  const input = parseArgs(['--input', 'p.txt', '--sep', ';', '--leaf', '--share', '0.9', '--target', '0.05', '--top', '5']);
+  assert.equal(input.measure, undefined);
+  assert.equal(input.input, 'p.txt');
+  assert.deepEqual([input.sep, input.leaf, input.share, input.target, input.top], [';', true, 0.9, 0.05, 5]);
+  assert.throws(() => parseArgs(['speed']), /measure/);
+  assert.throws(() => parseArgs(['churn', '--input', 'p.txt']), /either/);
+  assert.throws(() => parseArgs(['--input', 'p.txt', '--since', 'x']), /git/);
+  assert.throws(() => parseArgs(['--input', 'p.txt', '--', 'src']), /git/);
+  assert.throws(() => parseArgs(['--top', '0']), /top/);
+  assert.throws(() => parseArgs(['--bogus']), /bogus/);
+}
+{
+  // The report states the source, every note, each round, and the focus set with weights and shares.
+  const cut = cutRounds([{ key: 'big.ts', weight: 90 }, ...Array.from({ length: 99 }, (_, i) => ({ key: `f${i}.ts`, weight: 0.1 }))]);
+  const text = report({ source: 'churn (commits per tracked file)', grouping: 'full key', notes: ['counted 5 commit(s)'] }, cut, 20);
+  assert.match(text, /^hotspots: churn \(commits per tracked file\), grouped by full key$/m);
+  assert.match(text, /^ {2}note: counted 5 commit\(s\)$/m);
+  assert.match(text, /^items 100, total 99\.9$/m);
+  assert.match(text, /^round 1: 1 item \(1\.0%\) holds 90\.1% of the measure$/m);
+  assert.match(text, /^focus \(1 item, 90\.1% of the measure\):$/m);
+  assert.match(text, /^ +90 +90\.1% {2}big\.ts$/m);
+  assert.doesNotMatch(text, /flat/);
+
+  const flat = report({ source: 's', grouping: 'g', notes: [] }, cutRounds(Array.from({ length: 30 }, (_, i) => ({ key: `k${i}`, weight: 1 }))), 5);
+  assert.match(flat, /^stop: the next cut would keep 24 of 30 items/m);
+  assert.match(flat, /^flat: /m);
+  assert.match(flat, /and 25 more \(--top\)/);
+  assert.match(report({ source: 's', grouping: 'g', notes: [] }, cutRounds([{ key: 'a', weight: 0 }]), 5), /nothing to cut/);
+}
+{
+  // End to end: folded stacks on stdin, per-function self time, JSON out.
+  const folded = 'main;parse;lex 70\nmain;parse 10\nmain;render 10\nmain;render;lex 10\n';
+  const out = execFileSync(process.execPath, [join(import.meta.dirname, 'hotspots.ts'), '--input', '-', '--leaf', '--json'], { input: folded, encoding: 'utf8' });
+  const json = JSON.parse(out) as { grouping: string; total: number; focus: Item[] };
+  assert.equal(json.total, 100);
+  assert.match(json.grouping, /last segment/);
+  assert.deepEqual(json.focus, [{ key: 'lex', weight: 80 }]);
+  // A usage error exits 1 with the reason on stderr.
+  assert.throws(() => execFileSync(process.execPath, [join(import.meta.dirname, 'hotspots.ts'), 'speed'], { stdio: 'pipe' }),
+    (error: { status: number; stderr: Buffer }) => error.status === 1 && /measure/.test(error.stderr.toString()));
 }
