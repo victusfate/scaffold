@@ -236,6 +236,11 @@ skills/audit.md
 .cursor/rules/audit.mdc
 .agents/skills/audit/SKILL.md
 .agent/workflows/audit.md
+skills/hotspots.md
+.claude/skills/hotspots/SKILL.md
+.cursor/rules/hotspots.mdc
+.agents/skills/hotspots/SKILL.md
+.agent/workflows/hotspots.md
 skills/add-linter.md
 .claude/skills/add-linter/SKILL.md
 .cursor/rules/add-linter.mdc
