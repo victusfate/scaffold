@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cutRounds, type Item } from './hotspots.ts';
+import { cutRounds, defaultSep, group, parseWeights, readCpuProfile, type Item } from './hotspots.ts';
 
 const items = (weights: number[]): Item[] => weights.map((weight, i) => ({ key: `k${String(i).padStart(3, '0')}`, weight }));
 
@@ -73,3 +73,67 @@ const items = (weights: number[]): Item[] => weights.map((weight, i) => ({ key: 
 }
 assert.throws(() => cutRounds(items([1]), 1), /share/);
 assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
+
+// ── Slice 2: `key number` input and grouping ────────────────────────────────────────────────────────
+{
+  const parsed = parseWeights('a/b.ts 10\n# a comment\n\nmain;parse;lex 2.5\ntokenize src/lex.ts:40\t3\n');
+  assert.deepEqual(parsed, [
+    { key: 'a/b.ts', weight: 10 }, { key: 'main;parse;lex', weight: 2.5 }, { key: 'tokenize src/lex.ts:40', weight: 3 },
+  ]);
+  assert.throws(() => parseWeights('ok 1\nnokey'), /line 2/);
+  assert.throws(() => parseWeights('x -1'), /line 1/);
+  assert.throws(() => parseWeights('x NaN'), /line 1/);
+  assert.equal(defaultSep(parsed), ';');
+  assert.equal(defaultSep([{ key: 'a/b.ts', weight: 1 }]), '/');
+}
+{
+  const files: Item[] = [{ key: 'a/b/c.ts', weight: 1 }, { key: 'a/b/d.ts', weight: 2 }, { key: 'a/e.ts', weight: 4 }, { key: 'f.ts', weight: 8 }];
+  const asMap = (list: Item[]) => Object.fromEntries(list.map(i => [i.key, i.weight]));
+  assert.deepEqual(asMap(group(files, { sep: '/' })), asMap(files));
+  assert.deepEqual(asMap(group(files, { sep: '/', depth: 1 })), { a: 7, 'f.ts': 8 });
+  assert.deepEqual(asMap(group(files, { sep: '/', depth: 2 })), { 'a/b': 3, 'a/e.ts': 4, 'f.ts': 8 });
+  assert.deepEqual(asMap(group(files, { sep: '/', leaf: true })), { 'c.ts': 1, 'd.ts': 2, 'e.ts': 4, 'f.ts': 8 });
+  // The same function under different callers merges into its total self time.
+  assert.deepEqual(asMap(group([{ key: 'm;x', weight: 1 }, { key: 'n;x', weight: 2 }], { sep: ';', leaf: true })), { x: 3 });
+  // Duplicate keys sum even without grouping.
+  assert.deepEqual(group([{ key: 'k', weight: 1 }, { key: 'k', weight: 2 }], { sep: '/' }), [{ key: 'k', weight: 3 }]);
+  assert.throws(() => group(files, { sep: '/', depth: 0 }), /depth/);
+  assert.throws(() => group(files, { sep: '/', depth: 1, leaf: true }), /depth or leaf/);
+}
+
+// ── Slice 3: .cpuprofile ────────────────────────────────────────────────────────────────────────────
+{
+  const frame = (functionName: string, url = '', lineNumber = -1) => ({ functionName, url, lineNumber, scriptId: '0', columnNumber: 0 });
+  const profile = {
+    nodes: [
+      { id: 1, callFrame: frame('(root)'), children: [2, 4, 5] },
+      { id: 2, callFrame: frame('main', 'file:///work/src/app.js', 0), children: [3, 6] },
+      { id: 3, callFrame: frame('lex', 'file:///work/src/lex.js', 39) },
+      { id: 4, callFrame: frame('(idle)') },
+      { id: 5, callFrame: frame('(garbage collector)') },
+      { id: 6, callFrame: frame('a;b', 'node:internal/x', 9) },
+    ],
+    startTime: 0, endTime: 7000,
+    samples: [3, 3, 2, 4, 5, 6],
+    timeDeltas: [1000, 1000, 500, 4000, 250, 250],
+  };
+  const { items: stacks, notes } = readCpuProfile(JSON.stringify(profile), '/work');
+  assert.deepEqual(Object.fromEntries(stacks.map(i => [i.key, i.weight])), {
+    'main src/app.js:1;lex src/lex.js:40': 2,
+    'main src/app.js:1': 0.5,
+    '(garbage collector)': 0.25,
+    'main src/app.js:1;a_b node:internal/x:10': 0.25,
+  });
+  assert.ok(notes.some(n => /excluded 4\.0 ms of \(idle\)/.test(n)), notes.join('\n'));
+
+  // No sample timings: fall back to hit counts and say the unit changed.
+  const counts = readCpuProfile(JSON.stringify({ nodes: [
+    { id: 1, callFrame: frame('(root)'), children: [2] },
+    { id: 2, callFrame: frame('work', 'file:///work/w.js', 0), hitCount: 7 },
+  ] }), '/work');
+  assert.deepEqual(counts.items, [{ key: 'work w.js:1', weight: 7 }]);
+  assert.ok(counts.notes.some(n => /sample counts/.test(n)));
+
+  assert.throws(() => readCpuProfile('{"nodes": 3}', '/work'), /cpuprofile/);
+  assert.throws(() => readCpuProfile('not json', '/work'), /cpuprofile/);
+}

@@ -6,6 +6,9 @@
 // remain or a cut stops shrinking the set. If the first cut keeps more than half the items, the measure is
 // flat: no few items dominate it, and fixing them one by one will not move it. Design: docs/hotspots/design.md.
 
+import { isAbsolute, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 export interface Item { key: string; weight: number }
 export interface Round { kept: number; itemShare: number; weightShare: number }
 export interface Cut { items: number; total: number; rounds: Round[]; flat: boolean; focus: Item[] }
@@ -52,4 +55,107 @@ export function cutRounds(input: Item[], share = DEFAULT_SHARE, target = DEFAULT
     rounds.push({ kept: kept.length, itemShare: kept.length / all.length, weightShare: sum(kept) / total });
   }
   return { items: all.length, total, rounds, flat: isFlat(all.length, rounds[0]?.kept ?? kept.length), focus: kept };
+}
+
+// ── Input: `key number` lines and grouping ──────────────────────────────────────────────────────────
+
+const WEIGHT_LINE = /^(.*\S)\s+(\S+)\s*$/;
+
+/** One item per `key number` line (folded stacks, `path<TAB>ms`, …); blank and `#` lines are skipped. */
+export function parseWeights(text: string): Item[] {
+  return text.split('\n').flatMap((line, index) => {
+    if (!line.trim() || line.trimStart().startsWith('#')) return [];
+    const match = WEIGHT_LINE.exec(line);
+    const weight = match ? Number(match[2]) : NaN;
+    if (!match || !Number.isFinite(weight) || weight < 0) throw new Error(`line ${index + 1}: expected "<key> <non-negative number>"`);
+    return [{ key: match[1], weight }];
+  });
+}
+
+/** Call stacks are `;`-separated (folded format); anything else is treated as a path. */
+export const defaultSep = (items: Item[]): string => items.some(item => item.key.includes(';')) ? ';' : '/';
+
+export interface Grouping { sep: string; depth?: number; leaf?: boolean }
+
+/** Sum items by full key, by the first `depth` segments, or by the last segment (`leaf`). */
+export function group(items: Item[], { sep, depth, leaf }: Grouping): Item[] {
+  if (depth !== undefined && leaf) throw new Error('group by depth or leaf, not both');
+  if (depth !== undefined && !(Number.isInteger(depth) && depth >= 1)) throw new Error('depth must be a whole number of 1 or more');
+  const keyOf = (key: string): string => {
+    const segments = key.split(sep);
+    if (leaf) return segments.at(-1)!;
+    return depth === undefined ? key : segments.slice(0, depth).join(sep);
+  };
+  const totals = new Map<string, number>();
+  for (const item of items) totals.set(keyOf(item.key), (totals.get(keyOf(item.key)) ?? 0) + item.weight);
+  return [...totals].map(([key, weight]) => ({ key, weight }));
+}
+
+// ── Input: .cpuprofile (node --cpu-prof, Chrome DevTools) ───────────────────────────────────────────
+
+interface CallFrame { functionName: string; url: string; lineNumber: number }
+interface ProfileNode { id: number; callFrame: CallFrame; hitCount?: number; children?: number[] }
+interface Profile { nodes: ProfileNode[]; samples?: number[]; timeDeltas?: number[] }
+export interface Measured { items: Item[]; notes: string[] }
+
+const ROOT_FRAME = '(root)';
+const IDLE_FRAME = '(idle)';
+const MICROSECONDS_PER_MS = 1000;
+
+function parseProfile(text: string): Profile {
+  let value: unknown;
+  try { value = JSON.parse(text); } catch { throw new Error('not a .cpuprofile: invalid JSON'); }
+  if (!value || typeof value !== 'object' || !Array.isArray((value as Profile).nodes)) throw new Error('not a .cpuprofile: no nodes array');
+  return value as Profile;
+}
+
+function frameLabel({ functionName, url, lineNumber }: CallFrame, cwd: string): string {
+  const name = (functionName || '(anonymous)').replaceAll(';', '_');
+  if (!url) return name;
+  let path = url;
+  if (url.startsWith('file://')) {
+    const inCwd = relative(cwd, fileURLToPath(url));
+    path = inCwd.startsWith('..') || isAbsolute(inCwd) ? fileURLToPath(url) : inCwd;
+  }
+  return `${name} ${path.replaceAll(';', '_')}:${lineNumber + 1}`;
+}
+
+/** Self time per node: sample time deltas when recorded, otherwise hit counts. */
+function selfWeights(profile: Profile, notes: string[]): { self: Map<number, number>; unit: string } {
+  const self = new Map<number, number>();
+  const { samples, timeDeltas } = profile;
+  if (samples?.length && timeDeltas?.length === samples.length) {
+    samples.forEach((id, i) => self.set(id, (self.get(id) ?? 0) + timeDeltas[i] / MICROSECONDS_PER_MS));
+    return { self, unit: 'ms' };
+  }
+  notes.push('the profile has no sample timings: weights are sample counts, not ms');
+  for (const node of profile.nodes) self.set(node.id, node.hitCount ?? 0);
+  return { self, unit: 'samples' };
+}
+
+/** Items are call stacks (root first, `;`-separated) weighted by self time; `(idle)` is excluded. */
+export function readCpuProfile(text: string, cwd: string): Measured {
+  const profile = parseProfile(text);
+  const notes: string[] = [];
+  const byId = new Map(profile.nodes.map(node => [node.id, node]));
+  const parent = new Map<number, number>();
+  for (const node of profile.nodes) for (const child of node.children ?? []) parent.set(child, node.id);
+  const stack = (id: number): string[] => {
+    const frames: string[] = [];
+    for (let at: number | undefined = id; at !== undefined; at = parent.get(at)) {
+      const node = byId.get(at);
+      if (node && !(node.callFrame.functionName === ROOT_FRAME && !parent.has(at))) frames.unshift(frameLabel(node.callFrame, cwd));
+    }
+    return frames;
+  };
+  let idle = 0;
+  const totals = new Map<string, number>();
+  const { self, unit } = selfWeights(profile, notes);
+  for (const [id, weight] of self) {
+    const frames = stack(id);
+    if (frames.at(-1) === IDLE_FRAME) { idle += weight; continue; }
+    if (weight > 0 && frames.length) totals.set(frames.join(';'), (totals.get(frames.join(';')) ?? 0) + weight);
+  }
+  if (idle > 0) notes.push(`excluded ${idle.toFixed(1)} ${unit} of ${IDLE_FRAME} (time not spent working)`);
+  return { items: [...totals].map(([key, weight]) => ({ key, weight })), notes };
 }
