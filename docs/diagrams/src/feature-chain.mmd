@@ -20,9 +20,10 @@ flowchart TB
     E1["Check docs/slug/<br/>for existing artifacts"]:::orch
     E2["Resume at the first<br/>missing artifact, or first<br/>incomplete slice"]:::orch
     E3["External doc supplied<br/>→ placed as design.md"]:::state
+    E5["Quality rework: /validate --full<br/>+ /simplify --full findings<br/>→ placed as design.md"]:::state
     E4["Stop anytime:<br/>stop · pause · just answer"]:::owner
     E1 --> E2
-    E2 ~~~ E3 ~~~ E4
+    E2 ~~~ E3 ~~~ E5 ~~~ E4
   end
 
   subgraph DESIGN["2 · Design — /co-plan"]

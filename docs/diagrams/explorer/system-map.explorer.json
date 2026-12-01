@@ -20,7 +20,6 @@
     "gates": { "lane": "quality", "name": "Review gates", "role": "Independent correctness and structure reviews, one fix pass, re-verified.", "link": "review-gates.md" },
     "qa": { "lane": "quality", "name": "QA", "role": "Drive the real app the way a user would and fix what breaks.", "link": "qa.md" },
     "investigate": { "lane": "quality", "name": "Investigate", "role": "Find the root cause before changing code.", "link": "investigate.md" },
-    "prune": { "lane": "quality", "name": "Prune", "role": "Run every quality lens, then fix the findings through the feature chain.", "link": "prune.md" },
     "linter": { "lane": "quality", "name": "Add linter", "role": "Add linter configs and CI workflows for each language in a repo.", "link": "add-linter.md" },
     "sync": { "lane": "share", "name": "Scaffold sync", "role": "Sync skills down to consumer repos, upstream improvements, hoist skills out.", "link": "scaffold-sync.md" },
     "skillify": { "lane": "share", "name": "Skillify", "role": "Turn finished work into a reusable, registered skill.", "link": "skillify.md" },

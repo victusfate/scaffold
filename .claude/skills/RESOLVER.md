@@ -8,7 +8,7 @@ the first match.
 | Skill | Invocation Regex | Path | Purpose |
 |---|---|---|---|
 | loop | `/(?:^\/loop\b)/i` | `skills/loop.md` | Schedule recurring work, inspect or stop loops, and route user steering to an active main-orchestrator loop by default; portable macOS/Linux/WSL/Windows driver |
-| feature-chain | `/(?:^\/feature-chain\b)\|(?:build\|implement\|add)\s+(?:a\s+)?(?:new\s+)?(?:feature\|capability)/i` | `skills/feature-chain.md` | Orchestrate design → PRD → TDD → review end to end |
+| feature-chain | `/(?:^\/feature-chain\b)\|(?:build\|implement\|add)\s+(?:a\s+)?(?:new\s+)?(?:feature\|capability)\|(?:deep\s+clean\|full\s+quality\s+rework)\s+(?:the\s+)?codebase/i` | `skills/feature-chain.md` | Orchestrate design → PRD → TDD → review end to end |
 | co-plan | `/(?:^\/co-plan\b)\|(?:stress[-\s]?test\|sharpen)\s+(?:the\s+)?(?:plan\|design\|idea)/i` | `skills/co-plan.md` | Collaborate with the user to resolve a feature idea, constraints, and design decisions into design.md before implementation |
 | to-prd | `/(?:^\/to-prd\b)\|(?:write\|create\|generate)\s+(?:a\s+)?prd/i` | `skills/to-prd.md` | Synthesize context + codebase → prd.md |
 | tdd | `/(?:^\/tdd\b)\|red[-\s]?green[-\s]?refactor\|test[-\s]?(?:first\|driven)/i` | `skills/tdd.md` | Vertical-slice TDD → plan.md + tdd-log.md |
@@ -19,7 +19,6 @@ the first match.
 | validate | `/(?:^\/validate\b)\|(?:validate\|review\|check)\s+(?:the\s+)?(?:diff\|pr\|change)\s*(?:for\s+bugs)?/i` | `skills/validate.md` | Validate the current diff for correctness bugs and test-integrity regressions at a configurable effort level |
 | simplify | `/(?:^\/simplify\b)\|(?:simplify\s+(?:the\s+)?(?:code\|changed\s+files)\|review\s+(?:the\s+)?(?:code\|implementation)\s+quality\|(?:score\|audit)\s+(?:the\s+)?(?:codebase\|repo\|source\s+files))/i` | `skills/simplify.md` | Structural-quality review of changed code: score against the rubric, gate at 10/10, and apply reuse/simplification/efficiency/altitude cleanups; --full surveys a path or the whole repo ranked worst-first |
 | code-refiner | `/(?:^\/code-refiner\b)\|(?:review\s+and\s+fix\|refine)\s+(?:the\s+)?(?:diff\|change\|code)/i` | `skills/code-refiner.md` | Composite review-and-fix: parallel validate + simplify reviews, merged findings, then a single serial fixer with re-verify |
-| prune | `/(?:^\/prune\b)|(?:deep\s+clean|full\s+quality\s+rework)\s+(?:the\s+)?codebase/i` | `skills/prune.md` | Run all quality review skills and funnel findings into design→PRD→TDD→PR |
 | pause | `/(?:^\/pause\b)|(?:pause|checkpoint)\s+(?:the\s+)?(?:session|work)|cache\s+(?:this\s+)?session|save\s+my\s+place|stepping\s+away/i` | `skills/pause.md` | Checkpoint the session into git — write a handoff, commit work in flight, and push so any device can resume |
 | resume | `/(?:^\/resume\b)|resume\s+(?:the\s+)?(?:session|work)|pick\s+up\s+where|continue\s+from\s+(?:the\s+)?handoff|load\s+(?:the\s+)?handoff/i` | `skills/resume.md` | Reload a checkpointed session from the pushed handoff and continue from its next steps, cold or cross-device |
 | save | `/(?:^\/save\b)|save\s+(?:the\s+)?(?:session|progress|checkpoint|state)|checkpoint\s+(?:this\s+)?(?:step|progress)|incremental\s+(?:save|checkpoint)/i` | `skills/save.md` | Lightweight incremental checkpoint for a long run — refresh the handoff, commit, and push after each merge or step, and near the usage limit schedule a wakeup past the reset; complements /pause and /resume |
@@ -70,9 +69,7 @@ ship as a single `.claude/skills/<slug>/` tree. Registered here so they are not
 flagged as orphaned and are covered by the manifest, but **exempt** from the
 prompt-skill wrapper contract: no canonical `skills/<slug>.md`, no
 required cross-harness wrappers, no Invocation Regex (the skill's own
-`description` drives loading). The bundled `improve` skill also has a Codex-compatible
-`.agents/skills/improve/SKILL.md` bridge to its unchanged source tree.
+`description` drives loading).
 
 | Skill | Source (license) | Purpose |
 |---|---|---|
-| improve | github.com/shadcn/improve (MIT) | Survey a codebase as a read-only senior advisor and produce prioritized, self-contained implementation plans for other agents to execute |

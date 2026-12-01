@@ -751,24 +751,24 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Output: design.md
   > Run \`/co-plan\`; it owns the interview, the design-tree resolution, and
   >
-  > [`skills/feature-chain.md:51`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L51)
+  > [`skills/feature-chain.md:52`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L52)
 
 - **Confirmed**: Decisions with rationale, canonical vocabulary, edge cases.
   > Read \`design.md\` for unresolved decisions, fuzzy vocabulary, or missing edge cases.
   >
-  > [`skills/feature-chain.md:44`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L44)
+  > [`skills/feature-chain.md:45`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L45)
 
   The sources name decisions, vocabulary and edge cases; 'with rationale' comes from the design.md template in skills/co-plan.md, which is not in sources.
 
 - **Confirmed**: Then /design-review patches structural gaps.
   > \2. Run \`/design-review\` in auto-fix mode to patch structural gaps.
   >
-  > [`skills/feature-chain.md:42`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L42)
+  > [`skills/feature-chain.md:43`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L43)
 
 - **Confirmed**: Design agreed (payload: design.md)
   > \*\*When \`design.md\` is committed:\*\* run \`/design-review\` in auto-fix mode (it
   >
-  > [`skills/feature-chain.md:58`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L58)
+  > [`skills/feature-chain.md:59`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L59)
 
 - **Confirmed** (from the diagram): Check docs/slug/ for existing artifacts
   > Check \`./docs/&lt;feature-slug&gt;/\` for existing artifacts and detect whether a document was supplied externally
@@ -778,12 +778,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Stop anytime: stop · pause · just answer
   > If the user says "stop", "pause", or "just answer", stop the chain immediately.
   >
-  > [`skills/feature-chain.md:132`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L132)
+  > [`skills/feature-chain.md:133`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L133)
 
 - **Confirmed** (from the diagram): Commit design.md, then /design-review auto-fix mode
   > \*\*When \`design.md\` is committed:\*\* run \`/design-review\` in auto-fix mode (it
   >
-  > [`skills/feature-chain.md:58`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L58)
+  > [`skills/feature-chain.md:59`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L59)
 
 - **Confirmed** (from the diagram): Legend slug: short kebab-case name of the feature's docs folder
   > Feature-slug rule: kebab-case, drop articles, keep it under \~30 chars.
@@ -809,19 +809,19 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Turn the design into user stories and testing decisions, without re-interviewing.
   > testing-decisions step (including its user confirmations). Do not re-interview
   >
-  > [`skills/feature-chain.md:67`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L67)
+  > [`skills/feature-chain.md:68`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L68)
 
   Testing decisions and no re-interview are in the source; 'user stories' is stated only in the PRD template in skills/to-prd.md, which is not in sources.
 
 - **Confirmed**: Cross-checks the design against the codebase and confirms with the owner which modules need tests.
   > It cross-references the codebase, catches conflicts with existing code, identifies modules already in place
   >
-  > [`skills/feature-chain.md:39`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L39)
+  > [`skills/feature-chain.md:40`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L40)
 
 - **Confirmed**: Stories and tests named (payload: prd.md)
   > \*\*When \`prd.md\` is committed:\*\* proceed immediately to Phase 3.
   >
-  > [`skills/feature-chain.md:70`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L70)
+  > [`skills/feature-chain.md:71`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L71)
 
 - **Confirmed**: PRD: Product requirements document: the problem, the solution and the user stories.
   > The problem from the user's perspective.
@@ -861,7 +861,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Build in thin vertical slices: failing test, minimal code, refactor, commit.
   > one-time granularity confirmation), the RED → GREEN → REFACTOR loop, per-slice
   >
-  > [`skills/feature-chain.md:77`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L77)
+  > [`skills/feature-chain.md:78`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L78)
 
 - **Confirmed**: Granularity is confirmed once with the owner; after that, an interface change is surfaced only if it departs from plan.md, and a large fix is always surfaced.
   > Granularity was confirmed once at plan time; surface an interface change to the user only if it departs from \`plan.md\`.
@@ -871,7 +871,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: All slices green (payload: commits)
   > \*\*When all slices are complete and the full test suite passes:\*\* run
   >
-  > [`skills/feature-chain.md:80`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L80)
+  > [`skills/feature-chain.md:81`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L81)
 
 - **Confirmed**: Vertical slice: A piece of a feature that cuts through every layer: data, logic, UI and tests.
   > (each cuts through all layers: data → logic → UI → tests)
@@ -881,7 +881,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Commits + tdd-log.md
   > commits, and \`tdd-log.md\`.
   >
-  > [`skills/feature-chain.md:78`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L78)
+  > [`skills/feature-chain.md:79`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L79)
 
 - **Confirmed** (from the diagram): Premise fails? revise design / PRD, then resume
   > Design Validity criteria as evidence arrives; revise the originating design/PRD
@@ -915,7 +915,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Fixes applied, re-verified (payload: commits)
   > \*\*Commit the refiner's fixes\*\* (\`refactor(&lt;feature-slug&gt;): code-refiner fixes\`,
   >
-  > [`skills/feature-chain.md:88`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L88)
+  > [`skills/feature-chain.md:89`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L89)
 
 - **Confirmed** (from the diagram): Legend auto-fix mode: the review applies its own fixes instead of asking first
   > \*\*Auto-fix\*\* (called from the chain): Apply fixes to \`design.md\` directly, then continue without pausing.
@@ -934,22 +934,22 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Run the real app, drive the changed entry points the way a user would, and fix what breaks.
   > app, drives the changed entry points, fixes in-tier issues with a regression test
   >
-  > [`skills/feature-chain.md:91`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L91)
+  > [`skills/feature-chain.md:92`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L92)
 
 - **Confirmed**: Skipped, with the reason recorded, when the change has no runtime entry point.
   > when the change has no runtime entry point, and record the reason for Phase 4.
   >
-  > [`skills/feature-chain.md:94`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L94)
+  > [`skills/feature-chain.md:95`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L95)
 
 - **Confirmed**: Entry points work (payload: qa-report.md)
   > each, and writes \`docs/&lt;feature-slug&gt;/qa-report.md\`. This is the reachability check from AGENTS.md
   >
-  > [`skills/feature-chain.md:92`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L92)
+  > [`skills/feature-chain.md:93`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L93)
 
 - **Confirmed** (from the diagram): Legend entry point: where a user reaches it: page, API endpoint, CLI command, job
   > user-facing entry point (UI route, API endpoint, CLI command, job). It starts the
   >
-  > [`skills/feature-chain.md:90`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L90)
+  > [`skills/feature-chain.md:91`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L91)
 
 </details>
 
@@ -961,34 +961,34 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Give the owner a summary, then stop for review or, for a queued task, open its PR; merge only with authority.
   > Create/update its PR, validate locally and on the host, and merge only when explicit session or standing project authorization exists.
   >
-  > [`skills/feature-chain.md:102`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L102)
+  > [`skills/feature-chain.md:103`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L103)
 
 - **Confirmed**: Merging needs explicit owner authorization; a PR is not approval. Without it, a queued task keeps its ready PR and the next task waits.
   > Without merge authority, preserve the ready PR and gate the next independent task.
   >
-  > [`skills/feature-chain.md:102`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L102)
+  > [`skills/feature-chain.md:103`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L103)
 
   The source words the authority as 'explicit session or standing project authorization' and says not to infer it from permission to create a PR; 'a PR is not approval' is AGENTS.md wording.
 
 - **Confirmed** (from the diagram): Summary: built, tests, QA, deviations
   > \#\#\# Decisions that deviated from the plan
   >
-  > [`skills/feature-chain.md:120`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L120)
+  > [`skills/feature-chain.md:121`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L121)
 
 - **Confirmed** (from the diagram): Merge authority already given?
   > Wait here unless existing session or standing project policy already authorizes the validated merge.
   >
-  > [`skills/feature-chain.md:126`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L126)
+  > [`skills/feature-chain.md:127`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L127)
 
 - **Confirmed** (from the diagram): No → stop: please review before merging (queued task: PR kept ready)
   > When merge authority is absent, prompt: \*\*"All tests pass. Please review the generated source before merging."\*\*
   >
-  > [`skills/feature-chain.md:124`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L124)
+  > [`skills/feature-chain.md:125`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L125)
 
 - **Confirmed** (from the diagram): Yes → PR, validate, merge
   > Create/update its PR, validate locally and on the host, and merge only when explicit session or standing project authorization exists.
   >
-  > [`skills/feature-chain.md:102`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L102)
+  > [`skills/feature-chain.md:103`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L103)
 
 </details>
 
@@ -1007,17 +1007,17 @@ An agent judged each claim against the source; each quote is found in its file w
 - The slug is stated before the first file is written so the user can correct it.
   > State the slug before writing the first file so the user can correct it.
   >
-  > [`skills/feature-chain.md:33`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L33)
+  > [`skills/feature-chain.md:34`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L34)
 
 - A supplied document is always treated as a design doc and grilled only on its open questions before the PRD phase.
   > \4. \*\*Grill on ambiguity.\*\* Read \`design.md\` for unresolved decisions, fuzzy vocabulary, or missing edge cases.
   >
-  > [`skills/feature-chain.md:44`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L44)
+  > [`skills/feature-chain.md:45`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L45)
 
 - A feature that adds a tool, script, skill or bin command must resolve its home and descriptor contract at design time.
   > \- \*\*Callable units — decide at design time.\*\* If the feature adds a tool,
   >
-  > [`skills/feature-chain.md:54`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L54)
+  > [`skills/feature-chain.md:55`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L55)
 
 - The design feedback loop (revise design/PRD and the remaining plan when a premise fails, return to the owner for unresolved intent) is in the diagram but not in the explorer spec.
   > Continue within authorized scope; return to the owner for unresolved intent or
@@ -1027,7 +1027,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - QA fixes each in-tier issue with a regression test; the flow says only that it fixes what breaks.
   > app, drives the changed entry points, fixes in-tier issues with a regression test
   >
-  > [`skills/feature-chain.md:91`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L91)
+  > [`skills/feature-chain.md:92`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L92)
 
 ## Glossary
 

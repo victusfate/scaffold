@@ -85,7 +85,7 @@ Details: [Skillify](skillify.md)
 
 - Where work goes
   - skillify for a reusable procedure, add-linter for linter setup, feature-chain for a substantial change.
-  - upstream when a generic remedy belongs in scaffold; improve for a codebase survey; code-refiner or prune for code quality.
+  - upstream when a generic remedy belongs in scaffold; hotspots to find where work concentrates; simplify --full or validate --full for a codebase survey; code-refiner for code quality.
 
 ## Detailed flow
 
@@ -386,13 +386,13 @@ An agent judged each claim against the source; each quote is found in its file w
   >
   > [`skills/retro.md:66`](https://github.com/victusfate/scaffold/blob/main/skills/retro.md#L66)
 
-- **Confirmed**: improve for a codebase survey
-  > \- Use \[\`improve\`\](../.claude/skills/improve/SKILL.md) for a codebase survey,
+- **Confirmed**: hotspots to find where work concentrates; simplify --full or validate --full for a codebase survey
+  > \- Use \[\`hotspots\`\](hotspots.md) to find where work concentrates, \`/simplify --full\` or
   >
   > [`skills/retro.md:67`](https://github.com/victusfate/scaffold/blob/main/skills/retro.md#L67)
 
-- **Confirmed**: code-refiner or prune for code quality.
-  >   or \[\`code-refiner\`\](code-refiner.md) / \[\`prune\`\](prune.md) for code-quality work.
+- **Confirmed**: code-refiner for code quality.
+  >   \`/validate --full\` for a codebase survey, or \[\`code-refiner\`\](code-refiner.md) for code-quality work.
   >
   > [`skills/retro.md:68`](https://github.com/victusfate/scaffold/blob/main/skills/retro.md#L68)
 

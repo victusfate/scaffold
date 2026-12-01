@@ -432,7 +432,6 @@ Other skills adapted from MIT-licensed projects:
 - `investigate` — [obra/superpowers](https://github.com/obra/superpowers) (`systematic-debugging`, `verification-before-completion`)
 - `deslop` — [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop)
 - `ponytail` — [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)
-- `improve` — [shadcn/improve](https://github.com/shadcn/improve)
 
 ## License
 

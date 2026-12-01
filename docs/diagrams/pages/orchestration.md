@@ -1729,7 +1729,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (outside tracked sources): A chore is built directly; a feature runs design, PRD, plan, TDD and refine; an interactive feature chain adds QA.
   > explicit paths) so the tree is clean, then \*\*run \`/qa\`\*\* when the feature has a
   >
-  > [`skills/feature-chain.md:89`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L89)
+  > [`skills/feature-chain.md:90`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L90)
 
   Chore and design/PRD/plan/TDD/refine are stated in skills/queue.md, but the feature chain runs /qa only when the feature has a user-facing entry point, a condition the claim drops; no source uses the term 'interactive chain'.
 
@@ -1750,7 +1750,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (outside tracked sources) (from the diagram): Diagram box: Build: direct chore or design, PRD, plan, TDD, refine (interactive chain: + QA)
   > explicit paths) so the tree is clean, then \*\*run \`/qa\`\*\* when the feature has a
   >
-  > [`skills/feature-chain.md:89`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L89)
+  > [`skills/feature-chain.md:90`](https://github.com/victusfate/scaffold/blob/main/skills/feature-chain.md#L90)
 
   Chore and design/PRD/plan/TDD/refine are stated in skills/queue.md, but the feature chain runs /qa only when the feature has a user-facing entry point, a condition the claim drops; no source uses the term 'interactive chain'. The box text matches docs/diagrams/src/orchestration.mmd line 47, so the diagram carries the same omission.
 

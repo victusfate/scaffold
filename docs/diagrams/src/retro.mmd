@@ -58,7 +58,7 @@ flowchart TB
   subgraph ROUTE["6 · User selects, work is routed"]
     direction TB
     S1{"User picks<br/>remedies?"}:::gate
-    S2["Route: skillify · add-linter ·<br/>feature-chain · upstream ·<br/>improve · code-refiner · prune"]:::orch
+    S2["Route: skillify · add-linter ·<br/>feature-chain · upstream ·<br/>hotspots · code-refiner"]:::orch
     S1 -->|yes| S2
   end
 
@@ -75,7 +75,7 @@ flowchart TB
     L5["tool economy<br/>getting answers with<br/>fewer, smaller<br/>tool calls"]:::git
     L6["no-op<br/>an instruction that<br/>uses context but<br/>changes nothing"]:::git
     L7["skillify / add-linter /<br/>feature-chain / upstream<br/>other skills that<br/>carry out the fix"]:::git
-    L8["improve / code-refiner / prune<br/>skills for codebase<br/>surveys and code-quality<br/>cleanup"]:::git
+    L8["hotspots / simplify --full /<br/>code-refiner for codebase<br/>surveys and code-quality<br/>cleanup"]:::git
     L1 ~~~ L2 ~~~ L3 ~~~ L4 ~~~ L5 ~~~ L6 ~~~ L7 ~~~ L8
   end
 

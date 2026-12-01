@@ -302,19 +302,19 @@
       "node": "route",
       "origin": "spec",
       "kind": "detail",
-      "claim": "improve for a codebase survey",
+      "claim": "hotspots to find where work concentrates; simplify --full or validate --full for a codebase survey",
       "verdict": "confirmed",
       "file": "skills/retro.md",
-      "quote": "- Use [`improve`](../.claude/skills/improve/SKILL.md) for a codebase survey,"
+      "quote": "- Use [`hotspots`](hotspots.md) to find where work concentrates, `/simplify --full` or"
     },
     {
       "node": "route",
       "origin": "spec",
       "kind": "detail",
-      "claim": "code-refiner or prune for code quality.",
+      "claim": "code-refiner for code quality.",
       "verdict": "confirmed",
       "file": "skills/retro.md",
-      "quote": "  or [`code-refiner`](code-refiner.md) / [`prune`](prune.md) for code-quality work."
+      "quote": "  `/validate --full` for a codebase survey, or [`code-refiner`](code-refiner.md) for code-quality work."
     },
     {
       "node": "reconstruct",
