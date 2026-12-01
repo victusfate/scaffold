@@ -6,7 +6,9 @@
 // remain or a cut stops shrinking the set. If the first cut keeps more than half the items, the measure is
 // flat: no few items dominate it, and fixing them one by one will not move it. Design: docs/hotspots/design.md.
 
-import { isAbsolute, relative } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export interface Item { key: string; weight: number }
@@ -158,4 +160,73 @@ export function readCpuProfile(text: string, cwd: string): Measured {
   }
   if (idle > 0) notes.push(`excluded ${idle.toFixed(1)} ${unit} of ${IDLE_FRAME} (time not spent working)`);
   return { items: [...totals].map(([key, weight]) => ({ key, weight })), notes };
+}
+
+// ── Input: git (churn, fixes, lines over tracked files) ─────────────────────────────────────────────
+
+export type GitMeasure = 'churn' | 'fixes' | 'lines';
+export interface GitOptions { root: string; since?: string; maxFiles: number; pathspec: string[] }
+
+export const DEFAULT_MAX_FILES = 50;
+// Lockfiles change with every dependency bump and would dominate churn without saying anything about the code.
+const LOCKFILE = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|Gemfile\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|composer\.lock|go\.sum|mix\.lock|pubspec\.lock|Podfile\.lock|flake\.lock)$/;
+const FIX_SUBJECT = /^(fix|hotfix|revert)\b/i;
+const GIT_BUFFER = 1 << 30;
+
+const git = (root: string, args: string[]): string =>
+  execFileSync('git', ['-C', root, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8', maxBuffer: GIT_BUFFER });
+
+function trackedFiles({ root, pathspec }: GitOptions, notes: string[]): string[] {
+  const all = git(root, ['ls-files', '-z', '--', ...pathspec]).split('\0').filter(Boolean);
+  const kept = all.filter(file => !LOCKFILE.test(file));
+  if (kept.length < all.length) notes.push(`excluded ${all.length - kept.length} lockfile(s)`);
+  return kept;
+}
+
+function lineCounts(root: string, files: string[], notes: string[]): Item[] {
+  let binary = 0;
+  const items = files.flatMap(file => {
+    let content: Buffer;
+    try { content = readFileSync(join(root, file)); } catch { return []; }
+    if (content.includes(0)) { binary++; return []; }
+    const text = content.toString('utf8');
+    return [{ key: file, weight: text.split('\n').length - (text.endsWith('\n') || !text ? 1 : 0) }];
+  });
+  if (binary) notes.push(`${binary} binary file(s) are not items`);
+  return items;
+}
+
+function commitCounts(measure: GitMeasure, opts: GitOptions, files: string[], notes: string[]): Item[] {
+  const counts = new Map(files.map(file => [file, 0]));
+  const window = opts.since ? [`--since=${opts.since}`] : [];
+  const log = git(opts.root, ['log', '--no-merges', '--format=%x00%s', '--name-only', ...window, '--', ...opts.pathspec]);
+  let counted = 0, skipped = 0;
+  for (const record of log.split('\0').slice(1)) {
+    const [subject, ...rest] = record.split('\n');
+    const touched = rest.filter(Boolean);
+    if (touched.length > opts.maxFiles) { skipped++; continue; }
+    if (measure === 'fixes' && !FIX_SUBJECT.test(subject)) continue;
+    counted++;
+    for (const file of touched) if (counts.has(file)) counts.set(file, counts.get(file)! + 1);
+  }
+  notes.push(...historyNotes(measure, opts, counted, skipped));
+  return [...counts].map(([key, weight]) => ({ key, weight }));
+}
+
+/** What the commit counts cover, and every way they could undercount. */
+function historyNotes(measure: GitMeasure, opts: GitOptions, counted: number, skipped: number): string[] {
+  const notes = [`counted ${counted} ${measure === 'fixes' ? 'fix ' : ''}commit(s)${opts.since ? ` since ${opts.since}` : ''}`];
+  if (skipped) notes.push(`skipped ${skipped} commit(s) touching more than ${opts.maxFiles} files (bulk changes; --max-files)`);
+  if (measure === 'fixes' && !counted) notes.push('no commit subject starts with fix, hotfix or revert in this window: the fixes measure is unknown, not zero');
+  if (git(opts.root, ['rev-parse', '--is-shallow-repository']).trim() === 'true')
+    notes.push('shallow clone: history is truncated, so churn and fixes undercount (git fetch --unshallow)');
+  return notes;
+}
+
+/** Items are tracked files: commits that touched each (churn), fix commits (fixes), or line counts (lines). */
+export function readGit(measure: GitMeasure, opts: GitOptions): Measured {
+  const notes: string[] = [];
+  const files = trackedFiles(opts, notes);
+  const items = measure === 'lines' ? lineCounts(opts.root, files, notes) : commitCounts(measure, opts, files, notes);
+  return { items, notes };
 }

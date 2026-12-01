@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
-import { cutRounds, defaultSep, group, parseWeights, readCpuProfile, type Item } from './hotspots.ts';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { cutRounds, defaultSep, group, parseWeights, readCpuProfile, readGit, type Item } from './hotspots.ts';
 
 const items = (weights: number[]): Item[] => weights.map((weight, i) => ({ key: `k${String(i).padStart(3, '0')}`, weight }));
 
@@ -136,4 +140,63 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
 
   assert.throws(() => readCpuProfile('{"nodes": 3}', '/work'), /cpuprofile/);
   assert.throws(() => readCpuProfile('not json', '/work'), /cpuprofile/);
+}
+
+// ── Slice 4: git sources ────────────────────────────────────────────────────────────────────────────
+{
+  const root = mkdtempSync(join(tmpdir(), 'hotspots-'));
+  const run = (args: string[], date = '2026-07-01T00:00:00Z') => execFileSync('git', ['-C', root, ...args], {
+    env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com',
+      GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' }, stdio: 'pipe', encoding: 'utf8' });
+  const commit = (subject: string, files: Record<string, string | null>, date?: string) => {
+    for (const [file, content] of Object.entries(files)) {
+      if (content === null) run(['rm', '-q', file], date);
+      else { writeFileSync(join(root, file), content); run(['add', file], date); }
+    }
+    run(['commit', '-q', '-m', subject], date);
+  };
+  try {
+    run(['init', '-q']);
+    const january = '2026-01-15T00:00:00Z';
+    commit('feat: init', { 'a.ts': 'a\n', 'b.ts': 'b\n', 'c.ts': 'c\n' }, january);
+    commit('chore: deps', { 'package-lock.json': '{}\n', 'img.bin': 'x\0y' }, january);
+    commit('fix: a', { 'a.ts': 'a\n2\n', 'package-lock.json': '{"v":2}\n' });
+    commit('fix(b): b', { 'a.ts': 'a\n2\n3\n', 'b.ts': 'b\n2' });
+    commit('chore: bulk reformat', { 'a.ts': 'a \n2\n3\n', 'b.ts': 'b \n2', 'c.ts': 'c \n', 'img.bin': 'x\0z' });
+    commit('Revert "something"', { 'a.ts': 'a\n2\n3\n' });
+    commit('feat: d', { 'd.ts': 'd\n' });
+    commit('chore: drop d', { 'd.ts': null });
+    const opts = { root, maxFiles: 3, pathspec: [] as string[] };
+    const asMap = (list: Item[]) => Object.fromEntries(list.map(i => [i.key, i.weight]));
+
+    // Churn: commits per tracked file. The 4-file commit is skipped, lockfiles are excluded, and the deleted
+    // d.ts is not an item. Untouched tracked files would still be items with weight 0.
+    const churn = readGit('churn', opts);
+    assert.deepEqual(asMap(churn.items), { 'a.ts': 4, 'b.ts': 2, 'c.ts': 1, 'img.bin': 1 });
+    assert.ok(churn.notes.some(n => /skipped 1 commit/.test(n)), churn.notes.join('\n'));
+    assert.ok(churn.notes.some(n => /excluded 1 lockfile/.test(n)));
+
+    // Fixes: only commits whose subject starts with fix, hotfix or revert.
+    assert.deepEqual(asMap(readGit('fixes', opts).items), { 'a.ts': 3, 'b.ts': 1, 'c.ts': 0, 'img.bin': 0 });
+
+    // Window and pathspec narrow the same way git does.
+    assert.deepEqual(asMap(readGit('churn', { ...opts, since: '2026-06-01' }).items), { 'a.ts': 3, 'b.ts': 1, 'c.ts': 0, 'img.bin': 0 });
+    assert.deepEqual(Object.keys(asMap(readGit('churn', { ...opts, pathspec: [':!c.ts'] }).items)).sort(), ['a.ts', 'b.ts', 'img.bin']);
+
+    // Lines: binary files are not items, and say so.
+    const lines = readGit('lines', opts);
+    assert.deepEqual(asMap(lines.items), { 'a.ts': 3, 'b.ts': 2, 'c.ts': 1 });
+    assert.ok(lines.notes.some(n => /1 binary/.test(n)));
+
+    // No fix-style subjects in the window: unknown, not zero.
+    const none = readGit('fixes', { ...opts, since: '2026-12-01' });
+    assert.ok(none.notes.some(n => /unknown, not zero/.test(n)), none.notes.join('\n'));
+
+    // A shallow clone undercounts history and says so.
+    const shallow = join(root, 'shallow');
+    execFileSync('git', ['clone', '-q', '--depth', '1', `file://${root}`, shallow], { stdio: 'pipe' });
+    assert.ok(readGit('churn', { ...opts, root: shallow }).notes.some(n => /shallow clone/.test(n)));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 }
