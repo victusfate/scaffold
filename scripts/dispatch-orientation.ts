@@ -117,7 +117,7 @@ export function analyse(id: string, lines: TranscriptLine[], description = '', r
 function readBriefFile(prompt: string): string {
   const m = prompt.match(/(\/[^\s'"`]+\.md)\b/);
   if (!m || !existsSync(m[1])) return '';
-  try { return readFileSync(m[1], 'utf8'); } catch { return ''; }
+  try { return readFileSync(m[1], 'utf8'); } catch { return ''; } // an unreadable brief counts as no brief
 }
 
 function transcriptFiles(inputs: string[]): string[] {
@@ -146,7 +146,7 @@ function description(file: string): string {
   try {
     const d = (JSON.parse(readFileSync(meta, 'utf8')) as { description?: unknown }).description;
     return typeof d === 'string' ? d : '';
-  } catch { return ''; }
+  } catch { return ''; } // missing or malformed meta: no description
 }
 
 function median(xs: number[]): number | null {

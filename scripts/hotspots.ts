@@ -252,7 +252,7 @@ function lineCounts(top: string, files: string[], notes: string[]): Item[] {
   let binary = 0, unreadable = 0;
   const items = files.flatMap(file => {
     let content: Buffer;
-    try { content = readFileSync(join(top, file)); } catch { unreadable++; return []; }
+    try { content = readFileSync(join(top, file)); } catch { unreadable++; return []; } // counted and reported in a note below
     if (content.includes(0)) { binary++; return []; }
     const text = content.toString('utf8');
     return [{ key: file, weight: text.split('\n').length - (text.endsWith('\n') || !text ? 1 : 0) }];

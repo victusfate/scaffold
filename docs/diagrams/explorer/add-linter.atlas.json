@@ -465,7 +465,7 @@
         "anchor": "function mergeInto(targetRepo: string, section: Section, entries: Record<string, string>): MergeResult {",
         "before": 3,
         "count": 29,
-        "hash": "b9035b432613",
+        "hash": "efc1a746aba7",
         "title": "mergeInto: add missing package.json entries, change nothing else",
         "explain": "It returns early if there is nothing to add, no package.json, or the file does not parse. It collects the names already present (for packages, in both dependencies and devDependencies). Each missing name is appended; present names are left as they are. If anything was added, the file is rewritten with its original indentation and trailing newline.",
         "why": "This is why running the CLI twice is safe and why an existing version or lint script is never changed.",

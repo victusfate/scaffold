@@ -189,6 +189,43 @@ check_file() {
       prev_was_comment=0
     fi
   done < "$file"
+
+  check_silent_catch "$file" "$ext"
+}
+
+# Silent catch: an error dropped with no stated reason ("errors should never pass
+# silently, unless explicitly silenced"). Flags a JS/TS `catch` with no binding or a
+# `_`-named one, a `.catch(() => ...)`, and a Python `except ...:` whose body is
+# `pass`. The catch passes when a comment on the line before, the same line or the
+# next line says why (`quality-ok: silent-catch — <reason>` is the explicit form),
+# or when the same or next line rethrows. A bound error is left to the linter's
+# unused-variable rule.
+check_silent_catch() {
+  local file="$1" ext="$2" comment rethrow pattern
+  case "$ext" in
+    js|mjs|ts|tsx)
+      pattern='(^|[^.[:alnum:]_])catch[[:space:]]*(\{|\([[:space:]]*_[[:alnum:]_]*[[:space:]]*\))|\.catch\([[:space:]]*(\([[:space:]]*\)|_[[:alnum:]_]*|function[[:space:]]*\([[:space:]]*\))'
+      comment='(^|[[:space:]])(//|/\*)'; rethrow='(^|[^[:alnum:]_])throw([^[:alnum:]_]|$)' ;;
+    py)
+      pattern='^[[:space:]]*except([[:space:]][^:]*)?:[[:space:]]*(pass)?[[:space:]]*(#.*)?$'
+      comment='(^|[[:space:]])#'; rethrow='(^|[^[:alnum:]_])raise([^[:alnum:]_]|$)' ;;
+    *) return 0 ;;
+  esac
+  local lines=() line i
+  while IFS= read -r line || [ -n "$line" ]; do lines+=("$line"); done < "$file"
+  for ((i = 0; i < ${#lines[@]}; i++)); do
+    line="${lines[$i]}"
+    [[ "$line" =~ ^[[:space:]]*(//|\*|/\*|#) ]] && continue
+    [[ "$line" =~ $pattern ]] || continue
+    local next="" prev=""
+    [ $((i + 1)) -lt ${#lines[@]} ] && next="${lines[$((i + 1))]}"
+    [ "$i" -gt 0 ] && prev="${lines[$((i - 1))]}"
+    # Python: only an `except` whose body is `pass` is silent.
+    if [ "$ext" = py ] && ! [[ "$line" =~ :[[:space:]]*pass ]] && ! [[ "$next" =~ ^[[:space:]]*pass[[:space:]]*$ ]]; then continue; fi
+    [[ "$line" =~ $comment || "$next" =~ $comment || "$prev" =~ $comment ]] && continue
+    [[ "$line" =~ $rethrow || "$next" =~ $rethrow ]] && continue
+    emit "${file}:$((i + 1)) [Quality/major] silent catch — the error is dropped without a reason; rethrow or report it, or say why it is expected in a comment (explicit form: 'quality-ok: silent-catch — <reason>' on the line above)"
+  done
 }
 
 # Resolve files: explicit args, staged files, or files changed vs main.

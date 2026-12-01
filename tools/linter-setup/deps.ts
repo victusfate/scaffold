@@ -35,7 +35,7 @@ function mergeInto(targetRepo: string, section: Section, entries: Record<string,
   if (!existsSync(pkgPath)) return { added: [], status: 'no-package-json' };
   const raw = readFileSync(pkgPath, 'utf8');
   let pkg: PackageJson;
-  try { pkg = JSON.parse(raw) as PackageJson; } catch { return { added: [], status: 'unparsable' }; }
+  try { pkg = JSON.parse(raw) as PackageJson; } catch { return { added: [], status: 'unparsable' }; } // reported to the caller as status 'unparsable'
 
   const present = section === 'devDependencies'
     ? new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})])

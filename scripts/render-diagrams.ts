@@ -50,7 +50,7 @@ function render(slugs: string[]): number {
     try {
       execFileSync('node', [RENDER, input, '--out', svg], { stdio: 'inherit' });
       writeFileSync(svg, stampSvg(readFileSync(svg, 'utf8'), sourceHash(readFileSync(input, 'utf8'))));
-    } catch {
+    } catch { // the renderer's stderr is inherited, so its error is printed; the count fails the run
       failed++;
     }
   }

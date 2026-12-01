@@ -136,7 +136,7 @@ function processStartMs(pid: number): number | null {
     const btime = Number(/^btime (\d+)$/m.exec(readFileSync('/proc/stat', 'utf8'))?.[1]);
     if (!Number.isFinite(ticks) || !Number.isFinite(btime)) return null;
     return btime * MS_PER_S + (ticks / USER_HZ) * MS_PER_S;
-  } catch { return null; }
+  } catch { return null; } // no /proc (macOS, Windows) or unreadable: start time unknown
 }
 
 /** True only when the recorded holder is confirmed gone; any doubt counts as alive. */
@@ -351,7 +351,7 @@ export function viewDrift(): { path: string; committed: string | null; rendered:
   try {
     const top = git(dirname(path), 'rev-parse', '--show-toplevel').trim();
     return { path, committed: git(top, 'show', `HEAD:${relative(top, path)}`), rendered };
-  } catch {
+  } catch { // not inside a git repo, or the file is not committed: no committed copy
     return { path, committed: null, rendered };
   }
 }
@@ -369,7 +369,7 @@ export function specPathWarning(value: string): string | null {
   try {
     execFileSync('git', ['ls-files', '--error-unmatch', spec], { stdio: 'ignore' });
     return null;
-  } catch {
+  } catch { // ls-files fails exactly when the spec is untracked, which is the warning case
     return `queue: warning — ${spec} is not committed; worker lanes branched from main cannot read it. Commit it.`;
   }
 }

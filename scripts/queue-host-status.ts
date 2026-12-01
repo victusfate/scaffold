@@ -221,7 +221,7 @@ async function defaultWorktreeUsage(paths: string[]): Promise<WorktreeMetric> {
       workerData: { operation: 'measure-worktrees', paths },
     });
     const timer = setTimeout(() => {
-      worker.terminate().catch(() => {});
+      worker.terminate().catch(() => {}); // the timeout rejection below is the reported error; a failed terminate adds nothing
       reject(new Error(`worktree scan timed out after ${WORKTREE_TIMEOUT_MS}ms`));
     }, WORKTREE_TIMEOUT_MS);
     worker.once('message', (metric: WorktreeMetric) => {

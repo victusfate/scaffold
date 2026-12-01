@@ -124,7 +124,7 @@ if [ ${#FILES[@]} -gt 0 ]; then
 fi
 ```
 
-[`scripts/check-quality-mechanical.sh:194-212`](https://github.com/victusfate/scaffold/blob/main/scripts/check-quality-mechanical.sh#L194-L212)
+[`scripts/check-quality-mechanical.sh:231-249`](https://github.com/victusfate/scaffold/blob/main/scripts/check-quality-mechanical.sh#L231-L249)
 
 **Why it matters.** This is the same diff the flow gathers (git diff main...HEAD), but only for the mechanical check. The diff and file contents handed to the two reviewers are gathered by the agent, not by this script.
 
@@ -133,7 +133,7 @@ fi
 <details>
 <summary><code>check_file</code> · shell function · scripts/check-quality-mechanical.sh:46</summary>
 
-Takes one file path and scans it, calling emit for each violation: more than 500 lines without a 'quality-ok: file-length' pragma, a bare integer of two or more digits outside a named constant, string literal, return/exit statement or pragma-covered line (this check is skipped for files whose name contains test or spec), and two or more consecutive comment lines that look like code. It returns 0 without checking anything when the path is not a regular file, is matched by .quality-ignore, or has '@generated' in its first five lines.
+Takes one file path and scans it, calling emit for each violation: more than 500 lines without a 'quality-ok: file-length' pragma, a bare integer of two or more digits outside a named constant, string literal, return/exit statement or pragma-covered line (this check is skipped for files whose name contains test or spec), two or more consecutive comment lines that look like code, and (through check_silent_catch) a JS/TS or Python catch that drops the error with no comment saying why and no rethrow. It returns 0 without checking anything when the path is not a regular file, is matched by .quality-ignore, or has '@generated' in its first five lines.
 
 ```bash
 check_file() {

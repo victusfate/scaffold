@@ -11,7 +11,7 @@ function git(args: string, cwd = ROOT): string {
   return execSync(`git ${args}`, { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
 }
 function currentBranch(): string {
-  try { return git('rev-parse --abbrev-ref HEAD'); } catch { return 'main'; }
+  try { return git('rev-parse --abbrev-ref HEAD'); } catch { return 'main'; } // not a repo or no commits yet: assume the default branch
 }
 function wtRel(id: string): string { return join('.agent', 'queue', 'wt', id); }
 

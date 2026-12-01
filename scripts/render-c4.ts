@@ -64,7 +64,7 @@ function renderAll(specs: string, out: string): Rendered & { converted: number; 
 
 // A regular file's text, or undefined when there is none to read (missing, a folder, no permission).
 function textOf(path: string): string | undefined {
-  try { return statSync(path).isFile() ? readFileSync(path, 'utf8') : undefined; } catch { return undefined; }
+  try { return statSync(path).isFile() ? readFileSync(path, 'utf8') : undefined; } catch { return undefined; } // missing, a folder, or no permission: nothing to read
 }
 
 // Files this script wrote earlier that no spec produces now. A spec that failed keeps its files: it has

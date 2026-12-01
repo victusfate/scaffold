@@ -566,7 +566,7 @@
         "anchor": "if (typeof resume === 'string' && resume.trim()) directive.resume = resume.trim();",
         "before": 9,
         "count": 13,
-        "hash": "560bb624667f",
+        "hash": "87d0538dc785",
         "title": "readDirective: a run must report continue, complete or blocked",
         "explain": "It reads the result file the run was told to write. It returns nothing unless the file is a JSON object whose status is continue, complete or blocked and whose summary is a non-empty string. An optional resume id is kept.",
         "why": "With --require-result the driver treats a missing or malformed result as a failure, so exit code 0 alone is not counted as progress. This is the one place code checks progress instead of liveness.",

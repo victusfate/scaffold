@@ -68,7 +68,7 @@ function main(argv: string[]): void {
   let page: string;
   try {
     page = renderPage(file, portable);
-  } catch {
+  } catch { // the renderer's stderr is inherited, so its own error is already printed above this one
     die(`initial render failed for ${file} — ensure the mmdc/Chromium render works`);
   }
   const sse = createSseChannel();

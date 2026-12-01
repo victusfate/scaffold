@@ -1470,7 +1470,7 @@ Returns the name of the branch checked out in the repo root, from `git rev-parse
 
 ```ts
 function currentBranch(): string {
-  try { return git('rev-parse --abbrev-ref HEAD'); } catch { return 'main'; }
+  try { return git('rev-parse --abbrev-ref HEAD'); } catch { return 'main'; } // not a repo or no commits yet: assume the default branch
 }
 ```
 
@@ -1917,7 +1917,7 @@ function readOne(path: string): LaneState | null {
     const raw = JSON.parse(readFileSync(path, 'utf8')) as Partial<LaneState>;
     if (typeof raw.id !== 'string') return null;
     return { ...blank(raw.id), ...raw, id: raw.id, updatedAt: String(raw.updatedAt ?? now()) };
-  } catch { return null; }
+  } catch { return null; } // unreadable or malformed lane state is treated as no state
 }
 ```
 
@@ -1967,7 +1967,7 @@ export function readDirective(path: string): AgentDirective | undefined {
     const directive: AgentDirective = { status, summary: summary.trim() };
     if (typeof resume === 'string' && resume.trim()) directive.resume = resume.trim();
     return directive;
-  } catch { return; }
+  } catch { return; } // malformed JSON is the same as no directive; the caller handles undefined
 }
 ```
 

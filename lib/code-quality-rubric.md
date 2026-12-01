@@ -77,6 +77,7 @@ A file scores 10 when:
 - **No dead logic** — no code that handles conditions that cannot occur, no feature flags for shipped features, no backwards-compat shims for callers that no longer exist. (major)
 - **No duplicate implementations** — every piece of logic has exactly one home. Within a file: two or more functions sharing the majority of their body must extract the shared logic into a helper. Across files: before implementing, search the codebase for an existing canonical equivalent; if one exists, import it instead. Re-implementing something that already exists elsewhere is always a violation, even if the duplicate works correctly. (major)
 - **No error handling theater** — only validates at real system boundaries (user input, external API responses). Trusts internal contracts. (minor)
+- **No silent catches** — an error that is caught and not rethrown or reported carries its reason where it is dropped: a comment, or `quality-override`/`quality-ok: silent-catch — <reason>`. Errors should never pass silently unless explicitly silenced. `scripts/check-quality-mechanical.sh` enforces it for JS/TS and Python; review covers other languages and catches that report too little to act on. (major)
 - **Correct dependency declarations** — all `useEffect`/`useCallback`/`useMemo` deps are accurate; no suppression comments that paper over a stale-closure bug. *[framework-specific: skip for non-React code]* (major)
 
 ---

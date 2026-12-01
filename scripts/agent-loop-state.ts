@@ -179,7 +179,7 @@ export function stopRequest(dir: string, generation: string): { cancel: boolean 
 
 export function alive(progress: Progress): boolean {
   if (!progress.pid || progress.ended || !progress.heartbeat || Date.now() - progress.heartbeat > HEARTBEAT_STALE_MS) return false;
-  try { process.kill(progress.pid, 0); return true; } catch { return false; }
+  try { process.kill(progress.pid, 0); return true; } catch { return false; } // ESRCH: gone; EPERM with a fresh heartbeat means the PID was reused by another user, so ours is gone too
 }
 
 // The single source of truth for loop status, shared by the CLI, the supervise loop, and

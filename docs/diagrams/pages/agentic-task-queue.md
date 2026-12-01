@@ -1602,7 +1602,7 @@ Returns the name of the branch checked out in the repo root, from `git rev-parse
 
 ```ts
 function currentBranch(): string {
-  try { return git('rev-parse --abbrev-ref HEAD'); } catch { return 'main'; }
+  try { return git('rev-parse --abbrev-ref HEAD'); } catch { return 'main'; } // not a repo or no commits yet: assume the default branch
 }
 ```
 
