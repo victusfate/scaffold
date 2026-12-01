@@ -124,7 +124,7 @@ if [ ${#FILES[@]} -gt 0 ]; then
 fi
 ```
 
-[`scripts/check-quality-mechanical.sh:231-249`](https://github.com/victusfate/scaffold/blob/main/scripts/check-quality-mechanical.sh#L231-L249)
+[`scripts/check-quality-mechanical.sh:250-268`](https://github.com/victusfate/scaffold/blob/main/scripts/check-quality-mechanical.sh#L250-L268)
 
 **Why it matters.** This is the same diff the flow gathers (git diff main...HEAD), but only for the mechanical check. The diff and file contents handed to the two reviewers are gathered by the agent, not by this script.
 

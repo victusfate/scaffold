@@ -92,6 +92,20 @@ SILENT_UNDERSCORE="$FIXTURES/silent-underscore.ts"
 printf 'try {\n  go();\n} catch (_err) {\n  done = false;\n}\n' > "$SILENT_UNDERSCORE"
 SILENT_PY="$FIXTURES/silent.py"
 printf 'try:\n    go()\nexcept OSError:\n    pass\n' > "$SILENT_PY"
+SILENT_PROMISE_UNDERSCORE="$FIXTURES/silent-promise-underscore.js"
+printf 'p.catch((_e) => {});\n' > "$SILENT_PROMISE_UNDERSCORE"
+SILENT_PROMISE_ASYNC="$FIXTURES/silent-promise-async.js"
+printf 'p.catch(async () => {});\n' > "$SILENT_PROMISE_ASYNC"
+SILENT_PROMISE_FN="$FIXTURES/silent-promise-fn.js"
+printf 'p.catch(function () {});\n' > "$SILENT_PROMISE_FN"
+SILENT_PY_INLINE="$FIXTURES/silent-inline.py"
+printf 'try:\n    go()\nexcept OSError: pass\n' > "$SILENT_PY_INLINE"
+SILENT_PY_ELLIPSIS="$FIXTURES/silent-ellipsis.py"
+printf 'try:\n    go()\nexcept OSError:\n    ...\n' > "$SILENT_PY_ELLIPSIS"
+SILENT_THROW_IN_STRING="$FIXTURES/silent-throw-string.ts"
+printf 'try { a(); } catch { log("will not throw"); }\n' > "$SILENT_THROW_IN_STRING"
+CATCH_IN_STRING="$FIXTURES/catch-in-string.ts"
+printf "const s = 'wrap it in try/catch {} blocks';\n" > "$CATCH_IN_STRING"
 REASONED_SAME="$FIXTURES/reasoned-same.ts"
 printf 'try { lock(); } catch { return true; } // released meanwhile: retry now\n' > "$REASONED_SAME"
 REASONED_NEXT="$FIXTURES/reasoned-next.ts"
@@ -273,7 +287,8 @@ else
 fi
 
 # Silent catch: a dropped error with no stated reason fails, with a citation
-for f in "$SILENT" "$SILENT_PROMISE" "$SILENT_UNDERSCORE" "$SILENT_PY"; do
+for f in "$SILENT" "$SILENT_PROMISE" "$SILENT_UNDERSCORE" "$SILENT_PY" "$SILENT_PROMISE_UNDERSCORE" "$SILENT_PROMISE_ASYNC" \
+  "$SILENT_PROMISE_FN" "$SILENT_PY_INLINE" "$SILENT_PY_ELLIPSIS" "$SILENT_THROW_IN_STRING"; do
   output=$(bash "$SCRIPT" "$f" 2>&1 || true)
   if echo "$output" | grep -qE "$(basename "$f"):[0-9]+ \[Quality/major\] silent catch"; then
     ok "silent catch flagged: $(basename "$f")"
@@ -283,7 +298,7 @@ for f in "$SILENT" "$SILENT_PROMISE" "$SILENT_UNDERSCORE" "$SILENT_PY"; do
 done
 
 # Silent catch: a reason (comment before/on/after, or pragma), a rethrow, or a bound error passes
-for f in "$REASONED_SAME" "$REASONED_NEXT" "$REASONED_PRAGMA" "$RETHROWN" "$BOUND" "$REASONED_PY"; do
+for f in "$REASONED_SAME" "$REASONED_NEXT" "$REASONED_PRAGMA" "$RETHROWN" "$BOUND" "$REASONED_PY" "$CATCH_IN_STRING"; do
   if bash "$SCRIPT" "$f" > /dev/null 2>&1; then
     ok "explained or rethrown catch passes: $(basename "$f")"
   else

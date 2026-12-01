@@ -53,4 +53,3 @@ export function parseResolverRows(resolverPath: string): ResolverRow[] {
   }
   return rows;
 }
-

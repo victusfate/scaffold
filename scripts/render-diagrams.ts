@@ -50,7 +50,9 @@ function render(slugs: string[]): number {
     try {
       execFileSync('node', [RENDER, input, '--out', svg], { stdio: 'inherit' });
       writeFileSync(svg, stampSvg(readFileSync(svg, 'utf8'), sourceHash(readFileSync(input, 'utf8'))));
-    } catch { // the renderer's stderr is inherited, so its error is printed; the count fails the run
+    } catch (error) {
+      // The renderer prints its own error (stderr is inherited); this also names the slug and covers stamping.
+      process.stderr.write(`render-diagrams: ${slug}: ${error instanceof Error ? error.message : String(error)}\n`);
       failed++;
     }
   }
