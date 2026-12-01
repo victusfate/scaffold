@@ -30,6 +30,11 @@ const EPSILON = 1e-9;
 
 const sum = (list: Item[]): number => list.reduce((total, item) => total + item.weight, 0);
 const toItems = (totals: Map<string, number>): Item[] => [...totals].map(([key, weight]) => ({ key, weight }));
+const PERCENT = 100;
+const percent = (share: number): string => `${(share * PERCENT).toFixed(1)}%`;
+const SHARE_WIDTH = percent(1).length;
+const amount = (weight: number): string => Number.isInteger(weight) ? String(weight) : weight.toFixed(1);
+const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
 function byKey(a: Item, b: Item): number {
   if (a.key < b.key) return -1;
   return a.key > b.key ? 1 : 0;
@@ -50,13 +55,13 @@ function cut(sorted: Item[], share: number): Item[] {
 /** More than half the items are needed to hold the share: no few items dominate. */
 const isFlat = (items: number, firstKept: number): boolean => items > 1 && firstKept / items > FLAT_SHARE;
 
-function fraction(name: string, value: number): void {
+function assertFraction(name: string, value: number): void {
   if (!(value > 0 && value < 1)) throw new Error(`${name} must be between 0 and 1`);
 }
 
 export function cutRounds(input: Item[], share = DEFAULT_SHARE, target = DEFAULT_TARGET): Cut {
-  fraction('share', share);
-  fraction('target', target);
+  assertFraction('share', share);
+  assertFraction('target', target);
   const all = [...input].sort(heaviestFirst);
   const total = sum(all);
   if (total <= 0) return { items: all.length, total, rounds: [], flat: false, focus: [] };
@@ -265,6 +270,7 @@ function commits(top: string, since: string | undefined): [string, string[]][] {
     if (token.startsWith(SUBJECT_MARK)) out.push([token.slice(1), []]);
     else if (token && out.length) {
       const files = out.at(-1)![1];
+      // -z ends the subject with NUL, but git still puts a newline before the first file name.
       files.push(files.length ? token : token.replace(/^\n/, ''));
     }
   }
@@ -325,7 +331,7 @@ const FLAGS = {
 } as const;
 type Flags = ReturnType<typeof parseFlags<{ options: typeof FLAGS; allowPositionals: true }>>['values'];
 
-function whole(name: string, text: string): number {
+function parseWhole(name: string, text: string): number {
   const value = Number(text);
   if (!Number.isInteger(value) || value < 1) throw new Error(`--${name} must be a whole number of 1 or more`);
   return value;
@@ -343,10 +349,10 @@ function checkCombination(values: Flags, positionals: string[], pathspec: string
 /** Numeric flags with their defaults; ranges are checked where the values are used (cutRounds, group). */
 function numbers(values: Flags): Pick<Options, 'maxFiles' | 'depth' | 'share' | 'target' | 'top'> {
   return {
-    maxFiles: whole('max-files', values['max-files'] ?? String(DEFAULT_MAX_FILES)),
+    maxFiles: parseWhole('max-files', values['max-files'] ?? String(DEFAULT_MAX_FILES)),
     depth: values.depth === undefined ? undefined : Number(values.depth),
     share: Number(values.share ?? DEFAULT_SHARE), target: Number(values.target ?? DEFAULT_TARGET),
-    top: whole('top', values.top ?? String(DEFAULT_TOP)),
+    top: parseWhole('top', values.top ?? String(DEFAULT_TOP)),
   };
 }
 
@@ -365,11 +371,6 @@ export function parseArgs(argv: string[]): Options {
 
 export interface Source { source: string; grouping: string; notes: string[] }
 
-const PERCENT = 100;
-const percent = (share: number): string => `${(share * PERCENT).toFixed(1)}%`;
-const SHARE_WIDTH = percent(1).length;
-const amount = (weight: number): string => Number.isInteger(weight) ? String(weight) : weight.toFixed(1);
-const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /** The text report: where the numbers came from, each round, and the focus set. */
 export function report({ source, grouping, notes }: Source, cut: Cut, top: number): string {

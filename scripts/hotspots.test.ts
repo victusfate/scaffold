@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cutRounds, defaultSep, group, parseArgs, parseWeights, readCpuProfile, readGit, report, type Item } from './hotspots.ts';
 
+const SCRIPT = join(import.meta.dirname, 'hotspots.ts');
+const GIT_IDENTITY = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
 const asMap = (list: Item[]) => Object.fromEntries(list.map(i => [i.key, i.weight]));
 const items = (weights: number[]): Item[] => weights.map((weight, i) => ({ key: `k${String(i).padStart(3, '0')}`, weight }));
 
@@ -171,8 +173,7 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
 {
   const root = mkdtempSync(join(tmpdir(), 'hotspots-'));
   const run = (args: string[], date = '2026-07-01T00:00:00Z') => execFileSync('git', ['-C', root, ...args], {
-    env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com',
-      GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' }, stdio: 'pipe', encoding: 'utf8' });
+    env: { ...process.env, ...GIT_IDENTITY, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }, stdio: 'pipe', encoding: 'utf8' });
   const commit = (subject: string, files: Record<string, string | null>, date?: string) => {
     for (const [file, content] of Object.entries(files)) {
       if (content === null) run(['rm', '-q', file], date);
@@ -232,8 +233,7 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
 {
   // Paths git would quote, and runs from a subdirectory, still match their commits.
   const root = mkdtempSync(join(tmpdir(), 'hotspots-paths-'));
-  const git = (args: string[], cwd = root) => execFileSync('git', args, { cwd, stdio: 'pipe', encoding: 'utf8',
-    env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' } });
+  const git = (args: string[], cwd = root) => execFileSync('git', args, { cwd, stdio: 'pipe', encoding: 'utf8', env: { ...process.env, ...GIT_IDENTITY } });
   try {
     git(['init', '-q']);
     mkdirSync(join(root, 'sub'));
@@ -295,20 +295,20 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
 {
   // End to end: folded stacks on stdin, per-function self time, JSON out.
   const folded = 'main;parse;lex 70\nmain;parse 10\nmain;render 10\nmain;render;lex 10\n';
-  const out = execFileSync(process.execPath, [join(import.meta.dirname, 'hotspots.ts'), '--input', '-', '--leaf', '--json'], { input: folded, encoding: 'utf8' });
+  const out = execFileSync(process.execPath, [SCRIPT, '--input', '-', '--leaf', '--json'], { input: folded, encoding: 'utf8' });
   const json = JSON.parse(out) as { grouping: string; total: number; focus: Item[] };
   assert.equal(json.total, 100);
   assert.match(json.grouping, /last segment/);
   assert.deepEqual(json.focus, [{ key: 'lex', weight: 80 }]);
   // A usage error exits 1 with the reason on stderr.
-  assert.throws(() => execFileSync(process.execPath, [join(import.meta.dirname, 'hotspots.ts'), 'speed'], { stdio: 'pipe' }),
+  assert.throws(() => execFileSync(process.execPath, [SCRIPT, 'speed'], { stdio: 'pipe' }),
     (error: { status: number; stderr: Buffer }) => error.status === 1 && /measure/.test(error.stderr.toString()));
 }
 {
   // The CLI runs from a path with a space in it.
   const dir = mkdtempSync(join(tmpdir(), 'hotspots cli '));
   try {
-    copyFileSync(join(import.meta.dirname, 'hotspots.ts'), join(dir, 'h.ts'));
+    copyFileSync(SCRIPT, join(dir, 'h.ts'));
     const out = execFileSync(process.execPath, [join(dir, 'h.ts'), '--input', '-'], { input: 'a 3\nb 1\n', encoding: 'utf8' });
     assert.match(out, /^hotspots: stdin/);
   } finally {
