@@ -776,10 +776,10 @@ An agent judged each claim against the source; each quote is found in its file w
   >
   > [`skills/create-pr.md:296`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L296)
 
-- **Confirmed**: The Security scan check must pass.
-  > must pass before merge. Fix a finding, or suppress a reviewed false positive in the tool's own in-repo format
+- **Confirmed**: The Security scan must pass, locally or in CI.
+  > must pass before merge, locally or in CI. Fix a finding, or suppress a reviewed false positive in the tool's own in-repo format
   >
-  > `AGENTS.md` (quote not located)
+  > [`AGENTS.md:95`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L95)
 
 - **Confirmed**: GitHub counts a skipped required check as passing; treat a skip as suspect.
   > path filter / \`if:\` that never runs, \*\*skips\*\* on failure, and GitHub counts the skip as passing.
