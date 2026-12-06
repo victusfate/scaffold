@@ -165,6 +165,24 @@ check "consumer line preserved" grep -q "consumer line"       "$C/AGENTS.md"
 check "scaffold line merged in" grep -q "scaffold extra line" "$C/AGENTS.md"
 check "no sidecar"              test ! -f "$C/AGENTS.md.scaffold-new"
 
+echo "7b. Three-way merge in a CRLF checkout (core.autocrlf=true, as on Windows) → clean merge"
+S="$WORK/s7b"; C="$WORK/c7b"
+make_scaffold "$S" "AGENTS.md"
+make_consumer "$C"
+(cd "$C" && git config core.autocrlf true)
+out=""; sync_into out "$C" "$S" || true    # first sync — establishes SHA
+{ echo "consumer line"; cat "$C/AGENTS.md"; } > "$C/AGENTS.md.tmp" && mv "$C/AGENTS.md.tmp" "$C/AGENTS.md"
+(cd "$C" && git add AGENTS.md && git commit -q -m "consumer edit" && rm AGENTS.md && git checkout -- AGENTS.md)
+crs=$(tr -cd '\r' < "$C/AGENTS.md" | wc -c)   # Git for Windows' grep drops the CR before matching
+check "working copy is CRLF"    test "$crs" -gt 0
+echo "scaffold extra line" >> "$S/AGENTS.md"
+(cd "$S" && git add AGENTS.md && git commit -q -m "scaffold update")
+out=""; rc=0; sync_into out "$C" "$S" || rc=$?
+check "exit 0 (clean merge)"    test "$rc" -eq 0
+check "consumer line preserved" grep -q "consumer line"       "$C/AGENTS.md"
+check "scaffold line merged in" grep -q "scaffold extra line" "$C/AGENTS.md"
+check "no conflict markers"     test -z "$(grep -E '^(<<<<<<<|>>>>>>>)' "$C/AGENTS.md")"
+
 # ── test 8: run from a subdirectory → operates on the repo root ───────────
 
 echo "8. Run from subdirectory → files land at repo root"
