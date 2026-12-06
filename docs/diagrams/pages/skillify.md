@@ -1348,7 +1348,7 @@ fi
 git fetch scaffold main --quiet
 ```
 
-[`bin/sync-from-scaffold.sh:91-97`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L91-L97)
+[`bin/sync-from-scaffold.sh:101-107`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L101-L107)
 
 **Why it matters.** The PR step branches off scaffold/main and pushes to the scaffold remote. Skillify tells the agent to run this script once when the remote is not configured; the branch, push and PR themselves are done by hand with git and gh.
 

@@ -15,6 +15,13 @@
 set -euo pipefail
 
 SCAFFOLD_URL="${SCAFFOLD_URL:-https://github.com/victusfate/scaffold.git}"
+
+# Git for Windows (MSYS): argument conversion rewrites rev:path args (scaffold/main:.github/x →
+# scaffold\main;.github\x), so turn it off, and hand git.exe a Windows-form local SCAFFOLD_URL.
+if command -v cygpath >/dev/null 2>&1; then
+  export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
+  [ ! -d "$SCAFFOLD_URL" ] || SCAFFOLD_URL="$(cygpath -m "$SCAFFOLD_URL")"
+fi
 RUN_SYNC=0
 WITH_WORKFLOW=0
 

@@ -1574,7 +1574,7 @@ function cmdWorktreeAdd(q: Queue, id: string): number {
 }
 ```
 
-[`scripts/queue-worktrees.ts:24-44`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-worktrees.ts#L24-L44)
+[`scripts/queue-worktrees.ts:25-45`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-worktrees.ts#L25-L45)
 
 **Why it matters.** This is the worktree-per-task rule, in the same repository as the queue. Checking out a different target repo from a project label is not built.
 
@@ -1611,15 +1611,17 @@ function currentBranch(): string {
 </details>
 
 <details>
-<summary><code>wtRel</code> · function · scripts/queue-worktrees.ts:16</summary>
+<summary><code>wtRel</code> · function · scripts/queue-worktrees.ts:17</summary>
 
 Takes a task id and returns the repo-relative path of that task's worktree, .agent/queue/wt/&lt;id&gt;. It does not create or check anything.
 
+Comment in the source: Recorded in the committed queue view, so / on every platform.
+
 ```ts
-function wtRel(id: string): string { return join('.agent', 'queue', 'wt', id); }
+function wtRel(id: string): string { return posix.join('.agent', 'queue', 'wt', id); }
 ```
 
-[`scripts/queue-worktrees.ts:16`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-worktrees.ts#L16)
+[`scripts/queue-worktrees.ts:17`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-worktrees.ts#L17)
 
 </details>
 

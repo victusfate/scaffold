@@ -16,6 +16,7 @@
  * Default input: every subagents/ directory under ~/.claude/projects/<cwd-derived project dir>.
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join, basename } from 'node:path';
 import { homedir } from 'node:os';
 
@@ -208,4 +209,4 @@ function main(argv: string[]): void {
   printSummary(summary);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

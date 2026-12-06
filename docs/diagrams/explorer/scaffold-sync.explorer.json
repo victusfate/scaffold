@@ -3,7 +3,7 @@
   "lede": "How shared rules and skills flow from the scaffold repo into project repos, and how a project's generic fix flows back up.",
   "detail": "../generated/scaffold-sync.svg",
   "sources": ["docs/diagrams/src/scaffold-sync.mmd", "skills/sync-scaffold.md", "skills/upstream.md", "skills/hoist-skill.md", "bin/sync-from-scaffold.sh"],
-  "reviewed": "089a92c01e78",
+  "reviewed": "562954b0d561",
   "lanes": [
     { "id": "consumer", "name": "Consumer repo" },
     { "id": "scaffold", "name": "Scaffold repo" }

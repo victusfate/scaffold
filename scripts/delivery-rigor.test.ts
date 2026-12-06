@@ -50,7 +50,7 @@ try {
   assert.equal(run(['--attempt', '1']).status, 2);
   assert.equal(run(['--rigor-log']).status, 2);
   assert.equal(run(['--record-stage', 'lint', '--unit', 'escape', '--attempt', '1', '--', process.execPath, '-e', 'process.exit(0)'], '../outside.jsonl').status, 2);
-  symlinkSync(tmpdir(), join(dir, 'escape'));
+  symlinkSync(tmpdir(), join(dir, 'escape'), 'junction'); // a junction needs no Windows symlink privilege
   assert.equal(run(['--record-stage', 'lint', '--unit', 'escape', '--attempt', '1', '--', process.execPath, '-e', 'process.exit(0)'], 'escape/outside.jsonl').status, 2);
   const passed = run(['--record-stage', 'lint', '--unit', 'task-1', '--attempt', '1', '--', process.execPath, '-e', 'process.exit(0)']);
   assert.equal(passed.status, 0, passed.stderr);

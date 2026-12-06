@@ -71,8 +71,10 @@ function headingProblems(slug: string, spec: ExplorerSpec): string[] {
     .map(name => `${slug}: two headings share the anchor #${name}; rename the stage`);
 }
 
+// Repo text as committed: a CRLF checkout (core.autocrlf on Windows) must hash and cite like an LF one.
+const readText = (path: string): string => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const reviewHash = (spec: ExplorerSpec, repoRoot: string): string =>
-  sourceHash((spec.sources ?? []).map(path => `${path}\0${readFileSync(join(repoRoot, path), 'utf8')}`).join('\0'));
+  sourceHash((spec.sources ?? []).map(path => `${path}\0${readText(join(repoRoot, path))}`).join('\0'));
 
 function reviewProblems(slug: string, spec: ExplorerSpec, repoRoot: string): string[] {
   if (!spec.sources) return [];
@@ -94,7 +96,7 @@ function repoReader(repoRoot: string): ReadFile {
   return path => {
     if (!cache.has(path)) {
       const full = join(repoRoot, path);
-      cache.set(path, existsSync(full) && statSync(full).isFile() ? readFileSync(full, 'utf8') : undefined);
+      cache.set(path, existsSync(full) && statSync(full).isFile() ? readText(full) : undefined);
     }
     return cache.get(path);
   };

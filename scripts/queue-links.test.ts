@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { load, save } from './queue-io.ts';
 import { addTask, setField, setTaskStatus, type Queue } from './queue-model.ts';
-import { cmdLinks, danglingLinks } from './queue-links.ts';
+import { cmdLinks, danglingLinks, localBranches } from './queue-links.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'queue-links-'));
 process.env.QUEUE_FILE = join(dir, 'queue.md');
@@ -36,5 +36,6 @@ try {
   assert.equal(after.tasks.find(t => t.id === live)!.branch, 'feat/live', 'a live link is kept');
   assert.ok(!after.tasks.find(t => t.id === onMain)!.branch, 'an unlinked task stays on main');
   assert.equal(cmdLinks(after, false, branches), 0, 'clean after the fix');
+  assert.ok([...localBranches()].every(b => !/['"]/.test(b)), 'live branch names carry no shell quoting');
   console.log('queue-links.test: ok');
 } finally { rmSync(dir, { recursive: true, force: true }); }

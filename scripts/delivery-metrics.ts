@@ -205,7 +205,7 @@ function main(): number {
   return 0;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try { process.exitCode = main(); }
   catch (error) { console.error(`delivery-metrics: ${String(error)}`); process.exitCode = 2; }
 }

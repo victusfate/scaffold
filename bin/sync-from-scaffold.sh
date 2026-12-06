@@ -34,6 +34,16 @@ set -euo pipefail
 SCAFFOLD_URL="${SCAFFOLD_URL:-https://github.com/victusfate/scaffold.git}"
 SHA_FILE=".github/scaffold-sync-sha"
 SELF="bin/sync-from-scaffold.sh"
+MERGE_FILE_MAX_CONFLICTS=127   # git merge-file exits with its conflict count, capped here; higher means it failed
+
+# Git for Windows (MSYS): argument conversion rewrites rev:path args (scaffold/main:.github/x →
+# scaffold\main;.github\x), so turn it off, and hand git.exe Windows-form paths for the temp files
+# and a local SCAFFOLD_URL that it would otherwise resolve against the drive root.
+if command -v cygpath >/dev/null 2>&1; then
+  export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
+  TMPDIR="$(cygpath -m "${TMPDIR:-/tmp}")"; export TMPDIR
+  [ ! -d "$SCAFFOLD_URL" ] || SCAFFOLD_URL="$(cygpath -m "$SCAFFOLD_URL")"
+fi
 
 # All paths (manifest entries, SHA file, .scaffold-keep) are repo-root-relative
 if ! REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"; then
@@ -205,12 +215,18 @@ sync_file() {
   # Three-way merge using last synced SHA as base
   if [ -n "$last_sha" ] && git cat-file -e "${last_sha}:${file}" 2>/dev/null; then
     ours=$(mktemp); base=$(mktemp); theirs=$(mktemp); merged=$(mktemp)
-    cp "$file" "$ours"
+    git show ":${file}" > "$ours"   # index blob: clean, and LF even under core.autocrlf
     git show "${last_sha}:${file}" > "$base"
     git show "scaffold/main:${file}" > "$theirs"
 
     # Merge into a scratch file so --dry-run can preview without touching $file.
-    if git merge-file -p "$ours" "$base" "$theirs" > "$merged" 2>/dev/null; then
+    local merge_rc=0
+    git merge-file -p "$ours" "$base" "$theirs" > "$merged" 2>/dev/null || merge_rc=$?
+    if [ "$merge_rc" -gt "$MERGE_FILE_MAX_CONFLICTS" ]; then
+      # merge-file failed outright (exit -1 → 255): $merged is empty, so never copy it over $file
+      echo "error: git merge-file failed ($merge_rc) on $file; left it untouched" >&2
+      exit 1
+    elif [ "$merge_rc" = 0 ]; then
       [ "$DRY_RUN" = 1 ] || cp "$merged" "$file"
       updated+=("M $file")
     else

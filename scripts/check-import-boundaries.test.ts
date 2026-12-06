@@ -42,10 +42,16 @@ try {
   put('core/main.ts', 'import { value } from "../bridge.ts";');
   assert.match((await checkImportBoundaries(root)).join('\n'), /bridge.ts:1.*forbidden/, 'transitive dependency must honor origin boundary');
   put('bridge.ts', 'export const value = 1;');
-  symlinkSync(join(root, 'experiment/leaf.ts'), join(root, 'core/link.ts'));
-  put('core/main.ts', 'import "./link.ts";');
-  assert.match((await checkImportBoundaries(root)).join('\n'), /forbidden|symlink/);
-  rmSync(join(root, 'core/link.ts'));
+  let linked = true;
+  // Windows lets only Developer Mode or an admin create a file symlink (EPERM otherwise).
+  try { symlinkSync(join(root, 'experiment/leaf.ts'), join(root, 'core/link.ts')); } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'EPERM') throw e; linked = false;
+  }
+  if (linked) {
+    put('core/main.ts', 'import "./link.ts";');
+    assert.match((await checkImportBoundaries(root)).join('\n'), /forbidden|symlink/);
+    rmSync(join(root, 'core/link.ts'));
+  }
   put('core/main.ts', 'import "./missing.ts";');
   assert.match((await checkImportBoundaries(root)).join('\n'), /unresolved/);
   put('core/main.ts', 'import {');
@@ -125,7 +131,7 @@ try {
   put('packages/workspace/index.ts', 'export * from "../../experiment/leaf.ts";');
   put('packages/workspace/index.js', 'export * from "../../experiment/leaf.js";');
   mkdirSync(join(root, 'node_modules'), { recursive: true });
-  symlinkSync(join(root, 'packages/workspace'), join(root, 'node_modules/workspace'), 'dir');
+  symlinkSync(join(root, 'packages/workspace'), join(root, 'node_modules/workspace'), 'junction'); // a junction needs no Windows symlink privilege
   put('core/main.ts', 'import { value } from "workspace";');
   assert.match((await checkImportBoundaries(root)).join('\n'), /forbidden/, 'workspace package symlinks are local code even when TS labels them external');
   put('core/main.ts', 'export {};');

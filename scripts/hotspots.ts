@@ -13,7 +13,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync } from 'node:fs';
-import { isAbsolute, join, relative } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs as parseFlags } from 'node:util';
 
@@ -149,7 +149,7 @@ function frameLabel({ functionName, url, lineNumber }: CallFrame, cwd: string): 
   let path = url;
   if (url.startsWith('file://')) {
     const inCwd = relative(cwd, fileURLToPath(url));
-    path = inCwd.startsWith('..') || isAbsolute(inCwd) ? fileURLToPath(url) : inCwd;
+    path = inCwd.startsWith('..') || isAbsolute(inCwd) ? fileURLToPath(url) : inCwd.split(sep).join('/');
   }
   return `${name} ${path.replaceAll(';', '_')}:${lineNumber + 1}`;
 }

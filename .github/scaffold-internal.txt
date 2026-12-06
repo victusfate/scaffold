@@ -16,6 +16,7 @@
 # This list + repo metadata (consumers keep their own)
 .github/scaffold-internal.txt
 .github/scaffold-sync-sha
+.gitattributes
 .gitignore
 .npmrc
 LICENSE

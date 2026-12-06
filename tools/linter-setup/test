@@ -77,7 +77,7 @@ function makeTmp() {
 
 function touch(dir, relPath) {
   const full = join(dir, relPath);
-  mkdirSync(full.replace(/\/[^/]+$/, ''), { recursive: true });
+  mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, '');
   execSync(`git add "${relPath}"`, { cwd: dir });
 }

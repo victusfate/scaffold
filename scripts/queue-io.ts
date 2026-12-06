@@ -6,7 +6,7 @@
 import {
   readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync, openSync, closeSync, rmSync, renameSync, linkSync,
 } from 'node:fs';
-import { join, dirname, extname, resolve, basename, relative } from 'node:path';
+import { join, dirname, extname, resolve, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -349,8 +349,8 @@ export function viewDrift(): { path: string; committed: string | null; rendered:
   const git = (cwd: string, ...args: string[]) =>
     execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   try {
-    const top = git(dirname(path), 'rev-parse', '--show-toplevel').trim();
-    return { path, committed: git(top, 'show', `HEAD:${relative(top, path)}`), rendered };
+    // HEAD:./<name> resolves from -C's directory, so no OS path separator reaches the rev:path
+    return { path, committed: git(dirname(path), 'show', `HEAD:./${basename(path)}`), rendered };
   } catch { // not inside a git repo, or the file is not committed: no committed copy
     return { path, committed: null, rendered };
   }

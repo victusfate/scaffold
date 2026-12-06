@@ -521,7 +521,7 @@
   },
   "scripts/queue-links.ts#localBranches": {
     "explain": "Runs `git for-each-ref` on refs/heads in the repo root and returns the set of local branch names. It throws if the git command fails.",
-    "hash": "82b236cf11ad"
+    "hash": "2d52efb8c10b"
   },
   "scripts/queue-model.ts#ISO_DATE_LEN": {
     "explain": "The number 10, the length of a 'YYYY-MM-DD' date. parkTask uses it to cut the date part off an ISO timestamp for the 'parked <date>' line it adds to a task's note.",
@@ -653,7 +653,7 @@
   },
   "scripts/queue-worktrees.ts#wtRel": {
     "explain": "Takes a task id and returns the repo-relative path of that task's worktree, .agent/queue/wt/<id>. It does not create or check anything.",
-    "hash": "1928f8f8d370"
+    "hash": "7b7d26eb7745"
   },
   "scripts/queue.ts#EXIT": {
     "explain": "The exit codes the queue's loop commands return so a driver can decide what to do next: DISPATCHED 0, IDLE 3, PAUSED 4 (usage window), STOPPED 5, CONFLICT 6 (expired lease still active) and DELIVERY 7 (a delivery cycle is pending).",

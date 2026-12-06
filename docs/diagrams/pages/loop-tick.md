@@ -1208,7 +1208,7 @@ export function cmdLinks(q: Queue, fix: boolean, branches: ReadonlySet<string> =
 }
 ```
 
-[`scripts/queue-links.ts:20-29`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-links.ts#L20-L29)
+[`scripts/queue-links.ts:21-30`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-links.ts#L21-L30)
 
 **Why it matters.** Housekeeping after reconcile: a task must link only a live branch. A stale link would mislead the next dispatch and the branch count.
 
@@ -1231,18 +1231,20 @@ export function danglingLinks(q: Queue, liveBranches: ReadonlySet<string>): { id
 </details>
 
 <details>
-<summary><code>localBranches</code> · function · scripts/queue-links.ts:15</summary>
+<summary><code>localBranches</code> · function · scripts/queue-links.ts:16</summary>
 
 Runs `git for-each-ref` on refs/heads in the repo root and returns the set of local branch names. It throws if the git command fails.
 
+Comment in the source: No shell: cmd.exe (Windows) keeps single quotes, which would wrap every name and make all links dangle.
+
 ```ts
-function localBranches(): Set<string> {
-  const out = execSync("git for-each-ref --format='%(refname:short)' refs/heads", { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
+export function localBranches(): Set<string> {
+  const out = execFileSync('git', ['for-each-ref', '--format=%(refname:short)', 'refs/heads'], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
   return new Set(out.split('\n').map(s => s.trim()).filter(Boolean));
 }
 ```
 
-[`scripts/queue-links.ts:15-18`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-links.ts#L15-L18)
+[`scripts/queue-links.ts:16-19`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-links.ts#L16-L19)
 
 </details>
 
@@ -1442,7 +1444,7 @@ function cmdWorktreeAdd(q: Queue, id: string): number {
 }
 ```
 
-[`scripts/queue-worktrees.ts:24-44`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-worktrees.ts#L24-L44)
+[`scripts/queue-worktrees.ts:25-45`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-worktrees.ts#L25-L45)
 
 **Why it matters.** The worktree is created before the claim so the slot has an isolated checkout and a branch to link. The CLI never merges back; the orchestrator integrates.
 
@@ -1479,15 +1481,17 @@ function currentBranch(): string {
 </details>
 
 <details>
-<summary><code>wtRel</code> · function · scripts/queue-worktrees.ts:16</summary>
+<summary><code>wtRel</code> · function · scripts/queue-worktrees.ts:17</summary>
 
 Takes a task id and returns the repo-relative path of that task's worktree, .agent/queue/wt/&lt;id&gt;. It does not create or check anything.
 
+Comment in the source: Recorded in the committed queue view, so / on every platform.
+
 ```ts
-function wtRel(id: string): string { return join('.agent', 'queue', 'wt', id); }
+function wtRel(id: string): string { return posix.join('.agent', 'queue', 'wt', id); }
 ```
 
-[`scripts/queue-worktrees.ts:16`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-worktrees.ts#L16)
+[`scripts/queue-worktrees.ts:17`](https://github.com/victusfate/scaffold/blob/main/scripts/queue-worktrees.ts#L17)
 
 </details>
 
