@@ -111,7 +111,7 @@ chmod +x bin/sync-from-scaffold.sh
 echo "Installed bin/sync-from-scaffold.sh"
 ```
 
-[`bin/bootstrap.sh:37-48`](https://github.com/victusfate/scaffold/blob/main/bin/bootstrap.sh#L37-L48)
+[`bin/bootstrap.sh:44-55`](https://github.com/victusfate/scaffold/blob/main/bin/bootstrap.sh#L44-L55)
 
 **Why it matters.** This is all the first-time curl does to the repo: one new script, no tracked file changed. Later syncs need only git.
 
@@ -139,7 +139,7 @@ else
 fi
 ```
 
-[`bin/bootstrap.sh:59-75`](https://github.com/victusfate/scaffold/blob/main/bin/bootstrap.sh#L59-L75)
+[`bin/bootstrap.sh:66-82`](https://github.com/victusfate/scaffold/blob/main/bin/bootstrap.sh#L66-L82)
 
 **Why it matters.** The first sync waits for the user to confirm. By default the script stops after installing, so nothing is merged into the project unasked.
 
@@ -163,7 +163,7 @@ while IFS= read -r line; do
 done <<< "$manifest"
 ```
 
-[`bin/sync-from-scaffold.sh:114-124`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L114-L124)
+[`bin/sync-from-scaffold.sh:123-133`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L123-L133)
 
 **Why it matters.** The manifest decides which files scaffold ships. Aborting on a failed read stops an empty list from being recorded as a successful sync.
 
@@ -185,24 +185,30 @@ in_keep_list() {
 }
 ```
 
-[`bin/sync-from-scaffold.sh:155-165`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L155-L165)
+[`bin/sync-from-scaffold.sh:164-174`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L164-L174)
 
 **Why it matters.** Paths the project owns are skipped on every sync, even new ones. Without this a sync would overwrite files the project chose to keep.
 
 #### sync_file: 3-way merge, or a sidecar when there is no base
 
-*Carries out the step.* When a last synced SHA exists and had this file, it writes three temp copies: the local file, the file at the last SHA, and the file on scaffold/main. `git merge-file` merges them; a clean result replaces the file, a conflict writes the marked-up result and records the file as a conflict. With no base, the incoming copy is written to &lt;file&gt;.scaffold-new and the original is left alone.
+*Carries out the step.* When a last synced SHA exists and had this file, it writes three temp copies: the committed local file (its index copy, so a CRLF checkout merges like an LF one), the file at the last SHA, and the file on scaffold/main. `git merge-file` merges them; a clean result replaces the file, a conflict writes the marked-up result and records the file as a conflict, and a failed merge-file run exits with the file untouched. With no base, the incoming copy is written to &lt;file&gt;.scaffold-new and the original is left alone.
 
 ```bash
   # Three-way merge using last synced SHA as base
   if [ -n "$last_sha" ] && git cat-file -e "${last_sha}:${file}" 2>/dev/null; then
     ours=$(mktemp); base=$(mktemp); theirs=$(mktemp); merged=$(mktemp)
-    cp "$file" "$ours"
+    git show ":${file}" > "$ours"   # index blob: clean, and LF even under core.autocrlf
     git show "${last_sha}:${file}" > "$base"
     git show "scaffold/main:${file}" > "$theirs"
 
     # Merge into a scratch file so --dry-run can preview without touching $file.
-    if git merge-file -p "$ours" "$base" "$theirs" > "$merged" 2>/dev/null; then
+    local merge_rc=0
+    git merge-file -p "$ours" "$base" "$theirs" > "$merged" 2>/dev/null || merge_rc=$?
+    if [ "$merge_rc" -gt 127 ]; then
+      # merge-file failed outright (exit -1 → 255): $merged is empty, so never copy it over $file
+      echo "error: git merge-file failed ($merge_rc) on $file; left it untouched" >&2
+      exit 1
+    elif [ "$merge_rc" = 0 ]; then
       [ "$DRY_RUN" = 1 ] || cp "$merged" "$file"
       updated+=("M $file")
     else
@@ -211,15 +217,9 @@ in_keep_list() {
       conflicts+=("$file")
     fi
     rm -f "$ours" "$base" "$theirs" "$merged"
-    ours=''; base=''; theirs=''
-  else
-    # No base SHA — don't overwrite; save sidecar for deliberate review
-    [ "$DRY_RUN" = 1 ] || git show "scaffold/main:${file}" > "${file}.scaffold-new"
-    review+=("$file  →  ${file}.scaffold-new")
-  fi
 ```
 
-[`bin/sync-from-scaffold.sh:205-227`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L205-L227)
+[`bin/sync-from-scaffold.sh:214-236`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L214-L236)
 
 **Why it matters.** This is the core of sync down. The base makes local edits survive a merge; the sidecar avoids a silent first-sync overwrite.
 
@@ -236,7 +236,7 @@ if [ "$DRY_RUN" != 1 ] && [ ${#conflicts[@]} -eq 0 ] && [ ${#review[@]} -eq 0 ];
 fi
 ```
 
-[`bin/sync-from-scaffold.sh:322-327`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L322-L327)
+[`bin/sync-from-scaffold.sh:337-342`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L337-L342)
 
 **Why it matters.** The saved SHA is the merge base for the next sync. Holding it back while conflicts or sidecars remain means a re-run still sees the unfinished files.
 
@@ -548,7 +548,7 @@ for file in "${resolved_files[@]}"; do
 done
 ```
 
-[`bin/sync-from-scaffold.sh:126-140`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L126-L140)
+[`bin/sync-from-scaffold.sh:135-149`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L135-L149)
 
 **Why it matters.** After resolving a diverged file the re-run must accept the project's version instead of merging again. The checks stop a file being marked resolved while markers or uncommitted edits remain.
 
@@ -576,14 +576,14 @@ if [ -f "$LOCAL_AGENTS" ] && git cat-file -e "scaffold/main:AGENTS.md" 2>/dev/nu
 fi
 ```
 
-[`bin/sync-from-scaffold.sh:256-272`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L256-L272)
+[`bin/sync-from-scaffold.sh:271-287`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L271-L287)
 
 **Why it matters.** This is one coded place for the project-specific half of a rule: it lives in AGENTS.local.md and is re-attached on every sync. The upstream text stays identical to scaffold's.
 
 **Methods and helpers used here**
 
 <details>
-<summary><code>local_block</code> · shell function · bin/sync-from-scaffold.sh:72</summary>
+<summary><code>local_block</code> · shell function · bin/sync-from-scaffold.sh:81</summary>
 
 Prints to stdout the block that is appended to AGENTS.md: a blank line, the BEGIN marker line, the contents of AGENTS.local.md (with a newline added if the file does not end in one), then the END marker line. It takes no arguments and writes no files; it fails if AGENTS.local.md cannot be read.
 
@@ -598,12 +598,12 @@ local_block() {
 }
 ```
 
-[`bin/sync-from-scaffold.sh:72-77`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L72-L77)
+[`bin/sync-from-scaffold.sh:81-86`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L81-L86)
 
 </details>
 
 <details>
-<summary><code>in_keep_list</code> · shell function · bin/sync-from-scaffold.sh:156</summary>
+<summary><code>in_keep_list</code> · shell function · bin/sync-from-scaffold.sh:165</summary>
 
 Takes a file path and returns 0 if it matches any glob pattern listed in .scaffold-keep in the current directory, skipping blank lines and lines starting with #. Returns 1 when nothing matches or when .scaffold-keep does not exist.
 
@@ -622,7 +622,7 @@ in_keep_list() {
 }
 ```
 
-[`bin/sync-from-scaffold.sh:156-165`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L156-L165)
+[`bin/sync-from-scaffold.sh:165-174`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L165-L174)
 
 </details>
 
@@ -780,17 +780,17 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: The manifest, scaffold-files.txt, lists the files scaffold ships.
   > if ! manifest=$(git show scaffold/main:.github/scaffold-files.txt 2&gt;/dev/null); then
   >
-  > [`bin/sync-from-scaffold.sh:117`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L117)
+  > [`bin/sync-from-scaffold.sh:126`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L126)
 
 - **Confirmed**: A file that differs, has a base and has no uncommitted edits gets a 3-way merge from the last synced commit.
   > if \[ -n "$last\_sha" \] &amp;&amp; git cat-file -e "${last\_sha}:${file}" 2&gt;/dev/null; then
   >
-  > [`bin/sync-from-scaffold.sh:206`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L206)
+  > [`bin/sync-from-scaffold.sh:215`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L215)
 
 - **Confirmed**: No base and the file differs: the incoming copy is saved as a .scaffold-new sidecar to review.
   > \# No base SHA — don't overwrite; save sidecar for deliberate review
   >
-  > [`bin/sync-from-scaffold.sh:224`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L224)
+  > [`bin/sync-from-scaffold.sh:239`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L239)
 
 - **Confirmed**: Paths in .scaffold-keep are skipped.
   > \#     line; \# and blank lines ignored) — any matching path is always skipped.
@@ -800,7 +800,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Conflict markers: resolve, commit, re-run with --mark-resolved.
   > Conflicts (resolve, commit, then re-run with --mark-resolved &lt;file&gt; for each resolution):
   >
-  > [`bin/sync-from-scaffold.sh:334`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L334)
+  > [`bin/sync-from-scaffold.sh:349`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L349)
 
 - **Confirmed**: A sidecar is not applied: the original file is unchanged until someone diffs and merges it.
   > the original was not changed; a \`.scaffold-new\` sidecar holds the incoming version. The user should diff and merge deliberately, then re-run the sync.
@@ -984,7 +984,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - A differing file with uncommitted local edits is skipped, not merged; the report tells the user to stash or commit first.
   > \# Uncommitted local edits (working tree or index) — don't touch
   >
-  > [`bin/sync-from-scaffold.sh:199`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L199)
+  > [`bin/sync-from-scaffold.sh:208`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L208)
 
 - The sync also deletes files scaffold stopped shipping, but only when still byte-identical to what scaffold shipped; modified and kept ones are reported.
   > \#   - An orphan is deleted only when it is still byte-identical to what scaffold
@@ -994,7 +994,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - The synced SHA is saved only when no conflicts or sidecar reviews are pending, so those must be cleared before the sync counts as done.
   > \# Save SHA only when there are no unresolved conflicts or pending reviews
   >
-  > [`bin/sync-from-scaffold.sh:322`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L322)
+  > [`bin/sync-from-scaffold.sh:337`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L337)
 
 - With AGENTS.local.md present, AGENTS.md is regenerated as scaffold's AGENTS.md plus a marked local block instead of being merged.
   > \#     never shipped by scaffold). When it exists, sync writes AGENTS.md as scaffold's AGENTS.md followed by a
@@ -1004,7 +1004,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - The sync script updates itself first and re-runs when scaffold has a newer copy and the tree is clean.
   > \# Self-update first: if scaffold has a newer version of this script and the
   >
-  > [`bin/sync-from-scaffold.sh:230`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L230)
+  > [`bin/sync-from-scaffold.sh:245`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L245)
 
 - Nothing personal or project-specific goes up: no email addresses, credentials or project names in scaffold.
   > \- Never put a person's email address, credentials or project names into scaffold.

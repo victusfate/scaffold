@@ -553,7 +553,7 @@
         "anchor": "return existsSync(path) ? [`handoffs live only on branches; clear it before merging to main: git rm ${path} && git commit -m \"chore: clear handoff before merge\"`] : [];",
         "before": 2,
         "count": 14,
-        "hash": "ec5a53d66468",
+        "hash": "ee701cec4c3d",
         "title": "check-handoff.ts --pre-merge: no handoff file on the head to merge",
         "explain": "preMerge returns an error when .pause/handoff.md still exists, with the git rm command that clears it. The CLI block below it picks preMerge when --pre-merge is passed, prints each error, and exits 1 if there is one.",
         "why": "A merge to main must not carry a session handoff file. The orchestrator runs this on the head it merges; without it a later /resume on main could act on a stale handoff.",

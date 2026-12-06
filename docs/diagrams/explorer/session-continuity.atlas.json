@@ -396,7 +396,7 @@
         "anchor": "const errors = mergeMode ? preMerge(path) : existsSync(path) ? check(readFileSync(path, 'utf8')) : [];",
         "before": 4,
         "count": 9,
-        "hash": "c6a12ca3f863",
+        "hash": "6544f1610007",
         "title": "CLI entry: pick the mode, exit 1 on any error",
         "explain": "It reads the arguments and defaults the path to .pause/handoff.md. With --pre-merge it runs the pre-merge check; otherwise it checks the file if it exists and passes if it does not. Each error is printed and any error exits 1.",
         "why": "This is the `node scripts/check-handoff.ts` command the skills name. A missing handoff passes, so the check is safe to run in every repo and on main.",

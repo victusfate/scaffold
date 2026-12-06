@@ -492,7 +492,7 @@
         "anchor": "return existsSync(path) ? [`handoffs live only on branches; clear it before merging to main: git rm ${path} && git commit -m \"chore: clear handoff before merge\"`] : [];",
         "before": 2,
         "count": 14,
-        "hash": "ec5a53d66468",
+        "hash": "ee701cec4c3d",
         "title": "check-handoff --pre-merge: fail while a handoff file exists",
         "explain": "preMerge returns an error when .pause/handoff.md exists, with the git rm command to clear it. The CLI block picks preMerge when --pre-merge is passed, else the content check. Any error is printed and the process exits 1; otherwise it prints OK.",
         "why": "A handoff must not ride a merge into main, where a later /resume would act on it. The agent runs this on the head it is about to merge; nothing in CI runs the --pre-merge form.",

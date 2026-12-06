@@ -409,7 +409,7 @@ export function preMerge(path: string): string[] {
   return existsSync(path) ? [`handoffs live only on branches; clear it before merging to main: git rm ${path} && git commit -m "chore: clear handoff before merge"`] : [];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const mergeMode = args.includes('--pre-merge');
   const path = args.find(a => a !== '--pre-merge') ?? '.pause/handoff.md';
@@ -420,14 +420,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 }
 ```
 
-[`scripts/check-handoff.ts:48-61`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L48-L61)
+[`scripts/check-handoff.ts:49-62`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L49-L62)
 
 **Why it matters.** A handoff must not ride a merge into main, where a later /resume would act on it. The agent runs this on the head it is about to merge; nothing in CI runs the --pre-merge form.
 
 **Methods and helpers used here**
 
 <details>
-<summary><code>check</code> · function · scripts/check-handoff.ts:27</summary>
+<summary><code>check</code> · function · scripts/check-handoff.ts:28</summary>
 
 Takes the text of a handoff and an optional line limit (default 80) and returns a list of error strings, empty when the handoff passes. It reports a missing '## State' heading, any bullet under that heading with no [verified: ...] or [unverified] tag, any line whose verified tag contains shell syntax or a fetch command, any line with a correction marker, and a line count over the limit. It reads nothing but its argument and has no side effects.
 
@@ -454,7 +454,7 @@ export function check(text: string, maxLines = MAX_LINES): string[] {
 }
 ```
 
-[`scripts/check-handoff.ts:27-46`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L27-L46)
+[`scripts/check-handoff.ts:28-47`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L28-L47)
 
 </details>
 

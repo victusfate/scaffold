@@ -105,7 +105,7 @@ const CLASH = /\b(correction|update|edit)\s*:|\bsuperseded\b|~~/i;
 const UNSAFE_TAG = /\[verified:[^\]]*([|;&<>]|\$\(|\b(curl|wget|rm|sh|bash|eval|sudo)\b)/;
 ```
 
-[`scripts/check-handoff.ts:20-25`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L20-L25)
+[`scripts/check-handoff.ts:21-26`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L21-L26)
 
 **Why it matters.** These four patterns are the whole definition of a valid handoff. Changing one changes what /save and /pause are allowed to commit.
 
@@ -136,14 +136,14 @@ export function check(text: string, maxLines = MAX_LINES): string[] {
 }
 ```
 
-[`scripts/check-handoff.ts:27-46`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L27-L46)
+[`scripts/check-handoff.ts:28-47`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L28-L47)
 
 **Why it matters.** This is the gate /save and /pause run before committing. Without it an unchecked claim, a stale fact beside its correction, or a command hidden in a tag would be read as truth by the next session.
 
 **Methods and helpers used here**
 
 <details>
-<summary><code>MAX_LINES</code> · const · scripts/check-handoff.ts:21</summary>
+<summary><code>MAX_LINES</code> · const · scripts/check-handoff.ts:22</summary>
 
 The number 80. It is the default maximum number of lines check() allows in a handoff before reporting it as too long.
 
@@ -153,12 +153,12 @@ Comment in the source: quality-ok: magic-number — a handoff a cold reader can 
 export const MAX_LINES = 80;
 ```
 
-[`scripts/check-handoff.ts:21`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L21)
+[`scripts/check-handoff.ts:22`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L22)
 
 </details>
 
 <details>
-<summary><code>TAG</code> · const · scripts/check-handoff.ts:23</summary>
+<summary><code>TAG</code> · const · scripts/check-handoff.ts:24</summary>
 
 A regular expression that matches '[unverified]' or '[verified: &lt;non-empty text&gt;]'. check() uses it to decide whether a bullet under '## State' carries a verification tag.
 
@@ -166,12 +166,12 @@ A regular expression that matches '[unverified]' or '[verified: &lt;non-empty te
 const TAG = /\[(verified: *\S[^\]]*|unverified)\]/;
 ```
 
-[`scripts/check-handoff.ts:23`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L23)
+[`scripts/check-handoff.ts:24`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L24)
 
 </details>
 
 <details>
-<summary><code>CLASH</code> · const · scripts/check-handoff.ts:24</summary>
+<summary><code>CLASH</code> · const · scripts/check-handoff.ts:25</summary>
 
 A case-insensitive regular expression that matches 'correction:', 'update:' or 'edit:' (with optional space before the colon), the word 'superseded', or '~~' strikethrough. check() reports any handoff line it matches as a correction left beside the fact it corrects.
 
@@ -179,12 +179,12 @@ A case-insensitive regular expression that matches 'correction:', 'update:' or '
 const CLASH = /\b(correction|update|edit)\s*:|\bsuperseded\b|~~/i;
 ```
 
-[`scripts/check-handoff.ts:24`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L24)
+[`scripts/check-handoff.ts:25`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L25)
 
 </details>
 
 <details>
-<summary><code>UNSAFE_TAG</code> · const · scripts/check-handoff.ts:25</summary>
+<summary><code>UNSAFE_TAG</code> · const · scripts/check-handoff.ts:26</summary>
 
 A regular expression that matches a '[verified: ...' tag whose text contains a shell metacharacter (| ; &amp; &lt; &gt;), '$(', or one of the words curl, wget, rm, sh, bash, eval or sudo. check() reports any line it matches as a tag that holds a command rather than evidence.
 
@@ -192,7 +192,7 @@ A regular expression that matches a '[verified: ...' tag whose text contains a s
 const UNSAFE_TAG = /\[verified:[^\]]*([|;&<>]|\$\(|\b(curl|wget|rm|sh|bash|eval|sudo)\b)/;
 ```
 
-[`scripts/check-handoff.ts:25`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L25)
+[`scripts/check-handoff.ts:26`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L26)
 
 </details>
 
@@ -201,7 +201,7 @@ const UNSAFE_TAG = /\[verified:[^\]]*([|;&<>]|\$\(|\b(curl|wget|rm|sh|bash|eval|
 *Carries out the step.* It reads the arguments and defaults the path to .pause/handoff.md. With --pre-merge it runs the pre-merge check; otherwise it checks the file if it exists and passes if it does not. Each error is printed and any error exits 1.
 
 ```ts
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const mergeMode = args.includes('--pre-merge');
   const path = args.find(a => a !== '--pre-merge') ?? '.pause/handoff.md';
@@ -212,14 +212,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 }
 ```
 
-[`scripts/check-handoff.ts:53-61`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L53-L61)
+[`scripts/check-handoff.ts:54-62`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L54-L62)
 
 **Why it matters.** This is the `node scripts/check-handoff.ts` command the skills name. A missing handoff passes, so the check is safe to run in every repo and on main.
 
 **Methods and helpers used here**
 
 <details>
-<summary><code>check</code> · function · scripts/check-handoff.ts:27</summary>
+<summary><code>check</code> · function · scripts/check-handoff.ts:28</summary>
 
 Takes the text of a handoff and an optional line limit (default 80) and returns a list of error strings, empty when the handoff passes. It reports a missing '## State' heading, any bullet under that heading with no [verified: ...] or [unverified] tag, any line whose verified tag contains shell syntax or a fetch command, any line with a correction marker, and a line count over the limit. It reads nothing but its argument and has no side effects.
 
@@ -246,12 +246,12 @@ export function check(text: string, maxLines = MAX_LINES): string[] {
 }
 ```
 
-[`scripts/check-handoff.ts:27-46`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L27-L46)
+[`scripts/check-handoff.ts:28-47`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L28-L47)
 
 </details>
 
 <details>
-<summary><code>preMerge</code> · function · scripts/check-handoff.ts:49</summary>
+<summary><code>preMerge</code> · function · scripts/check-handoff.ts:50</summary>
 
 Takes a path and returns a one-element list with an error message telling the caller to git rm the handoff when a file exists at that path, or an empty list when it does not. It only checks for existence.
 
@@ -263,7 +263,7 @@ export function preMerge(path: string): string[] {
 }
 ```
 
-[`scripts/check-handoff.ts:49-51`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L49-L51)
+[`scripts/check-handoff.ts:50-52`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L50-L52)
 
 </details>
 
@@ -354,7 +354,7 @@ const good = [
 </details>
 
 <details>
-<summary><code>check</code> · function · scripts/check-handoff.ts:27</summary>
+<summary><code>check</code> · function · scripts/check-handoff.ts:28</summary>
 
 Takes the text of a handoff and an optional line limit (default 80) and returns a list of error strings, empty when the handoff passes. It reports a missing '## State' heading, any bullet under that heading with no [verified: ...] or [unverified] tag, any line whose verified tag contains shell syntax or a fetch command, any line with a correction marker, and a line count over the limit. It reads nothing but its argument and has no side effects.
 
@@ -381,7 +381,7 @@ export function check(text: string, maxLines = MAX_LINES): string[] {
 }
 ```
 
-[`scripts/check-handoff.ts:27-46`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L27-L46)
+[`scripts/check-handoff.ts:28-47`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L28-L47)
 
 </details>
 
@@ -429,7 +429,7 @@ export function preMerge(path: string): string[] {
 }
 ```
 
-[`scripts/check-handoff.ts:48-51`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L48-L51)
+[`scripts/check-handoff.ts:49-52`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L49-L52)
 
 **Why it matters.** This is the `--pre-merge` check that must pass on the merged head. Without it a handoff could land on main and a later /resume would act on stale state.
 
@@ -475,7 +475,7 @@ const good = [
 </details>
 
 <details>
-<summary><code>preMerge</code> · function · scripts/check-handoff.ts:49</summary>
+<summary><code>preMerge</code> · function · scripts/check-handoff.ts:50</summary>
 
 Takes a path and returns a one-element list with an error message telling the caller to git rm the handoff when a file exists at that path, or an empty list when it does not. It only checks for existence.
 
@@ -487,7 +487,7 @@ export function preMerge(path: string): string[] {
 }
 ```
 
-[`scripts/check-handoff.ts:49-51`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L49-L51)
+[`scripts/check-handoff.ts:50-52`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L50-L52)
 
 </details>
 
@@ -566,7 +566,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: It rejects correction lines left beside old facts, files over 80 lines, and commands inside a verified tag.
   > export const MAX\_LINES = 80;
   >
-  > [`scripts/check-handoff.ts:21`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L21)
+  > [`scripts/check-handoff.ts:22`](https://github.com/victusfate/scaffold/blob/main/scripts/check-handoff.ts#L22)
 
   The sources state the correction, line-cap and shell-syntax rejections (docs/agents-detail.md) but not the number 80; that is only in scripts/check-handoff.ts, which would need adding to sources.
 
