@@ -149,6 +149,16 @@ void test('code that only moves leaves the page stale, never in need of review',
   assert.deepEqual(buildPages(root, { check: true, repoRoot }), ['pages/x.md is stale: run npm run diagrams']);
 });
 
+void test('a CRLF checkout (core.autocrlf) cites and hashes like the LF one it was acknowledged on', () => {
+  const { root, repoRoot } = atlasSite();
+  ackAtlasOnly(root, repoRoot);
+  buildPages(root, { check: false, repoRoot });
+  for (const file of ['tool.ts', 'doc.md']) {
+    writeFileSync(join(repoRoot, file), readFileSync(join(repoRoot, file), 'utf8').replace(/\n/g, '\r\n'));
+  }
+  assert.deepEqual(buildPages(root, { check: true, repoRoot }), []);
+});
+
 // The fixture's excerpt starts unhashed; record its hash the way --ack does.
 function ackAtlasOnly(root: string, repoRoot: string): void {
   const path = join(root, 'explorer', 'x.explorer.json');
