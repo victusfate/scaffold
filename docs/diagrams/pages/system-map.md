@@ -92,12 +92,12 @@ flowchart LR
 | [QA](qa.md) | 41 | 0 | 0 | 0 | 10 | 6 |
 | [Investigate](investigate.md) | 32 | 1 | 0 | 0 | 6 | 6 |
 | [Add linter](add-linter.md) | 31 | 2 | 0 | 0 | 9 | 13 |
-| [Scaffold sync](scaffold-sync.md) | 38 | 3 | 0 | 0 | 9 | 13 |
+| [Scaffold sync](scaffold-sync.md) | 38 | 3 | 0 | 0 | 9 | 14 |
 | [Skillify](skillify.md) | 36 | 1 | 0 | 0 | 4 | 14 |
 | [Retro](retro.md) | 44 | 1 | 0 | 0 | 9 | 1 |
 | [Council](council.md) | 43 | 1 | 0 | 0 | 4 | 6 |
 | [Mind meld](mind-meld.md) | 45 | 1 | 0 | 0 | 7 | 14 |
-| **All flows** | **619** | **32** | **0** | **0** | **121** | **184** |
+| **All flows** | **619** | **32** | **0** | **0** | **121** | **185** |
 
 The verdicts and explanations were written by an agent and are judgments. Quotes and code are read from the repo when the pages are built, and `npm test` fails when a quoted line or an explained block of code changes.
 

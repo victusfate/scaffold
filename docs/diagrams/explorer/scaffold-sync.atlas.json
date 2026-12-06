@@ -478,7 +478,7 @@
         "anchor": "if [ -n \"$last_sha\" ] && git cat-file -e \"${last_sha}:${file}\" 2>/dev/null; then",
         "before": 1,
         "count": 23,
-        "hash": "540914514a39",
+        "hash": "d8e24b3ddfcf",
         "title": "sync_file: 3-way merge, or a sidecar when there is no base",
         "explain": "When a last synced SHA exists and had this file, it writes three temp copies: the committed local file (its index copy, so a CRLF checkout merges like an LF one), the file at the last SHA, and the file on scaffold/main. `git merge-file` merges them; a clean result replaces the file, a conflict writes the marked-up result and records the file as a conflict, and a failed merge-file run exits with the file untouched. With no base, the incoming copy is written to <file>.scaffold-new and the original is left alone.",
         "why": "This is the core of sync down. The base makes local edits survive a merge; the sidecar avoids a silent first-sync overwrite.",

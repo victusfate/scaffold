@@ -189,6 +189,40 @@ in_keep_list() {
 
 **Why it matters.** Paths the project owns are skipped on every sync, even new ones. Without this a sync would overwrite files the project chose to keep.
 
+#### sync_file: 3-way merge, or a sidecar when there is no base
+
+*Carries out the step.* When a last synced SHA exists and had this file, it writes three temp copies: the committed local file (its index copy, so a CRLF checkout merges like an LF one), the file at the last SHA, and the file on scaffold/main. `git merge-file` merges them; a clean result replaces the file, a conflict writes the marked-up result and records the file as a conflict, and a failed merge-file run exits with the file untouched. With no base, the incoming copy is written to &lt;file&gt;.scaffold-new and the original is left alone.
+
+```bash
+  # Three-way merge using last synced SHA as base
+  if [ -n "$last_sha" ] && git cat-file -e "${last_sha}:${file}" 2>/dev/null; then
+    ours=$(mktemp); base=$(mktemp); theirs=$(mktemp); merged=$(mktemp)
+    git show ":${file}" > "$ours"   # index blob: clean, and LF even under core.autocrlf
+    git show "${last_sha}:${file}" > "$base"
+    git show "scaffold/main:${file}" > "$theirs"
+
+    # Merge into a scratch file so --dry-run can preview without touching $file.
+    local merge_rc=0
+    git merge-file -p "$ours" "$base" "$theirs" > "$merged" 2>/dev/null || merge_rc=$?
+    if [ "$merge_rc" -gt "$MERGE_FILE_MAX_CONFLICTS" ]; then
+      # merge-file failed outright (exit -1 → 255): $merged is empty, so never copy it over $file
+      echo "error: git merge-file failed ($merge_rc) on $file; left it untouched" >&2
+      exit 1
+    elif [ "$merge_rc" = 0 ]; then
+      [ "$DRY_RUN" = 1 ] || cp "$merged" "$file"
+      updated+=("M $file")
+    else
+      # non-zero exit means conflicts; $merged holds the marked-up content
+      [ "$DRY_RUN" = 1 ] || cp "$merged" "$file"
+      conflicts+=("$file")
+    fi
+    rm -f "$ours" "$base" "$theirs" "$merged"
+```
+
+[`bin/sync-from-scaffold.sh:215-237`](https://github.com/victusfate/scaffold/blob/main/bin/sync-from-scaffold.sh#L215-L237)
+
+**Why it matters.** This is the core of sync down. The base makes local edits survive a merge; the sidecar avoids a silent first-sync overwrite.
+
 #### Save the synced SHA only on a clean sync
 
 *Enforces the rule.* After all files are processed it checks three things: this is not a dry run, there are no conflicts, and there are no sidecars pending review. Only then does it write scaffold's commit SHA to .github/scaffold-sync-sha.
@@ -695,7 +729,7 @@ The flow matches the three skill docs and the sync script on nearly every claim.
 
 | Confirmed | Partly | Not found | Contradicted | In the source, not shown in the flow | Code excerpts |
 |---:|---:|---:|---:|---:|---:|
-| 38 | 3 | 0 | 0 | 9 | 13 |
+| 38 | 3 | 0 | 0 | 9 | 14 |
 
 An agent judged each claim against the source; each quote is found in its file when this page is built.
 
