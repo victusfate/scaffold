@@ -34,6 +34,7 @@ set -euo pipefail
 SCAFFOLD_URL="${SCAFFOLD_URL:-https://github.com/victusfate/scaffold.git}"
 SHA_FILE=".github/scaffold-sync-sha"
 SELF="bin/sync-from-scaffold.sh"
+MERGE_FILE_MAX_CONFLICTS=127   # git merge-file exits with its conflict count, capped here; higher means it failed
 
 # Git for Windows (MSYS): argument conversion rewrites rev:path args (scaffold/main:.github/x →
 # scaffold\main;.github\x), so turn it off, and hand git.exe Windows-form paths for the temp files
@@ -221,7 +222,7 @@ sync_file() {
     # Merge into a scratch file so --dry-run can preview without touching $file.
     local merge_rc=0
     git merge-file -p "$ours" "$base" "$theirs" > "$merged" 2>/dev/null || merge_rc=$?
-    if [ "$merge_rc" -gt 127 ]; then
+    if [ "$merge_rc" -gt "$MERGE_FILE_MAX_CONFLICTS" ]; then
       # merge-file failed outright (exit -1 → 255): $merged is empty, so never copy it over $file
       echo "error: git merge-file failed ($merge_rc) on $file; left it untouched" >&2
       exit 1
