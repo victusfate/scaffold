@@ -1,0 +1,2 @@
+# LF in every checkout, Windows included: renderers and checks compare and hash file text byte for byte.
+* text=auto eol=lf
