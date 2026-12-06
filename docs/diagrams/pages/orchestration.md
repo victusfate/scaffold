@@ -1627,7 +1627,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Only the owner creates tasks; the agent records the request in the queue.
   > \*\*Only the owner creates tasks:\*\* add one only when the owner explicitly asks, quoting their words
   >
-  > [`AGENTS.md:73`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L73)
+  > [`AGENTS.md:74`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L74)
 
 - **Confirmed**: The agent runs queue add --requested with the owner's words and an acceptance check.
   > \#   agents: add --requested "&lt;human words&gt;" (tasks are human-owned; --parent adds lineage only)
@@ -1647,7 +1647,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: An agent never adds its own tasks; its findings go to the owner instead.
   > is no exception; findings go to the owner, never into new tasks.
   >
-  > [`AGENTS.md:74`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L74)
+  > [`AGENTS.md:75`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L75)
 
 - **Confirmed**: request → dispatch: Task waits in the queue (payload: queue task)
   > A resumed \`active\` task is preferred next wake; otherwise the topmost \*\*eligible\*\*
@@ -1685,14 +1685,14 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: The orchestrator adds ORCH UPDATE notes to the task.
   > priority), append a line to that task's note starting \`ORCH UPDATE &lt;time&gt;:\` with the instruction. Prefer this
   >
-  > [`docs/agents-detail.md:1082`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1082)
+  > [`docs/agents-detail.md:1094`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1094)
 
   ORCH UPDATE appears only in docs/agents-detail.md (Lane steering), which is not in the sources; AGENTS.md just links to it. Add docs/agents-detail.md.
 
 - **Confirmed**: The subagent follows the newest one at its next checkpoint.
   > \- \*\*What a lane does with it:\*\* it follows the newest \`ORCH UPDATE\`. When an update conflicts with work in progress,
   >
-  > [`docs/agents-detail.md:1088`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1088)
+  > [`docs/agents-detail.md:1100`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1100)
 
   Only in docs/agents-detail.md, not a listed source; AGENTS.md says only that the subagent re-reads its task at each checkpoint.
 
@@ -1713,7 +1713,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: ORCH UPDATE: The orchestrator's steering note on a running worker's task.
   > \- \*\*Orchestrator → lane:\*\* to steer a running lane (a new finding, a narrowed scope, a bisect result, a changed
   >
-  > [`docs/agents-detail.md:1081`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1081)
+  > [`docs/agents-detail.md:1093`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1093)
 
   Only in docs/agents-detail.md (Lane steering), not a listed source.
 
@@ -1782,14 +1782,14 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: ff-only: Fast-forward only: the worker proves it starts from the working branch's HEAD, or stops.
   > checks \`git rev-parse HEAD\` against it. A lane that cannot fast-forward stops and reports instead of
   >
-  > [`docs/agents-detail.md:990`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L990)
+  > [`docs/agents-detail.md:1002`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1002)
 
   AGENTS.md says only "(ff-only first)"; the "or stops" rule is in docs/agents-detail.md, which is not a listed source.
 
 - **Confirmed** (from the diagram): Re-read task at every checkpoint and before long steps; follow newest ORCH UPDATE
   > \- \*\*When a lane reads:\*\* at every checkpoint, before any long-running step (a full suite, a bake, a render
   >
-  > [`docs/agents-detail.md:1086`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1086)
+  > [`docs/agents-detail.md:1098`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1098)
 
   "Before long steps" and ORCH UPDATE are only in docs/agents-detail.md, not a listed source; AGENTS.md covers "at each checkpoint".
 
@@ -1822,7 +1822,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Then it opens a PR with Critical changes and verifies the real checks on the final head.
   > \*\*One independent task per PR/merge cycle.\*\* Validate locally, open the PR, verify real required checks on the
   >
-  > [`docs/agents-detail.md:682`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L682)
+  > [`docs/agents-detail.md:691`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L691)
 
 - **Confirmed**: integrate → ship: Gates green, PR opened (payload: PR)
   > \3. Run \`/create-pr\`; inspect actual required hosted check conclusions on the final
@@ -1851,7 +1851,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: The PR lands on main as one squash commit.
   > \*\*Merge by squash:\*\* one commit per PR on main, titled with the PR title; publication follows
   >
-  > [`docs/agents-detail.md:685`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L685)
+  > [`docs/agents-detail.md:694`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L694)
 
 - **Confirmed**: queue advance --pr --branch records the merge and the fresh branch.
   > advance &lt;id&gt; --pr &lt;url&gt; --branch &lt;name&gt; \# root attests merged PR and fresh branch
@@ -1875,7 +1875,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - Completed lane worktrees and branches are retired at integration, and zombie worktrees from interrupted sessions are reaped.
   > \- \*\*Retire completed artifacts at integration.\*\*
   >
-  > [`docs/agents-detail.md:1011`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1011)
+  > [`docs/agents-detail.md:1023`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1023)
 
 - The orchestrator keeps the queue record true as subagents start, stop and merge (claim, release or done, then render and commit the view).
   >   the committed \`queue.md\`. Claim a task when its subagent starts, release it or mark it done when

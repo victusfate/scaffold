@@ -588,6 +588,15 @@ default has to lean the other way.
 - **Plans count too.** A plan whose tasks each add their own tool is reviewed for consolidation before the tasks
   start; growth in tooling is reported alongside the features it served.
 
+**Maintenance is a high priority.** Subagents building out functionality are held to it, not just reviewers:
+- **Readable and minimal.** As much code as the complexity needs and no more: no speculative options, no layers that
+  only delegate. Quality review scores lines needed and reuse alongside readability (the *Quality* criteria in
+  `lib/code-quality-rubric.md`); a smaller change that does the same job wins.
+- **Lean on resources.** Hot paths (per frame, per request, per item) don't allocate or block per iteration; memory,
+  CPU and GPU cost stays proportionate to the work, and is measured where it matters (a game's frame time, a
+  service's latency) rather than assumed.
+- **Report size.** A lane's report includes lines added and removed, so growth is visible and questioned.
+
 Example: a migration plan had 43 of its 168 tasks each creating a new script or tool. Consolidated, they became one
 CLI with subcommands, gate checks written as tests in the engine's own test framework, and one shared parser
 module.
@@ -690,6 +699,9 @@ branches:** before merging to main, the orchestrator commits `git rm .pause/hand
 `check-handoff.ts --pre-merge` must pass on the merged head. **A local receipt may let hosted CI skip a check only
 where the local run's scope covers the hosted job's scope;** when the hosted selector picks a wider set, hosted
 runs in full.
+**The local preflight is the gate.** Integrate and verify locally (build, the full tests, lint, the security scan),
+then push. Hosted CI confirms what it can run; its limits (no engine, GPU, device or platform SDK, minutes caps)
+never define what gets tested, and a project's policy file says which checks only run locally.
 
 **Default: one independent task per PR/merge cycle.** Finish full acceptance, review and validate
 locally, create/update its PR, verify real required hosted checks on the final head, then merge **only
