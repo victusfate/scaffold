@@ -422,6 +422,15 @@ No manual steps needed day-to-day:
 | `feat!:` or `BREAKING CHANGE` in body | major (`1.0.0 → 2.0.0`) |
 | `chore:`, `docs:`, `refactor:`, etc. | no release |
 
+## Windows
+
+Run scaffold's scripts from Git Bash with Node; `bin/sync-from-scaffold.sh` and `bin/bootstrap.sh` need no extra
+environment there. npm runs package scripts in `cmd.exe`, so point it at Git Bash once before `npm test`:
+`npm config set script-shell "C:\Program Files\Git\bin\bash.exe"`. Checkouts are LF on every platform
+(`.gitattributes`); a clone made before that with `core.autocrlf=true` still has CRLF files, which the renderers
+and checks read as changed. With a clean tree, `git rm -r --cached -q . && git reset --hard` rewrites them as LF.
+The mind-meld Python adapter needs a `python3` on PATH.
+
 ## Credits
 
 The `co-plan`, `to-prd`, and `tdd` skills are adapted from [Matt Pocock's skills repo](https://github.com/mattpocock/skills/tree/main/skills/engineering). The core workflow — careful design Q&A → PRD → vertical-slice TDD — is his. Copyright and MIT terms for these skills and `retro` are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), shipped separately from agent instructions.
