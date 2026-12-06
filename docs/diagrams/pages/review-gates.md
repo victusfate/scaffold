@@ -1045,7 +1045,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - A local receipt may let hosted CI skip a check only where the local scope covers the hosted scope; otherwise hosted runs in full.
   > \*\*A local receipt is a second fail-open trap.\*\* A receipt from a local verified run may let hosted CI skip a
   >
-  > [`docs/agents-detail.md:738`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L738)
+  > [`docs/agents-detail.md:750`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L750)
 
 - When a structural refactor would dissolve a correctness finding, the merge step plans that work once, not twice.
   > finding — do that once, not twice.

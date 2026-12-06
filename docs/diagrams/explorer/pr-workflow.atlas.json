@@ -132,10 +132,10 @@
       "node": "checks",
       "origin": "spec",
       "kind": "detail",
-      "claim": "The Security scan check must pass.",
+      "claim": "The Security scan must pass, locally or in CI.",
       "verdict": "confirmed",
       "file": "AGENTS.md",
-      "quote": "must pass before merge. Fix a finding, or suppress a reviewed false positive in the tool's own in-repo format"
+      "quote": "must pass before merge, locally or in CI. Fix a finding, or suppress a reviewed false positive in the tool's own in-repo format"
     },
     {
       "node": "checks",
