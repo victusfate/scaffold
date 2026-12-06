@@ -565,6 +565,33 @@ Example: a game retired a specialty by setting its max ranks to 0. The balance k
 reach calculation all stayed, computing 0 forever. The right change removes all three and keeps only the save
 decoder that refunds players' old ranks, with a test.
 
+## Reuse before you build
+
+**Rule** (binding when [AGENTS.md](../AGENTS.md) links here):
+
+Keep the codebase small. Build from reusable components, not an ever-growing pile of custom tooling. Every script,
+checker and subsystem added is code someone must read, maintain and keep green; agents add them cheaply, so the
+default has to lean the other way.
+
+- **Platform first.** Before writing code, use what the platform, engine or framework already provides (its test
+  runner, build and packaging tools, UI system, data and asset systems, networking). Custom code covers what makes
+  this project itself: its rules, its data, its look.
+- **One component per job, reused.** A thing used in several places is built once and configured by data, not
+  copied per use. Several tools that each parse the same format share one module.
+- **Extend before adding.** Look for an existing script, CLI subcommand, test suite or module to extend. Prefer one
+  entry point with subcommands over many single-purpose scripts, and a test in the existing test framework over a
+  new checker script.
+- **Justify what's new.** A new script, tool or subsystem states, in its header or its PR, why nothing existing
+  serves.
+- **Delete as you go.** When a built-in or shared component replaces custom code, the custom code goes in the same
+  change ([retire means remove](#retire-means-remove)).
+- **Plans count too.** A plan whose tasks each add their own tool is reviewed for consolidation before the tasks
+  start; growth in tooling is reported alongside the features it served.
+
+Example: a migration plan had 43 of its 168 tasks each creating a new script or tool. Consolidated, they became one
+CLI with subcommands, gate checks written as tests in the engine's own test framework, and one shared parser
+module.
+
 ## Minimum Viable Diff
 
 Prefer the smallest change that achieves the goal.

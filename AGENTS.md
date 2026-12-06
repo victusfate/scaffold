@@ -81,8 +81,11 @@ and escalate a real blocker with evidence.
 
 **Minimum viable diff:** targeted edits, existing structure kept, no opportunistic refactors; ask before
 ~30+ lines. **Retire means remove:** retiring a feature deletes its code, config/data and every reference in the
-same change; only explicit, tested compatibility shims remain.
-→ [diff](docs/agents-detail.md#minimum-viable-diff) · [retire](docs/agents-detail.md#retire-means-remove).
+same change; only explicit, tested compatibility shims remain. **Reuse before you build:** keep the codebase
+small; use the platform's built-ins and existing shared components first, extend a tool before adding one, and a
+new script, tool or subsystem says why nothing existing serves.
+→ [diff](docs/agents-detail.md#minimum-viable-diff) · [retire](docs/agents-detail.md#retire-means-remove) ·
+[reuse](docs/agents-detail.md#reuse-before-you-build).
 
 ## Security checks
 
