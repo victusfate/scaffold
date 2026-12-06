@@ -13,6 +13,7 @@
 //   node scripts/check-guidelines.ts [repo-root]
 
 import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 // quality-ok: magic-number — long enough to be a rule, not a heading or a shared one-liner
@@ -82,7 +83,7 @@ export function guidelineFiles(root: string): Map<string, string> {
   return new Map(paths.map(p => [p, readFileSync(join(root, p), 'utf8')]));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = guidelineFiles(process.argv[2] ?? process.cwd());
   const errors = check(files);
   for (const e of errors) console.error(`check-guidelines: ${e}`);

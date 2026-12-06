@@ -8,7 +8,7 @@
 //   writes the issue body to --body-out; stdout: the status, `clean` or `findings`
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { isEntryPoint, todayIso } from './cli.ts';
 import { eolPageUrl, releaseNotesUrl } from './releases.ts';
@@ -57,11 +57,15 @@ function fixedVersions(vuln: OsvVuln, pkg: OsvPackage): string[] {
 }
 
 function packageRows(osv: OsvOutput, root: string): PackageRow[] {
-  const prefix = resolve(root) + '/';
+  // Repo-relative with / on every platform; a path outside the root stays as osv-scanner gave it.
+  const inRepo = (path: string): string => {
+    const rel = relative(resolve(root), resolve(path));
+    return rel && !rel.startsWith('..') && !isAbsolute(rel) ? rel.split(sep).join('/') : path;
+  };
   const rows = osv.results.flatMap(result => result.packages
     .filter(p => p.vulnerabilities.length > 0)
     .map(p => ({
-      file: result.source.path.startsWith(prefix) ? result.source.path.slice(prefix.length) : result.source.path,
+      file: inRepo(result.source.path),
       pkg: p.package,
       ids: [...new Set(p.vulnerabilities.map(v => v.id).filter(id => SAFE_ID.test(id)))].sort(byText),
       // Highest first: those clear the most advisories. Ordering is display only, never a decision.

@@ -11,6 +11,7 @@
 //   node scripts/check-agents-detail.ts [repo-root]
 
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const ARCHIVE = 'docs/agents-detail.md';
@@ -42,7 +43,7 @@ export function check(agents: string, archive: string, maxBytes = MAX_BYTES): st
   return errors;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = process.argv[2] ?? process.cwd();
   const max = Number(process.env.AGENTS_MAX_BYTES ?? MAX_BYTES);
   const errors = check(readFileSync(join(root, 'AGENTS.md'), 'utf8'), readFileSync(join(root, ARCHIVE), 'utf8'), max);

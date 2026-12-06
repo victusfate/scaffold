@@ -16,6 +16,7 @@
 //   node scripts/check-handoff.ts [--pre-merge] [path]   (default .pause/handoff.md)
 
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 // quality-ok: magic-number — a handoff a cold reader can take in at once; longer means it became a log
 export const MAX_LINES = 80;
@@ -50,7 +51,7 @@ export function preMerge(path: string): string[] {
   return existsSync(path) ? [`handoffs live only on branches; clear it before merging to main: git rm ${path} && git commit -m "chore: clear handoff before merge"`] : [];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const mergeMode = args.includes('--pre-merge');
   const path = args.find(a => a !== '--pre-merge') ?? '.pause/handoff.md';

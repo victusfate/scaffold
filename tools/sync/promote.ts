@@ -3,7 +3,7 @@
 // .scaffold-keep honored, sidecars for differing files unless force.
 
 import { readFileSync, existsSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 
 import { safeWrite, loadKeep, type WriteResult } from '../lib/safe-write.ts';
 import type { Policy } from './policy.ts';
@@ -31,7 +31,7 @@ export function promoteFiles(policy: Policy, srcRoot: string, destRoot: string, 
   // Reject any relPath that would escape destRoot (path traversal guard)
   const isSafe = (relPath: string): boolean => {
     const abs = resolve(destRoot, relPath);
-    return abs.startsWith(resolve(destRoot) + '/') || abs === resolve(destRoot);
+    return abs.startsWith(resolve(destRoot) + sep) || abs === resolve(destRoot);
   };
 
   // copy entries

@@ -2,11 +2,15 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { cutRounds, defaultSep, group, parseArgs, parseWeights, readCpuProfile, readGit, report, type Item } from './hotspots.ts';
 
 const SCRIPT = join(import.meta.dirname, 'hotspots.ts');
 const GIT_IDENTITY = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
+// A cwd and file URLs that are absolute on this platform (a bare /work has no drive on Windows).
+const WORK = resolve('/work');
+const work = (path: string): string => pathToFileURL(join(WORK, path)).href;
 const asMap = (list: Item[]) => Object.fromEntries(list.map(i => [i.key, i.weight]));
 const items = (weights: number[]): Item[] => weights.map((weight, i) => ({ key: `k${String(i).padStart(3, '0')}`, weight }));
 
@@ -121,8 +125,8 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
   const profile = {
     nodes: [
       { id: 1, callFrame: frame('(root)'), children: [2, 4, 5] },
-      { id: 2, callFrame: frame('main', 'file:///work/src/app.js', 0), children: [3, 6] },
-      { id: 3, callFrame: frame('lex', 'file:///work/src/lex.js', 39) },
+      { id: 2, callFrame: frame('main', work('src/app.js'), 0), children: [3, 6] },
+      { id: 3, callFrame: frame('lex', work('src/lex.js'), 39) },
       { id: 4, callFrame: frame('(idle)') },
       { id: 5, callFrame: frame('(garbage collector)') },
       { id: 6, callFrame: frame('a;b', 'node:internal/x', 9) },
@@ -132,7 +136,7 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
     samples: [3, 3, 2, 4, 5, 6],
     timeDeltas: [0, 1000, 1000, 500, 4000, 250],
   };
-  const { items: stacks, notes } = readCpuProfile(JSON.stringify(profile), '/work');
+  const { items: stacks, notes } = readCpuProfile(JSON.stringify(profile), WORK);
   assert.deepEqual(asMap(stacks), {
     'main src/app.js:1;lex src/lex.js:40': 2,
     'main src/app.js:1': 0.5,
@@ -144,29 +148,29 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
   // No samples: fall back to hit counts and say the unit changed.
   const counts = readCpuProfile(JSON.stringify({ nodes: [
     { id: 1, callFrame: frame('(root)'), children: [2] },
-    { id: 2, callFrame: frame('work', 'file:///work/w.js', 0), hitCount: 7 },
-  ] }), '/work');
+    { id: 2, callFrame: frame('work', work('w.js'), 0), hitCount: 7 },
+  ] }), WORK);
   assert.deepEqual(counts.items, [{ key: 'work w.js:1', weight: 7 }]);
   assert.ok(counts.notes.some(n => /hit counts/.test(n)));
 
   // Samples whose timings do not line up count one per sample, never a silent zero.
-  const two = { nodes: [{ id: 1, callFrame: frame('(root)'), children: [2] }, { id: 2, callFrame: frame('work', 'file:///work/w.js', 0) }] };
-  const mismatched = readCpuProfile(JSON.stringify({ ...two, samples: [2, 2], timeDeltas: [1] }), '/work');
+  const two = { nodes: [{ id: 1, callFrame: frame('(root)'), children: [2] }, { id: 2, callFrame: frame('work', work('w.js'), 0) }] };
+  const mismatched = readCpuProfile(JSON.stringify({ ...two, samples: [2, 2], timeDeltas: [1] }), WORK);
   assert.deepEqual(mismatched.items, [{ key: 'work w.js:1', weight: 2 }]);
   assert.ok(mismatched.notes.some(n => /do not match/.test(n)));
   // Samples without timings count one per sample; samples on the root node are excluded with a note.
-  const untimed = readCpuProfile(JSON.stringify({ ...two, samples: [2, 1, 2] }), '/work');
+  const untimed = readCpuProfile(JSON.stringify({ ...two, samples: [2, 1, 2] }), WORK);
   assert.deepEqual(untimed.items, [{ key: 'work w.js:1', weight: 2 }]);
   assert.ok(untimed.notes.some(n => /no sample timings/.test(n)), untimed.notes.join('\n'));
   assert.ok(untimed.notes.some(n => /excluded 1\.0 samples sampled at the root/.test(n)), untimed.notes.join('\n'));
   // Neither samples nor hit counts: the measure is unknown, so refuse rather than report zero.
-  assert.throws(() => readCpuProfile(JSON.stringify(two), '/work'), /unknown/);
+  assert.throws(() => readCpuProfile(JSON.stringify(two), WORK), /unknown/);
   // A cycle in children is malformed input, not an endless walk.
   const cyclic = { nodes: [{ id: 1, callFrame: frame('a'), children: [2] }, { id: 2, callFrame: frame('b'), children: [1] }], samples: [1], timeDeltas: [5] };
-  assert.throws(() => readCpuProfile(JSON.stringify(cyclic), '/work'), /cycle/);
+  assert.throws(() => readCpuProfile(JSON.stringify(cyclic), WORK), /cycle/);
 
-  assert.throws(() => readCpuProfile('{"nodes": 3}', '/work'), /cpuprofile/);
-  assert.throws(() => readCpuProfile('not json', '/work'), /cpuprofile/);
+  assert.throws(() => readCpuProfile('{"nodes": 3}', WORK), /cpuprofile/);
+  assert.throws(() => readCpuProfile('not json', WORK), /cpuprofile/);
 }
 
 // ── Slice 4: git sources ────────────────────────────────────────────────────────────────────────────
@@ -237,11 +241,13 @@ assert.throws(() => cutRounds(items([1]), 0.8, 0), /target/);
   try {
     git(['init', '-q']);
     mkdirSync(join(root, 'sub'));
-    for (const file of ['sub/x.ts', 'a"b.ts', 't\tab.ts', 'ü.ts']) writeFileSync(join(root, file), 'x\n');
+    // Windows file names cannot hold " or a tab; those quoted-path cases run everywhere else.
+    const files = ['sub/x.ts', ...(process.platform === 'win32' ? [] : ['a"b.ts', 't\tab.ts']), 'ü.ts'];
+    for (const file of files) writeFileSync(join(root, file), 'x\n');
     git(['add', '-A']);
     git(['commit', '-q', '-m', 'feat: add']);
     const opts = { maxFiles: 50, pathspec: [] as string[] };
-    assert.deepEqual(asMap(readGit('churn', { ...opts, cwd: root }).items), { 'sub/x.ts': 1, 'a"b.ts': 1, 't\tab.ts': 1, 'ü.ts': 1 });
+    assert.deepEqual(asMap(readGit('churn', { ...opts, cwd: root }).items), Object.fromEntries(files.map(file => [file, 1])));
     assert.deepEqual(asMap(readGit('churn', { ...opts, cwd: join(root, 'sub') }).items), { 'sub/x.ts': 1 });
     assert.deepEqual(asMap(readGit('lines', { ...opts, cwd: join(root, 'sub') }).items), { 'sub/x.ts': 1 });
     // A tracked path that cannot be read is reported, not silently dropped.
