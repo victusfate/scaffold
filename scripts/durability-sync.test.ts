@@ -83,7 +83,7 @@ try {
   // The JS/TS indexer uses the consumer's installed TypeScript toolchain, which is optional: without it, mind
   // meld's index refuses with an install hint and the boundary checks are left to repos that have it.
   if (await loadTypeScript()) {
-    symlinkSync(join(ROOT, 'node_modules'), join(consumer, 'node_modules'), 'dir');
+    symlinkSync(join(ROOT, 'node_modules'), join(consumer, 'node_modules'), 'junction'); // a junction needs no Windows symlink privilege
     const result = spawnSync(process.execPath, [join(consumer, 'scripts/mind-meld.ts'), 'index'], {
       cwd: consumer, encoding: 'utf8',
     });

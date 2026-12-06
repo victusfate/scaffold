@@ -66,9 +66,13 @@ function run(args: string[]) {
 {
   const root = repoWith({ '.ruby-version': '3.4.12\n' });
   const link = join(mkdtempSync(join(tmpdir(), 'link-')), 'runtime-check.ts');
-  symlinkSync(CLI, link);
-  const r = spawnSync(process.execPath, [link, '--root', root, '--releases', FIXTURES, '--today', TODAY], { encoding: 'utf8' });
-  assert('runs when started through a symlink', r.status === 1 && r.stdout.includes('"behind"'), `${r.status} ${r.stderr}`);
+  let linked = true;
+  // Windows lets only Developer Mode or an admin create a file symlink (EPERM otherwise).
+  try { symlinkSync(CLI, link); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EPERM') throw e; linked = false; }
+  if (linked) {
+    const r = spawnSync(process.execPath, [link, '--root', root, '--releases', FIXTURES, '--today', TODAY], { encoding: 'utf8' });
+    assert('runs when started through a symlink', r.status === 1 && r.stdout.includes('"behind"'), `${r.status} ${r.stderr}`);
+  } else console.log('  SKIP  runs when started through a symlink: this account cannot create symlinks');
 }
 
 // --fix bumps behind pins in place; EOL findings remain (they need a decision), so exit reflects them.
