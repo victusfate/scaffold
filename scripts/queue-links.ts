@@ -3,7 +3,7 @@
 // deleted, or set before a lane that never started) is a stale fact: it misleads dispatch and
 // branch-cap accounting. `links` reports them (exit 1); `--fix` clears them (the task keeps its status).
 
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { ROOT, save, log } from './queue-io.ts';
 import { setField, type Queue } from './queue-model.ts';
 
@@ -12,8 +12,9 @@ export function danglingLinks(q: Queue, liveBranches: ReadonlySet<string>): { id
     t.status !== 'done' && t.branch && !liveBranches.has(t.branch) ? [{ id: t.id, branch: t.branch }] : []);
 }
 
-function localBranches(): Set<string> {
-  const out = execSync("git for-each-ref --format='%(refname:short)' refs/heads", { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
+// No shell: cmd.exe (Windows) keeps single quotes, which would wrap every name and make all links dangle.
+export function localBranches(): Set<string> {
+  const out = execFileSync('git', ['for-each-ref', '--format=%(refname:short)', 'refs/heads'], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
   return new Set(out.split('\n').map(s => s.trim()).filter(Boolean));
 }
 

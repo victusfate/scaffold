@@ -2,7 +2,7 @@
 // worktree per task on branch `queue/<id>`. Split out of queue.ts; the CLI
 // dispatcher calls cmdWorktree under the queue lock.
 
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { execSync } from 'node:child_process';
 import { ROOT, save, log } from './queue-io.ts';
 import { setField, type Queue } from './queue-model.ts';
@@ -13,7 +13,8 @@ function git(args: string, cwd = ROOT): string {
 function currentBranch(): string {
   try { return git('rev-parse --abbrev-ref HEAD'); } catch { return 'main'; } // not a repo or no commits yet: assume the default branch
 }
-function wtRel(id: string): string { return join('.agent', 'queue', 'wt', id); }
+// Recorded in the committed queue view, so / on every platform.
+function wtRel(id: string): string { return posix.join('.agent', 'queue', 'wt', id); }
 
 /**
  * Create an isolated git worktree for a task on branch `queue/<id>`, cut from the

@@ -103,7 +103,7 @@ try {
   ok('import', '--force');
   cleared(removed);
   present(neighbor);
-  const failedValidation = claim(`${process.execPath} -e 'process.exit(1)'`);
+  const failedValidation = claim(`"${process.execPath}" -e "process.exit(1)"`); // quoting that sh and cmd.exe both read
   assert.notEqual(run('done', failedValidation).status, 0);
   cleared(failedValidation); // Failed validation ends the owned attempt.
 
