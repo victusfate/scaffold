@@ -666,7 +666,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Work finished (PR)
   > poisoning). So the orchestrator's last commit before merging to main is \`git rm .pause/handoff.md\`
   >
-  > [`docs/agents-detail.md:720`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L720)
+  > [`docs/agents-detail.md:747`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L747)
 
 - **Confirmed**: claude -c: Reopens this exact chat on this machine (pi -c and agy -c in other harnesses).
   > &gt; Also: for full same-machine history use \`claude -c\` in Claude Code, \`pi -c\` under pi, or \`agy -c\` under agy.
@@ -693,7 +693,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Remove .pause/handoff.md with git rm, then check-handoff --pre-merge must pass on the merged head.
   > (\`chore: clear handoff before merge\`). \`node scripts/check-handoff.ts --pre-merge\` must exit 0 on the head
   >
-  > [`docs/agents-detail.md:721`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L721)
+  > [`docs/agents-detail.md:748`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L748)
 
 - **Confirmed**: The PR then lands on main by the repo's merge method; scaffold itself squashes.
   > gh pr merge &lt;pr&gt; --match-head-commit "$sha"   \# plus the repo's merge-method flag (--squash / --merge)
@@ -710,7 +710,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): main never carries a handoff (scaffold squash merges); legend: one PR lands as one commit on main
   > \*\*Merge by squash.\*\* Every PR merges to main as a single squash commit: \`gh pr merge &lt;n&gt; --squash\`
   >
-  > [`docs/agents-detail.md:685`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L685)
+  > [`docs/agents-detail.md:712`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L712)
 
 - **Confirmed** (from the diagram): Legend: pre-merge = check run just before a branch lands on main
   > node scripts/check-handoff.ts --pre-merge   \# must exit 0 on the head you merge
@@ -754,7 +754,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - Before clearing the handoff, anything worth keeping moves to the PR body, design.md or the decision registry, and the merge is pinned to the checked head with --match-head-commit.
   > being merged, and the merge uses that head (\`--match-head-commit\`). The decisions and facts it held belong
   >
-  > [`docs/agents-detail.md:722`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L722)
+  > [`docs/agents-detail.md:749`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L749)
 
 - /save pushes only after local preflight and under the process-ownership rule (only the authorized orchestrator publishes).
   > \- Publish the one working branch after local preflight, following
