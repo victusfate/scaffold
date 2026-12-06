@@ -22,13 +22,13 @@ try {
   // The README nests both blocks under a numbered list item, indented 3 spaces.
   writeFileSync(join(pkg, 'src/index.ts'), blocks[0].replace(/^ {3}/gm, ''));
   writeFileSync(join(pkg, 'test/index.test.ts'), blocks[1].replace(/^ {3}/gm, ''));
-  symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules'), 'dir'); // typescript + @types/node
+  symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules'), 'junction'); // typescript + @types/node; a junction needs no Windows symlink privilege
 
   // A clean env: under an outer `node --test`, NODE_TEST_CONTEXT makes the nested runner report via
   // the parent's protocol instead of printing the summary this test reads.
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const run = (...args: string[]) => execFileSync('npm', args, { cwd: dir, stdio: 'pipe', encoding: 'utf8', env });
+  const run = (...args: string[]) => execFileSync('npm', args, { cwd: dir, stdio: 'pipe', encoding: 'utf8', env, shell: process.platform === 'win32'}); // npm is npm.cmd there
   assert.match(run('test'), /pass 1/);
   assert.match(run('run', 'test:coverage'), /all files\s*\|\s*100/);
   run('run', 'typecheck');
