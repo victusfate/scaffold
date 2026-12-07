@@ -195,7 +195,7 @@ export async function writeMap(root: string, outDir: string): Promise<string[]> 
   const facts = await scanRepo(root);
   if (!facts.length) throw new Error(`mind-meld map: ${NO_SOURCE}`);
   const areas = byArea(facts);
-  const options: MapOptions = { sourcePrefix: `${relative(outDir, root) || '.'}/` };
+  const options: MapOptions = { sourcePrefix: `${relative(outDir, root).replaceAll('\\', '/') || '.'}/` };  // links are URLs: '/' on Windows too
   const used = new Set([MAP_FILE]);
   const pageOf = pageNames([...areas.keys()].map(area => [area, areaBase(area)]), used);
   const groupPages = pageNames([...areas].flatMap(([area, modules]) => modules.length <= MAX_PAGE_MODULES ? []

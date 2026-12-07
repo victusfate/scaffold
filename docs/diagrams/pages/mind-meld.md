@@ -391,18 +391,18 @@ export async function loadAdapters(root: string): Promise<LanguageAdapter[]> {
 }
 ```
 
-[`scripts/mind-meld-langs.ts:229-244`](https://github.com/victusfate/scaffold/blob/main/scripts/mind-meld-langs.ts#L229-L244)
+[`scripts/mind-meld-langs.ts:262-277`](https://github.com/victusfate/scaffold/blob/main/scripts/mind-meld-langs.ts#L262-L277)
 
 **Why it matters.** This is how repo-specific code plugs in for the static map. Note it serves the map command; the recorded dive has no equivalent loader, so its adapters are hand-written exports like the reference.
 
 **Methods and helpers used here**
 
 <details>
-<summary><code>LanguageAdapter</code> · interface · scripts/mind-meld-langs.ts:31</summary>
+<summary><code>LanguageAdapter</code> · interface · scripts/mind-meld-langs.ts:32</summary>
 
 The interface a language adapter implements: a display name, the list of file extensions it handles, and a facts function that takes repo-relative file paths and an AdapterContext and returns, directly or as a promise, the FileFacts (definitions and imports) for those files.
 
-Comment in the source: A language adapter. Scaffold ships TypeScript, Python, Rust and Ruby below; a repo adds any other language in its own .mind-meld/languages/&lt;name&gt;.ts (default export), so scaffold does not grow.
+Comment in the source: A language adapter. Scaffold ships TypeScript, Python, Rust, Ruby and C++ below; a repo adds any other language in its own .mind-meld/languages/&lt;name&gt;.ts (default export), so scaffold does not grow.
 
 ```ts
 export interface LanguageAdapter {
@@ -412,14 +412,14 @@ export interface LanguageAdapter {
 }
 ```
 
-[`scripts/mind-meld-langs.ts:31-35`](https://github.com/victusfate/scaffold/blob/main/scripts/mind-meld-langs.ts#L31-L35)
+[`scripts/mind-meld-langs.ts:32-36`](https://github.com/victusfate/scaffold/blob/main/scripts/mind-meld-langs.ts#L32-L36)
 
 </details>
 
 <details>
-<summary><code>BUILT_IN</code> · const · scripts/mind-meld-langs.ts:221</summary>
+<summary><code>BUILT_IN</code> · const · scripts/mind-meld-langs.ts:253</summary>
 
-The list of language adapters that ship with scaffold: TypeScript (.ts, .tsx, .mts), Python (.py), Rust (.rs) and Ruby (.rb), each pairing its file extensions with the function that extracts definitions and imports. loadAdapters appends it after any adapters the repo defines, so a repo adapter for the same extension is found first.
+The list of language adapters that ship with scaffold: TypeScript (.ts, .tsx, .mts), Python (.py), Rust (.rs), Ruby (.rb) and C++ (.h, .hh, .hpp, .cc, .cpp, .cxx), each pairing its file extensions with the function that extracts definitions and imports. loadAdapters appends it after any adapters the repo defines, so a repo adapter for the same extension is found first.
 
 ```ts
 export const BUILT_IN: LanguageAdapter[] = [
@@ -427,15 +427,16 @@ export const BUILT_IN: LanguageAdapter[] = [
   { name: 'Python', extensions: ['.py'], facts: pythonFacts },
   { name: 'Rust', extensions: ['.rs'], facts: rustFacts },
   { name: 'Ruby', extensions: ['.rb'], facts: rubyFacts },
+  { name: 'C++', extensions: ['.h', '.hh', '.hpp', '.cc', '.cpp', '.cxx'], facts: cppFacts },
 ];
 ```
 
-[`scripts/mind-meld-langs.ts:221-226`](https://github.com/victusfate/scaffold/blob/main/scripts/mind-meld-langs.ts#L221-L226)
+[`scripts/mind-meld-langs.ts:253-259`](https://github.com/victusfate/scaffold/blob/main/scripts/mind-meld-langs.ts#L253-L259)
 
 </details>
 
 <details>
-<summary><code>REPO_ADAPTERS</code> · const · scripts/mind-meld-langs.ts:227</summary>
+<summary><code>REPO_ADAPTERS</code> · const · scripts/mind-meld-langs.ts:260</summary>
 
 The string '.mind-meld/languages', the repo-relative directory from which loadAdapters imports a repository's own language adapter modules. It also appears in the error thrown when a module there has no valid default export.
 
@@ -443,7 +444,7 @@ The string '.mind-meld/languages', the repo-relative directory from which loadAd
 export const REPO_ADAPTERS = '.mind-meld/languages';
 ```
 
-[`scripts/mind-meld-langs.ts:227`](https://github.com/victusfate/scaffold/blob/main/scripts/mind-meld-langs.ts#L227)
+[`scripts/mind-meld-langs.ts:260`](https://github.com/victusfate/scaffold/blob/main/scripts/mind-meld-langs.ts#L260)
 
 </details>
 
@@ -1917,32 +1918,32 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Name what a reader needs to understand and find the real code that answers it.
   > \1. Name the question a reader needs to answer and the observable result that answers it.
   >
-  > [`skills/mind-meld.md:75`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L75)
+  > [`skills/mind-meld.md:76`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L76)
 
 - **Confirmed**: Name the question and the observable result that answers it.
   > \1. Name the question a reader needs to answer and the observable result that answers it.
   >
-  > [`skills/mind-meld.md:75`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L75)
+  > [`skills/mind-meld.md:76`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L76)
 
 - **Confirmed**: Find the actual user entry point, integration test and state owner in source.
   > \2. Find the actual user entry point, integration test and state owner in source.
   >
-  > [`skills/mind-meld.md:76`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L76)
+  > [`skills/mind-meld.md:77`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L77)
 
 - **Confirmed**: Pick an existing test or a small flow that reaches that code.
   > \3. Pick an existing test or a small flow that reaches that code.
   >
-  > [`skills/mind-meld.md:77`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L77)
+  > [`skills/mind-meld.md:78`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L78)
 
 - **Confirmed**: Scaffold supplies the method, schema, viewer and a reference adapter; each repo writes its own adapters.
   > Scaffold supplies the method, exchange schema, offline viewer and reference adapter.
   >
-  > [`skills/mind-meld.md:70`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L70)
+  > [`skills/mind-meld.md:71`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L71)
 
 - **Confirmed**: question -&gt; adapters: Entry point and test chosen (target flow)
   > \3. Pick an existing test or a small flow that reaches that code.
   >
-  > [`skills/mind-meld.md:77`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L77)
+  > [`skills/mind-meld.md:78`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L78)
 
 </details>
 
@@ -1954,57 +1955,57 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Repo-specific code indexes the source in its language and runs it in its runtime.
   > \4. Build an index adapter for the repo's language and an execution adapter for its runtime.
   >
-  > [`skills/mind-meld.md:78`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L78)
+  > [`skills/mind-meld.md:79`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L79)
 
 - **Confirmed**: An index adapter records nodes, static call edges, source bytes and hashes.
   > A validated version 1 bundle with nodes, static edges, source bytes and hashes
   >
-  > [`skills/mind-meld.md:148`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L148)
+  > [`skills/mind-meld.md:149`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L149)
 
 - **Confirmed**: An execution adapter runs only targets it has registered.
   > with \`{save: "memory"}\` as its boundary policy. Reject other targets and fake policies.
   >
-  > [`skills/mind-meld.md:154`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L154)
+  > [`skills/mind-meld.md:155`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L155)
 
 - **Confirmed**: Never turn a natural-language question into an arbitrary shell command.
   > A child adapter registers its own allowed targets; never turn a natural-language
   >
-  > [`skills/mind-meld.md:155`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L155)
+  > [`skills/mind-meld.md:156`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L156)
 
 - **Confirmed**: Adapter contract: index() -&gt; A validated version 1 bundle with nodes, static edges, source bytes and hashes
   > \| \`index()\` \| Repo snapshot supplied by the adapter \| A validated version 1 bundle with nodes, static edges, source bytes and hashes \|
   >
-  > [`skills/mind-meld.md:148`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L148)
+  > [`skills/mind-meld.md:149`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L149)
 
 - **Confirmed**: Adapter contract: run_flow(entry, inputs) -&gt; A recorded run bound to the exact indexed source snapshot
   > \| \`run\_flow(entry, inputs)\` \| A named allowed integration entry and validated inputs \| A recorded run bound to the exact indexed source snapshot \|
   >
-  > [`skills/mind-meld.md:149`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L149)
+  > [`skills/mind-meld.md:150`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L150)
 
 - **Confirmed**: Adapter contract: run_piece(target, inputs, fakes) -&gt; A recorded isolated run, with the fake policy in its cache identity
   > A recorded isolated run with the fake policy in its cache identity
   >
-  > [`skills/mind-meld.md:150`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L150)
+  > [`skills/mind-meld.md:151`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L151)
 
 - **Confirmed**: Adapter contract: diff(runA, runB) -&gt; Ordered paths, outputs and state mutations from each run
   > \| \`diff(runA, runB)\` \| Two validated recordings, possibly from different snapshots \| Ordered paths, outputs and state mutations from each run \|
   >
-  > [`skills/mind-meld.md:151`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L151)
+  > [`skills/mind-meld.md:152`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L152)
 
 - **Confirmed**: adapters -&gt; run: Targets registered (index + runner)
   > A child adapter registers its own allowed targets; never turn a natural-language
   >
-  > [`skills/mind-meld.md:155`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L155)
+  > [`skills/mind-meld.md:156`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L156)
 
 - **Confirmed**: Adapter: Repo-specific code that indexes or runs one language or runtime.
   > The child repo owns its stack adapters and its runnable instance.
   >
-  > [`skills/mind-meld.md:71`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L71)
+  > [`skills/mind-meld.md:72`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L72)
 
 - **Confirmed** (from the diagram): Legend: static edge - a call that might happen, read from source, not an observed call
   > expressions. A static call edge means a possible dependency, not an observed call.
   >
-  > [`skills/mind-meld.md:161`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L161)
+  > [`skills/mind-meld.md:162`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L162)
 
 </details>
 
@@ -2013,7 +2014,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (from the diagram): Legend: flow / piece - a full integration run / one function run alone with fakes
   > \| \`run\_piece(target, inputs, fakes)\` \| A named allowed function/system and explicit boundary replacements \|
   >
-  > [`skills/mind-meld.md:150`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L150)
+  > [`skills/mind-meld.md:151`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L151)
 
   The source says a piece is a named allowed function or system, not only one function.
 
@@ -2023,47 +2024,47 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Run the code in a locked-down sandbox and record what actually happened.
   > It uses a pinned pre-pulled image, no network, a read-only root, an unprivileged
   >
-  > [`skills/mind-meld.md:188`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L188)
+  > [`skills/mind-meld.md:189`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L189)
 
 - **Confirmed**: Three runs: A full flow, one isolated piece with fakes, and a contrasting run that tests an assumption.
   > \5. Record a real flow, one isolated piece, and a contrasting run that tests an assumption.
   >
-  > [`skills/mind-meld.md:79`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L79)
+  > [`skills/mind-meld.md:80`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L80)
 
 - **Confirmed**: Sandbox: Pinned image, no network, read-only source, time and resource limits.
   > It uses a pinned pre-pulled image, no network, a read-only root, an unprivileged
   >
-  > [`skills/mind-meld.md:188`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L188)
+  > [`skills/mind-meld.md:189`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L189)
 
 - **Confirmed**: Sandbox: It never mounts the Docker socket, home, credentials or production data.
   > the child. It never mounts the Docker socket, home, credentials or production data.
   >
-  > [`skills/mind-meld.md:194`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L194)
+  > [`skills/mind-meld.md:195`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L195)
 
 - **Confirmed**: Failed runs and their inputs are kept as evidence.
   > A failed run is useful evidence; retain the failure and its inputs instead of hiding it.
   >
-  > [`skills/mind-meld.md:88`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L88)
+  > [`skills/mind-meld.md:89`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L89)
 
 - **Confirmed**: If the sandbox is unavailable, execution is blocked; static browsing still works and the limitation is stated.
   > execution; retain static browsing and state the limitation without an unsafe fallback.
   >
-  > [`skills/mind-meld.md:202`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L202)
+  > [`skills/mind-meld.md:203`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L203)
 
 - **Confirmed**: run -&gt; bundle: Runs recorded (recorded events)
   > static call sites, recorded events and snapshot identity. Link to those contracts
   >
-  > [`skills/mind-meld.md:171`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L171)
+  > [`skills/mind-meld.md:172`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L172)
 
 - **Confirmed**: Sandbox: An isolated container that cannot touch the network or real data.
   > It uses a pinned pre-pulled image, no network, a read-only root, an unprivileged
   >
-  > [`skills/mind-meld.md:188`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L188)
+  > [`skills/mind-meld.md:189`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L189)
 
 - **Confirmed**: Fakes: Stand-ins for outside boundaries, such as an in-memory save.
   > \| \`run\_piece(target, inputs, fakes)\` \| A named allowed function/system and explicit boundary replacements \|
   >
-  > [`skills/mind-meld.md:150`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L150)
+  > [`skills/mind-meld.md:151`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L151)
 
 </details>
 
@@ -2082,22 +2083,22 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Recordings are cached by what could change them: source, dependencies, versions, inputs, fakes, runtime and sandbox policy.
   > instrumentation versions, compiler/runtime/image identity, sandbox policy, entry,
   >
-  > [`skills/mind-meld.md:208`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L208)
+  > [`skills/mind-meld.md:209`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L209)
 
 - **Confirmed**: diff compares two runs: paths, outputs and state mutations.
   > \| \`diff(runA, runB)\` \| Two validated recordings, possibly from different snapshots \| Ordered paths, outputs and state mutations from each run \|
   >
-  > [`skills/mind-meld.md:151`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L151)
+  > [`skills/mind-meld.md:152`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L152)
 
 - **Confirmed**: A recording is never reused under a new source hash.
   > Re-index/re-run only changed dependencies; never reuse a recording under a new hash.
   >
-  > [`skills/mind-meld.md:213`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L213)
+  > [`skills/mind-meld.md:214`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L214)
 
 - **Confirmed**: bundle -&gt; tour: Schema passes (version 1 bundle)
   > Validate imported bundles before rendering, diffing, or narrating them.
   >
-  > [`skills/mind-meld.md:168`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L168)
+  > [`skills/mind-meld.md:169`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L169)
 
 - **Confirmed**: Bundle: One JSON file holding the index, source bytes and recorded runs.
   > export interface MeldBundle { version: 1; nodes: MeldNode\[\]; sources: Record&lt;string, string&gt;; sourceHashes: Record&lt;string, string&gt;; snapshotHash: string; edges: MeldEdge\[\]; runs: MeldRun\[\] }
@@ -2109,17 +2110,17 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Legend: snapshot hash - fingerprint of the exact source a run came from
   > The bundle embeds source bytes for offline inspection and binds each run to the
   >
-  > [`skills/mind-meld.md:173`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L173)
+  > [`skills/mind-meld.md:174`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L174)
 
 - **Confirmed** (from the diagram): Legend: schema - the executable rules a bundle must pass before use
   > Validate imported bundles before rendering, diffing, or narrating them.
   >
-  > [`skills/mind-meld.md:168`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L168)
+  > [`skills/mind-meld.md:169`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L169)
 
 - **Confirmed** (from the diagram): Legend: cache key - everything that must match to reuse a past recording
   > The reference \`cacheKey()\` implements this identity and an in-process cache.
   >
-  > [`skills/mind-meld.md:210`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L210)
+  > [`skills/mind-meld.md:211`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L211)
 
 </details>
 
@@ -2131,27 +2132,27 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: A guided tour follows input through ownership and mutations to output, citing source lines.
   > \6. Make a tour that follows input, ownership, mutations, serialization and output.
   >
-  > [`skills/mind-meld.md:80`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L80)
+  > [`skills/mind-meld.md:81`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L81)
 
 - **Confirmed**: Narration cites file:line and event ids, and separates a possible dependency from an observed call.
   > &gt; event ids. Distinguish a possible static dependency from an observed call.
   >
-  > [`skills/mind-meld.md:224`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L224)
+  > [`skills/mind-meld.md:225`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L225)
 
 - **Confirmed**: Reproduce a relevant failure and explain how to diagnose and repair it.
   > \7. Reproduce a relevant failure and explain the path to diagnosis and repair with source citations.
   >
-  > [`skills/mind-meld.md:81`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L81)
+  > [`skills/mind-meld.md:82`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L82)
 
 - **Confirmed**: The model must never invent an edge, value, timing, mutation or successful run.
   > Never synthesize a missing edge, timing, value, mutation or successful run with an LLM.
   >
-  > [`skills/mind-meld.md:182`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L182)
+  > [`skills/mind-meld.md:183`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L183)
 
 - **Confirmed**: tour -&gt; view: Tour written (tour.json)
   > node scripts/mind-meld.ts view "$meld\_dir/tour.json" &gt; "$meld\_dir/tour.html"
   >
-  > [`skills/mind-meld.md:115`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L115)
+  > [`skills/mind-meld.md:116`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L116)
 
 </details>
 
@@ -2163,27 +2164,27 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Check the recording against the source before trusting it, and open the tour as one offline page.
   > \8. Verify the recording's source hashes before treating it as evidence about today's checkout.
   >
-  > [`skills/mind-meld.md:82`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L82)
+  > [`skills/mind-meld.md:83`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L83)
 
 - **Confirmed**: verify fails if any recorded source differs from the checkout or escapes it.
   > \`verify &lt;bundle.json&gt; \[checkout-root\]\` fails if any recorded source differs or escapes the checkout.
   >
-  > [`skills/mind-meld.md:128`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L128)
+  > [`skills/mind-meld.md:129`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L129)
 
 - **Confirmed**: view writes tour.html, which needs no server or network.
   > Open \`$meld\_dir/tour.html\` directly in a browser. It needs no server or network.
   >
-  > [`skills/mind-meld.md:124`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L124)
+  > [`skills/mind-meld.md:125`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L125)
 
 - **Confirmed**: The page shows its snapshot hash and says freshness is unknown offline.
   > The page identifies its snapshot hash and says checkout freshness is unknown offline.
   >
-  > [`skills/mind-meld.md:127`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L127)
+  > [`skills/mind-meld.md:128`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L128)
 
 - **Confirmed**: pages writes the same evidence as a GitHub markdown page (call path, source links, recorded calls, an LLM block), facts only.
   > \`pages\` writes the same evidence as a GitHub markdown page anyone can read: the recorded call path,
   >
-  > [`skills/mind-meld.md:119`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L119)
+  > [`skills/mind-meld.md:120`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L120)
 
 </details>
 
@@ -2192,37 +2193,37 @@ An agent judged each claim against the source; each quote is found in its file w
 - The static repo map can also be written as a C4 model: a Structurizr workspace and a container view, with folders as containers, files as components and declared imports as relationships.
   > Writes \`workspace.dsl\`, a Structurizr workspace, and \`c4.md\`, a container view GitHub renders.
   >
-  > [`skills/mind-meld.md:35`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L35)
+  > [`skills/mind-meld.md:36`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L36)
 
 - The sandbox test run (RUN_MIND_MELD_SANDBOX=1) must pass before anyone claims an execution adapter works; neither the spec nor the diagram shows this gate.
   > The second command must pass before claiming that an execution adapter works.
   >
-  > [`skills/mind-meld.md:137`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L137)
+  > [`skills/mind-meld.md:138`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L138)
 
 - Every adapter needs sandbox and timeout probes, and a child adapter must keep the isolation properties for its whole process tree.
   > Require sandbox and timeout probes for each adapter. An unavailable sandbox blocks
   >
-  > [`skills/mind-meld.md:201`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L201)
+  > [`skills/mind-meld.md:202`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L202)
 
 - Secrets are redacted and payloads bounded before a recording leaves the sandbox, and tours must not hold credentials, production saves or personal data.
   > Keep large payloads bounded and redact secrets before a recording leaves the sandbox.
   >
-  > [`skills/mind-meld.md:180`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L180)
+  > [`skills/mind-meld.md:181`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L181)
 
 - Narration is stored separately from the evidence, with the hashes of the evidence it explains.
   > Store narration separately with the evidence hashes it explains.
   >
-  > [`skills/mind-meld.md:235`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L235)
+  > [`skills/mind-meld.md:236`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L236)
 
 - Nothing is downloaded during indexing, execution or viewing; the pinned image is pulled once beforehand.
   > Do not download dependencies or images during indexing, execution, or viewing.
   >
-  > [`skills/mind-meld.md:97`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L97)
+  > [`skills/mind-meld.md:98`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L98)
 
 - Imported repo code is treated as untrusted, and a language VM does not count as OS isolation.
   > Treat imported repo code as untrusted, and do not confuse a language VM with OS isolation.
   >
-  > [`skills/mind-meld.md:203`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L203)
+  > [`skills/mind-meld.md:204`](https://github.com/victusfate/scaffold/blob/main/skills/mind-meld.md#L204)
 
 ## Glossary
 
