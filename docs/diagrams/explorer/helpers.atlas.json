@@ -148,8 +148,8 @@
     "hash": "151b9129aa9a"
   },
   "scripts/mind-meld-langs.ts#BUILT_IN": {
-    "explain": "The list of language adapters that ship with scaffold: TypeScript (.ts, .tsx, .mts), Python (.py), Rust (.rs) and Ruby (.rb), each pairing its file extensions with the function that extracts definitions and imports. loadAdapters appends it after any adapters the repo defines, so a repo adapter for the same extension is found first.",
-    "hash": "8a2e7f10ed49"
+    "explain": "The list of language adapters that ship with scaffold: TypeScript (.ts, .tsx, .mts), Python (.py), Rust (.rs), Ruby (.rb) and C++ (.h, .hh, .hpp, .cc, .cpp, .cxx), each pairing its file extensions with the function that extracts definitions and imports. loadAdapters appends it after any adapters the repo defines, so a repo adapter for the same extension is found first.",
+    "hash": "2277c60cea1e"
   },
   "scripts/mind-meld-langs.ts#LanguageAdapter": {
     "explain": "The interface a language adapter implements: a display name, the list of file extensions it handles, and a facts function that takes repo-relative file paths and an AdapterContext and returns, directly or as a promise, the FileFacts (definitions and imports) for those files.",
