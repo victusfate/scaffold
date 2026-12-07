@@ -23,6 +23,7 @@ or its source links won't work on GitHub.
 | Python | stdlib `ast` | `python3` |
 | Rust | item lines by pattern; `mod` and `use crate::` by module rules | nothing |
 | Ruby | `def`/`class`/`module` lines by pattern; `require_relative`/`require` | nothing |
+| C++ | `class`/`struct`/`enum` and column-0 function lines by pattern; `#include "..."` beside the file, through Unreal's `Source/<Module>/{Public,Private}/`, then `include/` and `src/` | nothing |
 
 A missing tool leaves its files on the map with the reason, never a guess.
 

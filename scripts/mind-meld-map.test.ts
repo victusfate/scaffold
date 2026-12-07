@@ -75,6 +75,36 @@ void test('Ruby: def/class/module lines by pattern, require_relative resolved; s
   assert.match(facts['jobs/lib/report.rb'].method, /pattern/);
 });
 
+void test('C++: class/struct/enum and function lines by pattern; #include resolved beside, through Unreal modules and include/', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'meld-cpp-'));
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  const files: Record<string, string> = {
+    'Source/Game/Public/Combat/Hit.h': '#pragma once\nstruct FHit { int Damage; };\nclass GAME_API UHitter final : public UObject\n{\n};\nenum class EKind : uint8 { A };\n',
+    'Source/Game/Private/Combat/Hit.cpp': '#include "Combat/Hit.h"\n#include "Local.h"\n#include <vector>\n\nint UHitter::Apply(const FHit& Hit) const\n{\n  if (Hit.Damage > 0) return 1;\n  return 0;\n}\n',
+    'Source/Game/Private/Combat/Local.h': 'static int Helper();\n',
+    'Source/Core/Public/Math.h': 'template <typename T> struct TVec { T X; };\n',
+    'Source/Game/Private/Uses.cpp': '#include "Math.h"\n',
+    'lib/include/util/str.hpp': 'namespace util { std::string Trim(const std::string& s); }\n',
+    'lib/src/str.cpp': '#include "util/str.hpp"\n\nstd::string util::Trim(const std::string& s)\n{\n  return s;\n}\n',
+  };
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+  execFileSync('git', ['add', '.'], { cwd: root });
+  const facts = byFile(await scanRepo(root));
+  assert.deepEqual(facts['Source/Game/Public/Combat/Hit.h'].definitions, [
+    { name: 'FHit', kind: 'struct', line: 2 }, { name: 'UHitter', kind: 'class', line: 3 }, { name: 'EKind', kind: 'enum class', line: 6 }]);
+  assert.deepEqual(facts['Source/Game/Private/Combat/Hit.cpp'].definitions, [{ name: 'UHitter::Apply', kind: 'function', line: 5 }]);
+  assert.deepEqual(facts['Source/Game/Private/Combat/Hit.cpp'].imports,
+    ['Source/Game/Private/Combat/Local.h', 'Source/Game/Public/Combat/Hit.h'], 'beside the file and through the module Public/; <system> headers ignored');
+  assert.deepEqual(facts['Source/Game/Private/Uses.cpp'].imports, ['Source/Core/Public/Math.h'], 'another module');
+  assert.deepEqual(facts['Source/Core/Public/Math.h'].definitions, [{ name: 'TVec', kind: 'struct', line: 1 }]);
+  assert.deepEqual(facts['lib/src/str.cpp'].imports, ['lib/include/util/str.hpp'], 'the area include/ root');
+  assert.deepEqual(facts['lib/src/str.cpp'].definitions, [{ name: 'util::Trim', kind: 'function', line: 3 }]);
+  assert.match(facts['lib/src/str.cpp'].method, /pattern/);
+});
+
 void test('writeMap: a repo map linking to one page per area, with source links and import arrows', async () => {
   const root = fixture();
   const out = join(root, 'docs', 'map');

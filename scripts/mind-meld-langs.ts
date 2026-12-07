@@ -4,6 +4,7 @@
 //   TypeScript: the typescript compiler API      Python: python3's stdlib ast (one subprocess)
 //   Rust:       item lines by pattern; `mod x;` and `use crate::…` resolved by Rust's module rules
 //   Ruby:       def/class/module lines by pattern; require_relative and require resolved to files
+//   C++:        class/struct/enum and column-0 function lines by pattern; #include "..." resolved by path
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -26,7 +27,7 @@ export interface AdapterContext {
   resolve(candidates: string[]): string[];
 }
 
-// A language adapter. Scaffold ships TypeScript, Python, Rust and Ruby below; a repo adds any other
+// A language adapter. Scaffold ships TypeScript, Python, Rust, Ruby and C++ below; a repo adds any other
 // language in its own .mind-meld/languages/<name>.ts (default export), so scaffold does not grow.
 export interface LanguageAdapter {
   name: string;
@@ -217,12 +218,44 @@ function rubyFacts(files: string[], ctx: AdapterContext): FileFacts[] {
   });
 }
 
+// ── C++ ────────────────────────────────────────────────────────────────────────────────────────────
+// No compiler runs, so a definition is a line that reads like one: a class/struct/enum head (an export
+// macro such as Unreal's FOO_API allowed) or a function definition at column 0. #include "..." resolves
+// beside the file, then through Unreal's Source/<Module>/{Public,Private}/, then include/ and src/ roots.
+const CPP_TYPE = /^(?:template\s*<[^>]*>\s*)?(class|struct|enum(?:\s+class)?)\s+(?:[A-Z][A-Z0-9_]*_API\s+)?([A-Za-z_]\w*)\s*(?:final\s*)?(?::|\{|$)/;
+const CPP_FUNC = /^(?!return\b|if\b|for\b|while\b|switch\b|else\b|#|\s)[A-Za-z_][\w:<>,*&\s]*?\b((?:[A-Za-z_]\w*::)*~?[A-Za-z_]\w*)\s*\([^;]*\)\s*(?:const\s*)?(?:noexcept\s*)?(?:override\s*)?(?:\{|$)/;
+const CPP_INCLUDE = /^\s*#\s*include\s+"([^"]+)"/;
+
+function cppFacts(files: string[], ctx: AdapterContext): FileFacts[] {
+  const modules = [...new Set(files.filter(f => f.startsWith('Source/')).map(f => f.split('/')[1]))];
+  return files.map(file => {
+    const lines = ctx.read(file).split('\n').map(l => l.replace(/\r$/, ''));
+    const definitions = lines.flatMap((line, i): Definition[] => {
+      const t = CPP_TYPE.exec(line);
+      if (t) return [{ name: t[2], kind: t[1].replace(/\s+/, ' '), line: i + 1 }];
+      const f = CPP_FUNC.exec(line);
+      return f ? [{ name: f[1], kind: 'function', line: i + 1 }] : [];
+    });
+    const area = file.split('/')[0];
+    const imports = otherFiles(lines.flatMap(line => {
+      const m = CPP_INCLUDE.exec(line);
+      if (!m) return [];
+      const inc = m[1];
+      return ctx.resolve([posix.join(posix.dirname(file), inc),
+        ...modules.flatMap(mod => [`Source/${mod}/Public/${inc}`, `Source/${mod}/Private/${inc}`]),
+        `include/${inc}`, `src/${inc}`, `${area}/include/${inc}`, `${area}/src/${inc}`]);
+    }), file);
+    return { file, definitions, imports, method: 'pattern match on C++ class/struct/enum and column-0 function lines; #include "..." resolved by path' };
+  });
+}
+
 // ── Dispatch ───────────────────────────────────────────────────────────────────────────────────────
 export const BUILT_IN: LanguageAdapter[] = [
   { name: 'TypeScript', extensions: ['.ts', '.tsx', '.mts'], facts: typescriptFacts },
   { name: 'Python', extensions: ['.py'], facts: pythonFacts },
   { name: 'Rust', extensions: ['.rs'], facts: rustFacts },
   { name: 'Ruby', extensions: ['.rb'], facts: rubyFacts },
+  { name: 'C++', extensions: ['.h', '.hh', '.hpp', '.cc', '.cpp', '.cxx'], facts: cppFacts },
 ];
 export const REPO_ADAPTERS = '.mind-meld/languages';
 
