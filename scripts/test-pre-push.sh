@@ -8,7 +8,7 @@ fail(){ echo "  ✗ $1"; FAIL=$((FAIL + 1)); }
 HOOK="$(cd "$(dirname "$0")/.." && pwd)/.githooks/pre-push"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 git init -q --bare "$TMP/remote.git"
-git init -q -b main "$TMP/work" && cd "$TMP/work"
+git init -q -b main "$TMP/work" && cd "$TMP/work" || exit 1
 git config user.email t@example.com; git config user.name t; git config commit.gpgsign false
 git remote add origin "$TMP/remote.git"
 git commit -q --allow-empty -m base && git push -q origin main 2>/dev/null   # seed before the hook is on
