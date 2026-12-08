@@ -503,7 +503,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: fix → verify: Test fails, then passes (payload: regression test)
   > \| Regression test works \| It failed before the fix and passes after \| It passes once \|
   >
-  > [`skills/investigate.md:73`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L73)
+  > [`skills/investigate.md:78`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L78)
 
 </details>
 
@@ -520,7 +520,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Never say fixed or passing without output produced in this turn.
   > Never say fixed, passing, or working without evidence produced in this turn:
   >
-  > [`skills/investigate.md:67`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L67)
+  > [`skills/investigate.md:72`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L72)
 
 - **Confirmed**: Not fixed, and under three tries: go back to Reproduce with the new information.
   > \4. \*\*If the fix did not work:\*\* count the attempts. Fewer than three → back to
@@ -530,7 +530,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Report: Symptom, root cause, evidence, fix, regression test, commands re-run.
   > Verified:    &lt;commands re-run, results&gt;
   >
-  > [`skills/investigate.md:100`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L100)
+  > [`skills/investigate.md:105`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L105)
 
 - **Confirmed**: After three failed fixes, stop and question the design with the user before a fourth.
   > Phase 1 with the new information. \*\*After three failed fixes, stop.\*\* Each
@@ -540,7 +540,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Fresh evidence: Output produced this turn, not an earlier run.
   > \| Tests pass \| Test command output, 0 failures, exit 0 \| An earlier run, "should pass" \|
   >
-  > [`skills/investigate.md:71`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L71)
+  > [`skills/investigate.md:76`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L76)
 
 - **Confirmed** (from the diagram): 3 fixes failed? stop, question the design, report to the user
   > not a wrong patch. Report to the user what you tried, what each attempt
@@ -550,7 +550,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Report: Regression test failed before, passes after
   > Regression:  &lt;test file — failed before, passes after&gt;
   >
-  > [`skills/investigate.md:99`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L99)
+  > [`skills/investigate.md:104`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L104)
 
 </details>
 
@@ -564,7 +564,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - "Flaky" and "environment" are not accepted as root causes without proof, and an external cause still needs recorded checks, handling and logging; the flow has nothing on this.
   > \- \*\*"Flaky."\*\* Timing-dependent failures have causes: shared state, ordering,
   >
-  > [`skills/investigate.md:82`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L82)
+  > [`skills/investigate.md:87`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L87)
 
 - A reference implementation or documented pattern must be read in full before it is applied (Phase 2).
   > \- When following a reference implementation or documented pattern, read all of it
@@ -574,12 +574,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - The evidence table sets specific proof per claim, e.g. a CI fix needs the failing job re-run green on the new commit and a subagent fix needs the diff read and the check re-run.
   > \| CI fixed \| The failing job re-run green on the new commit \| Local tests green \|
   >
-  > [`skills/investigate.md:74`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L74)
+  > [`skills/investigate.md:79`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L79)
 
 - The skill is called from other skills: /create-pr uses Phases 1–3 to diagnose a failing integration test, and /tdd uses it for an unpredicted failure.
   > \- \`/create-pr\` Step 2 uses Phases 1–3 for its "Diagnose" step when an integration
   >
-  > [`skills/investigate.md:105`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L105)
+  > [`skills/investigate.md:110`](https://github.com/victusfate/scaffold/blob/main/skills/investigate.md#L110)
 
 - The instrumented run identifies the one boundary that breaks, and only that boundary is investigated.
   > The run shows which boundary breaks; investigate only that one.

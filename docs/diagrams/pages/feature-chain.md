@@ -851,7 +851,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (from the diagram): Legend TDD: Test-Driven Development: failing test first, then code, then clean up
   > Never write code that would violate the rubric; REFACTOR is a confirmation pass, not a correction pass.
   >
-  > [`skills/tdd.md:48`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L48)
+  > [`skills/tdd.md:54`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L54)
 
   Dictionary-style definition, but 'then clean up' differs from the source, which makes REFACTOR a confirmation pass and not a correction pass.
 
@@ -903,7 +903,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Two independent reviewers (correctness, structure) report; one pass applies every fix.
   > It reviews the diff on two parallel isolated tracks — correctness + test-integrity (\`validate\`) and structural quality (\`simplify\`)
   >
-  > [`skills/tdd.md:119`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L119)
+  > [`skills/tdd.md:125`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L125)
 
 - **Confirmed**: A test weakened to pass counts as a defect, not a fix.
   > \- A test weakened to reach green is a defect, not a fix (per \`validate\`).

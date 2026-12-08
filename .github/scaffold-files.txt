@@ -10,6 +10,8 @@ scripts/check-ratchet.ts
 scripts/check-ratchet.test.ts
 scripts/one-way-guard.ts
 scripts/one-way-guard.test.ts
+scripts/check-pr-evidence.ts
+scripts/check-pr-evidence.test.ts
 scripts/check-guidelines.ts
 scripts/check-guidelines.test.ts
 scripts/delivery-metrics.ts

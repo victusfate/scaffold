@@ -192,6 +192,11 @@ security, CI/release, anything `[unverified]`. At most five, ranked by blast rad
 |------|---------|-------------|---------------|---------|
 | <paste score table from Step 5> |
 
+## Evidence
+<what a reviewer can check without reading the diff: screenshots or a recording of the changed flow, the /qa
+results table, a /diagram state diagram when user-facing transitions changed, or command output. A change with
+nothing observable says "N/A — <reason>".>
+
 ## Test plan
 - [ ] <concrete thing to verify>
 - [ ] <another thing>
@@ -200,6 +205,11 @@ security, CI/release, anything `[unverified]`. At most five, ranked by blast rad
 ```
 
 Keep bullets factual: what changed and why, not how you built it.
+
+**Evidence check:** save the drafted body to a scratch file and run
+`node scripts/check-pr-evidence.ts <body-file>` (when the script exists). It fails on a missing or empty
+Evidence section, and refuses "N/A" when the diff touches a path listed in `.agent/evidence-paths.txt`. Fix
+the evidence (run `/qa`, attach its output), never the check.
 
 **Prose check:** run `/deslop` in edit mode on the drafted title and the body's
 prose (Summary bullets, Test plan items). Keep the template headings, the gate and

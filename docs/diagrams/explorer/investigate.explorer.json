@@ -3,7 +3,7 @@
   "lede": "How /investigate finds the root cause of a bug before changing any code, then proves the fix with fresh evidence.",
   "detail": "../generated/investigate.svg",
   "sources": ["docs/diagrams/src/investigate.mmd", "skills/investigate.md"],
-  "reviewed": "3abca9aae49c",
+  "reviewed": "07341aa70de5",
   "lanes": [
     { "id": "find", "name": "Find the cause" },
     { "id": "fix", "name": "Fix and prove" }

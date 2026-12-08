@@ -552,7 +552,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (from the diagram): Legend TDD: Test-Driven Development: failing test first, then code, then clean up
   > Never write code that would violate the rubric; REFACTOR is a confirmation pass, not a correction pass.
   >
-  > [`skills/tdd.md:48`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L48)
+  > [`skills/tdd.md:54`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L54)
 
   Dictionary-style definition, but 'then clean up' differs from the source, which makes REFACTOR a confirmation pass and not a correction pass.
 
@@ -584,7 +584,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: A test that fails for a different reason, or an old test that breaks, stops the loop for /investigate.
   > or a previously green test breaks, stop the loop and run \`/investigate\` to find the root cause before writing more code.
   >
-  > [`skills/tdd.md:42`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L42)
+  > [`skills/tdd.md:48`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L48)
 
 - **Confirmed**: Tests green (payload: code + tests)
   > REFACTOR: Confirm quality scores — only after GREEN, never while RED
@@ -621,62 +621,62 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Score each touched file on the four-part rubric and audit the tests before committing.
   > Score every file touched in this slice against the four rubric dimensions. Emit the score table:
   >
-  > [`skills/tdd.md:59`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L59)
+  > [`skills/tdd.md:65`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L65)
 
 - **Confirmed**: Aim for 10/10 on every score
   > \- Do not commit until all scores are 10/10 or violations are explicitly surfaced.
   >
-  > [`skills/tdd.md:72`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L72)
+  > [`skills/tdd.md:78`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L78)
 
 - **Confirmed**: A fix under 30 lines is applied in place, then re-tested and re-scored.
   > \- Fix &lt;30 lines: apply in place, re-run tests, re-score.
   >
-  > [`skills/tdd.md:70`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L70)
+  > [`skills/tdd.md:76`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L76)
 
 - **Confirmed**: A bigger fix is flagged to the user for cleanup, never silently patched.
   > \- Fix &gt;30 lines or requires architectural rethinking: surface to the user with the citation; do not silently patch.
   >
-  > [`skills/tdd.md:71`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L71)
+  > [`skills/tdd.md:77`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L77)
 
 - **Confirmed**: Test self-audit
   > \*\*Test-quality self-audit (run at REFACTOR, before committing):\*\*
   >
-  > [`skills/tdd.md:74`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L74)
+  > [`skills/tdd.md:80`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L80)
 
 - **Confirmed**: Assertions use sentinel values, not defaults.
   > Does any assertion use the default value for the field it verifies? Replace it with a sentinel (non-default) value
   >
-  > [`skills/tdd.md:75`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L75)
+  > [`skills/tdd.md:81`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L81)
 
 - **Confirmed**: Every form of a new flag is covered.
   > \- For every new flag or optional argument: is each form covered?
   >
-  > [`skills/tdd.md:76`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L76)
+  > [`skills/tdd.md:82`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L82)
 
 - **Confirmed**: A missing caller-side test is flagged for the integration suite.
   > If not, flag it for the integration test suite.
   >
-  > [`skills/tdd.md:77`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L77)
+  > [`skills/tdd.md:83`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L83)
 
 - **Confirmed**: All 10/10 or surfaced (payload: score table)
   > \- Do not commit until all scores are 10/10 or violations are explicitly surfaced.
   >
-  > [`skills/tdd.md:72`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L72)
+  > [`skills/tdd.md:78`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L78)
 
 - **Confirmed**: Rubric: Four scores for code: Quality, Readability, Encapsulation, Clarity.
   > \| File \| Quality \| Readability \| Encapsulation \| Clarity \|
   >
-  > [`skills/tdd.md:63`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L63)
+  > [`skills/tdd.md:69`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L69)
 
 - **Confirmed**: Sentinel value: A non-default test value, so a bug that silently resets a field can't hide.
   > a bug that silently resets to the default hides behind matching data.
   >
-  > [`skills/tdd.md:75`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L75)
+  > [`skills/tdd.md:81`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L81)
 
 - **Confirmed** (from the diagram): Legend REFACTOR: confirm the quality scores after GREEN, before committing
   > \*\*Quality confirmation (run at REFACTOR, before committing):\*\*
   >
-  > [`skills/tdd.md:57`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L57)
+  > [`skills/tdd.md:63`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L63)
 
 </details>
 
@@ -693,17 +693,17 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Commits: test (red), feat (green), and refactor only if something was refactored.
   > refactor(&lt;slug&gt;): slice N — &lt;what changed&gt;   \# only if refactor happened
   >
-  > [`skills/tdd.md:85`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L85)
+  > [`skills/tdd.md:91`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L91)
 
 - **Confirmed**: Each slice's status is appended to tdd-log.md.
   > Append to \`./docs/&lt;feature-slug&gt;/tdd-log.md\`:
   >
-  > [`skills/tdd.md:88`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L88)
+  > [`skills/tdd.md:94`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L94)
 
 - **Confirmed**: No slices left (payload: commits)
   > \#\#\# When all slices pass
   >
-  > [`skills/tdd.md:117`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L117)
+  > [`skills/tdd.md:123`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L123)
 
 - **Confirmed** (from the diagram): More slices? yes → back to stage 2
   > \#\#\# Workflow per slice
@@ -720,22 +720,22 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Run the full suite, then /code-refiner, then stop for the user's review.
   > When the full test suite is green, run \`/code-refiner\` in auto-fix mode.
   >
-  > [`skills/tdd.md:119`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L119)
+  > [`skills/tdd.md:125`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L125)
 
 - **Confirmed**: /code-refiner runs in auto-fix mode: correctness and structure reviews, then one fix pass.
   > correctness + test-integrity (\`validate\`) and structural quality (\`simplify\`) — merges the findings, applies them in one coherent pass
   >
-  > [`skills/tdd.md:119`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L119)
+  > [`skills/tdd.md:125`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L125)
 
 - **Confirmed**: A summary lists what was built, the tests and any deviation from the plan.
   > Then present a summary and stop for review:
   >
-  > [`skills/tdd.md:119`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L119)
+  > [`skills/tdd.md:125`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L125)
 
 - **Confirmed** (from the diagram): Summary, then wait for user review
   > Wait for the user to confirm or request changes.
   >
-  > [`skills/tdd.md:137`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L137)
+  > [`skills/tdd.md:143`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L143)
 
 </details>
 
@@ -744,12 +744,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - The quality rubric is loaded before writing GREEN code and code is written to it from the start; the flow shows the rubric only as a score after GREEN.
   > \*\*The rubric is the generative voice, not a post-hoc judge.\*\* Before writing GREEN code, load the quality rubric:
   >
-  > [`skills/tdd.md:44`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L44)
+  > [`skills/tdd.md:50`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L50)
 
 - The optional integration-test path (separate file, env-var gated, written when a feature crosses a system boundary) is not shown beyond the caller-side flag.
   > \- The feature crosses a system boundary (writes files a downstream consumer reads, curls a remote, spawns a subprocess)
   >
-  > [`skills/tdd.md:104`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L104)
+  > [`skills/tdd.md:110`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L110)
 
 - A green test of the wrong acceptance criterion does not close the gap; the flow shows the premise revision but not this rule.
   > the wrong acceptance criterion does not close the gap.
@@ -759,7 +759,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - The per-cycle checklist rule against speculative code (no speculative features, do not anticipate future tests) is not shown.
   > \- No speculative features added
   >
-  > [`skills/tdd.md:55`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L55)
+  > [`skills/tdd.md:61`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L61)
 
 ## Glossary
 

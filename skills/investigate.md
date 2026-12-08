@@ -62,6 +62,11 @@ pressure, and above all after one fix has already failed.
    showed, and the architecture question it raises (is this pattern sound? is
    shared state or coupling the real issue?) before attempting a fourth.
 
+**When tests cannot cover the space.** A race across devices or processes, or an algorithm whose correctness must
+hold for every input, may need a model checker (TLA+) or a proof (Lean) rather than more tests. Suggest one to
+the user when the bug class is concurrency or protocol ordering and a fix has already failed; don't adopt one
+silently.
+
 ## Evidence before claims
 
 Never say fixed, passing, or working without evidence produced in this turn:
