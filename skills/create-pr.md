@@ -83,7 +83,13 @@ Capture each phase's PASS/FAIL from the output. **Track readiness** for the PR b
 Record the per-phase PASS/FAIL table + the readiness verdict (READY / DRAFT-<red gates> / UNVERIFIED)
 for Step 6.
 
-### Step 2c — security checks (CI)
+### Step 2c — new tests must fail on the old code
+
+Run `node scripts/check-tests-fail-on-base.ts` (when it exists). A test that already passes on the merge base
+proves nothing about this change: make it assert the new behaviour, or mark a deliberate pin with
+`test-locks-behavior: <reason>`. Record the result as a row in the *Pre-merge gate status* table.
+
+### Step 2d — security checks (CI)
 
 Nothing to run locally: the `Security scan` CI check covers it. If it fails, follow
 [AGENTS.md *Security checks*](../AGENTS.md#security-checks).

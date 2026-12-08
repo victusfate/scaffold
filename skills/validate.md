@@ -23,7 +23,10 @@ Run the review as a separate Agent with isolated context. The agent invoking thi
 Without `--full`:
 1. Run `git diff main...HEAD --name-only` to get changed files.
 2. Run `git diff main...HEAD` to capture the full diff.
-3. Start a reviewer subagent with the diff text and all review criteria embedded verbatim in the prompt.
+3. Run `node scripts/check-tests-fail-on-base.ts` (when it exists). It runs each added or changed test against
+   the merge base; a test that already passes there is a Pass 2 finding, decided by the script rather than by
+   the reviewer. Include its output in the reviewer prompt.
+4. Start a reviewer subagent with the diff text and all review criteria embedded verbatim in the prompt.
 
 With `--full`:
 1. Run `git ls-files` to get all tracked source files, excluding generated files, lock files, and fixtures (the same exclusions as `/simplify --full`).
