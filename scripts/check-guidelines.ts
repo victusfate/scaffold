@@ -7,12 +7,13 @@
 //     exempt, and so is a paragraph carrying a `quality-override:` pragma that explains the repetition;
 //   - "the root" for the orchestrator (the canonical term);
 //   - a skill over SKILL_MAX_BYTES, unless it carries `quality-ok: skill-length — <reason>`.
-//   - common process-safety restatements outside the canonical ownership section, or a missing policy pointer.
+//   - common process-safety restatements outside the canonical ownership section, or a missing policy pointer;
+//   - a rubric `[mechanical: …]` tag that does not name a check this repo runs (mechanicalTagErrors).
 // Nested skill references are checked too. AGENTS.md's size limit is scripts/check-agents-detail.ts.
 //
 //   node scripts/check-guidelines.ts [repo-root]
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
@@ -75,6 +76,31 @@ export function check(files: Map<string, string>, skillMax = SKILL_MAX_BYTES): s
   return errors;
 }
 
+const MECHANICAL_TAG = /\[mechanical: ([^\]]*)\]/g;
+const ESLINT_CONFIG = 'eslint.config.mjs';
+export const RUBRIC = 'lib/code-quality-rubric.md';
+
+/**
+ * A rule tagged mechanical must name its enforcer, or a model still judges it while the tag claims otherwise:
+ * `eslint <rule>` (enabled as an error in eslint.config.mjs) or `<script path> <token>` (the script exists and
+ * contains the token). `read` returns a repo file's text, or null when it is missing.
+ */
+function enforcerMissing(tag: string, read: (path: string) => string | null): string | null {
+  const [enforcer, token] = tag.trim().split(/\s+/);
+  if (!token) return `no enforcer token after "${enforcer}"`;
+  if (enforcer !== 'eslint') return (read(enforcer) ?? '').includes(token) ? null : `${enforcer} is missing or never mentions "${token}"`;
+  const enabled = new RegExp(`['"]?${token}['"]?:\\s*\\[\\s*'error'`).test(read(ESLINT_CONFIG) ?? '');
+  return enabled ? null : `ESLint rule ${token} is not enabled as an error in ${ESLINT_CONFIG}`;
+}
+
+export function mechanicalTagErrors(rubric: string, read: (path: string) => string | null): string[] {
+  return [...rubric.matchAll(MECHANICAL_TAG)].flatMap(([, tag]) => {
+    const problem = enforcerMissing(tag, read);
+    return problem ? [`${RUBRIC}: [mechanical: ${tag}] — ${problem}; name a check this repo runs, as "eslint <rule>" or ` +
+      `"<script path> <token>", or drop the tag so review owns the rule`] : [];
+  });
+}
+
 export function guidelineFiles(root: string): Map<string, string> {
   const skillFiles = (dir: string): string[] => readdirSync(join(root, dir), { withFileTypes: true })
     .flatMap(entry => entry.isDirectory() ? skillFiles(`${dir}/${entry.name}`)
@@ -85,7 +111,10 @@ export function guidelineFiles(root: string): Map<string, string> {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = guidelineFiles(process.argv[2] ?? process.cwd());
-  const errors = check(files);
+  const root = process.argv[2] ?? process.cwd();
+  const read = (p: string) => existsSync(join(root, p)) ? readFileSync(join(root, p), 'utf8') : null;
+  const rubric = read(RUBRIC);
+  const errors = [...check(files), ...(rubric ? mechanicalTagErrors(rubric, read) : [])];
   for (const e of errors) console.error(`check-guidelines: ${e}`);
   if (errors.length) process.exit(1);
   console.log(`check-guidelines: OK (${files.size} files)`);

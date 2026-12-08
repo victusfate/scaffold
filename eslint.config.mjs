@@ -17,6 +17,7 @@ import tseslint from 'typescript-eslint';
 
 const MAX_COMPLEXITY = 10;
 const MAX_PARAMS = 4;
+const MAX_DESTRUCTURED = 8;
 
 export default tseslint.config(
   // .tooling/** is untracked machine-local tooling; .claude/worktrees/**
@@ -39,6 +40,12 @@ export default tseslint.config(
       // in eslint-suppressions.json and may only shrink (prune when fixed).
       'max-params': ['error', MAX_PARAMS],
       'complexity': ['error', MAX_COMPLEXITY],
+      // Rubric "no destructuring walls": a call site that unpacks more than MAX_DESTRUCTURED names from a call
+      // (unpacking an options parameter with defaults is the recommended pattern, so it is not matched).
+      'no-restricted-syntax': ['error', {
+        selector: `VariableDeclarator[init.type=/^(CallExpression|AwaitExpression)$/] > ObjectPattern.id[properties.length>${MAX_DESTRUCTURED}]`,
+        message: `More than ${MAX_DESTRUCTURED} names destructured at once: group them into an object the caller passes along, or split the hook or function that returns them.`,
+      }],
       // File length and magic numbers belong to scripts/check-quality-mechanical.sh,
       // which honors `quality-ok:` pragmas and test-file exclusions. Duplicating
       // them here only produced unfixable noise that disagreed with the gate.

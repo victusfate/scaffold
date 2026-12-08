@@ -91,13 +91,13 @@ A file scores 10 when:
 
 A file scores 10 when:
 
-- **Fits in one mental model** — a reader holds the whole file after one pass. All file types: ≤500 lines. *[mechanical: check with `wc -l`]* (major) — **the remedy for a long or growing file is always to split it into cohesive modules, never to cram**: do not strip comments, densify code, or hold back edits to fit under the limit. Cramming to hit a line count trades readability for the metric and defeats this criterion's intent. When a file is genuinely one cohesive unit with no clean seam, an inline `quality-ok: file-length — <reason>` override (see the file-length pragma) is preferable to an arbitrary split — but a real seam always wins over the override.
+- **Fits in one mental model** — a reader holds the whole file after one pass. All file types: ≤500 lines. *[mechanical: scripts/check-quality-mechanical.sh file-length]* (major) — **the remedy for a long or growing file is always to split it into cohesive modules, never to cram**: do not strip comments, densify code, or hold back edits to fit under the limit. Cramming to hit a line count trades readability for the metric and defeats this criterion's intent. When a file is genuinely one cohesive unit with no clean seam, an inline `quality-ok: file-length — <reason>` override (see the file-length pragma) is preferable to an arbitrary split — but a real seam always wins over the override.
 - **Top-to-bottom narrative** — declarations, derived state, effects, return appear in that order with no backtracking. (minor)
-- **No destructuring walls** — when a hook or function returns >8 names, callers group them or the hook is split. *[mechanical: count destructured names at call site]* (minor)
+- **No destructuring walls** — when a hook or function returns >8 names, callers group them or the hook is split. *[mechanical: eslint no-restricted-syntax]* (minor)
 - **No surprise control flow** — early returns are fine; deeply nested conditionals in JSX or effects are not. (major)
-- **No magic numbers or strings** — every threshold or key is a named constant at the top of the file or in a config module. *[mechanical: scan for bare literals]* (minor)
+- **No magic numbers or strings** — every threshold or key is a named constant at the top of the file or in a config module. *[mechanical: scripts/check-quality-mechanical.sh magic-number]* (numbers; magic strings stay with review) (minor)
 - **No ceremony** — no line exists only to satisfy a pattern. Every line earns its place. (minor)
-- **Parameter discipline** — functions/methods/hooks with >4 parameters are a violation; group related args into a named options object. The caller should not need to remember argument order. *[mechanical: count parameters]* (minor)
+- **Parameter discipline** — functions/methods/hooks with >4 parameters are a violation; group related args into a named options object. The caller should not need to remember argument order. *[mechanical: eslint max-params]* (minor)
 - **Reader load** — understanding a single line should never require simultaneously holding >1 external concept in mind. Cite what the reader would need to look up. (major)
 - **Consistent naming convention** — all identifiers follow the same pattern as the rest of the codebase. (minor)
 
@@ -122,7 +122,7 @@ A file scores 10 when:
 
 - **Self-documenting names** — identifiers say what they represent without a comment. No abbreviations unless universal in the domain. (minor)
 - **Comments explain why, never what** — the only comments present capture a hidden constraint, a subtle invariant, or a workaround for a specific external bug. If removing the comment would not confuse a future reader, delete it. (minor)
-- **No commented-out code** — dead code is deleted, not archived inline. *[mechanical: scan for commented code blocks]* (minor)
+- **No commented-out code** — dead code is deleted, not archived inline. *[mechanical: scripts/check-quality-mechanical.sh commented-out]* (minor)
 - **Canonical vocabulary** — terms match the domain model and are used consistently across all files. Two names for the same concept do not co-exist. (major)
 - **Obvious data flow** — the reader can trace data from source to consumer without jumping between files for the happy path. (major)
 
