@@ -6,6 +6,8 @@ AGENTS.md
 scripts/check-agents-detail.ts
 scripts/check-handoff.ts
 scripts/check-handoff.test.ts
+scripts/check-ratchet.ts
+scripts/check-ratchet.test.ts
 scripts/check-guidelines.ts
 scripts/check-guidelines.test.ts
 scripts/delivery-metrics.ts

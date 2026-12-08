@@ -22,6 +22,7 @@
 LICENSE
 README.md
 package.json
+.quality-baseline.json
 
 # Scaffold's own ESLint config (dogfoods the shipped template). Consumers get
 # the template at lib/linters/ts/eslint.config.mjs via the linter-setup tooling.

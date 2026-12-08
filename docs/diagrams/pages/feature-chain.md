@@ -227,18 +227,18 @@ if [ -f tsconfig.json ]; then
   fi
 fi
 
+if [ -f scripts/check-ratchet.ts ]; then node scripts/check-ratchet.ts; fi
 if [ -f scripts/check-resolvable.ts ]; then node scripts/check-resolvable.ts; fi
-if [ -f scripts/update-skills-doc.ts ]; then node scripts/update-skills-doc.ts --check; fi
 ```
 
-[`.githooks/pre-commit:28-41`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L28-L41)
+[`.githooks/pre-commit:29-42`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L29-L42)
 
 **Why it matters.** The TDD phase commits per slice, and the refiner fixes are committed after it. With the hook enabled each of those commits must pass the mechanical check and the typecheck; nothing checks the red/green order or tdd-log.md.
 
 **Methods and helpers used here**
 
 <details>
-<summary><code>staged</code> · shell function · .githooks/pre-commit:17</summary>
+<summary><code>staged</code> · shell function · .githooks/pre-commit:18</summary>
 
 Prints the NUL-separated paths of files staged in the git index as added, copied, modified or renamed, limited to the pathspecs passed as arguments. It changes nothing; the output is meant to be piped to xargs -0.
 
@@ -248,7 +248,7 @@ Comment in the source: Linters read the working-tree copy, so a partially staged
 staged() { git diff --cached --name-only --diff-filter=ACMR -z -- "$@"; }
 ```
 
-[`.githooks/pre-commit:17`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L17)
+[`.githooks/pre-commit:18`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L18)
 
 </details>
 
@@ -263,7 +263,7 @@ staged() { git diff --cached --name-only --diff-filter=ACMR -z -- "$@"; }
     "test:node": "node --test --test-concurrency=1 'scripts/**/*.test.ts' 'tools/**/*.test.ts' 'lib/**/*.test.ts'",
     "test:tools": "tools/hoist-skill/test && tools/sync/test && node tools/linter-setup/test && node tools/dependency-watch/test",
     "test:shell": "for f in scripts/test-*.sh; do [ \"$f\" = scripts/test-read-once.sh ] || bash \"$f\" || exit 1; done",
-    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-guidelines.ts && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
+    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-guidelines.ts && node scripts/check-ratchet.ts && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
     "test:integration": "RUN_INTEGRATION=1 tools/hoist-skill/test-integration && RUN_INTEGRATION=1 tools/sync/test-integration && RUN_INTEGRATION=1 tools/linter-setup/test-integration",
 ```
 

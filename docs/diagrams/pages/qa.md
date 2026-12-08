@@ -312,7 +312,7 @@ if [ -f scripts/check-quality-mechanical.sh ]; then
 fi
 ```
 
-[`.githooks/pre-commit:16-30`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L16-L30)
+[`.githooks/pre-commit:17-31`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L17-L31)
 
 **Why it matters.** Each QA fix is its own commit (fix(qa): QA-NNN), so with hooks enabled every fix is linted and mechanically checked before it lands. The hook does not check the commit message, the regression test, or that the probe was re-run.
 

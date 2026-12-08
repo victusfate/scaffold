@@ -29,6 +29,8 @@ A score of 9 means exactly one minor violation, cited.
 
 **Override (model-driven criteria only):** add `quality-override: <file> — <criterion> — <reason>` to the PR body to exempt a file from a specific non-numeric criterion. **File length** may be overridden inline with a cited reason (see the file-length pragma below) when a file is genuinely one cohesive unit that a split would only fragment; **commented-out code** cannot be overridden — the code must be fixed.
 
+**Overrides only shrink:** `scripts/check-ratchet.ts` counts ESLint bulk suppressions and every inline override except `magic-number`, and fails when either count rises above `.quality-baseline.json`. Fix the code first; raise the baseline only with a reason in the PR body.
+
 **Inline override (colocated):** place `// quality-override: <criterion> — <reason>` on the line immediately above the offending line. It suppresses that single deduction for `<criterion>` and appears in audit output as an accepted override at **zero** score weight. For a violation that scopes the whole file, place the pragma on the first non-blank, non-shebang line. `<reason>` is required and the em dash `—` is the separator. A malformed pragma (unknown criterion, blank reason, or missing separator) is itself a `[Clarity/minor]` violation, since a broken override is worse than none.
 
 **Magic-number pragma:** the magic-number check (`check-quality-mechanical.sh`) is intentionally narrowed to catch hidden thresholds, not every bare digit. Most legitimate cases are already excluded automatically:

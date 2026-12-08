@@ -8,6 +8,7 @@
 #   - ESLint on staged JS/TS (repo's own config, so its own warn/error levels)
 #   - the mechanical quality check on staged source files
 #   - the whole-project typecheck (types cross file boundaries)
+#   - the exception ratchet (lint suppressions and override pragmas may only shrink)
 #   - the skill-engine routing gate (orphans, routing collisions, MECE violations,
 #     unsynced skills) and the skills-doc freshness check. DRY duplication only
 #     warns here; CI runs check-resolvable --strict to block it.
@@ -37,5 +38,6 @@ if [ -f tsconfig.json ]; then
   fi
 fi
 
+if [ -f scripts/check-ratchet.ts ]; then node scripts/check-ratchet.ts; fi
 if [ -f scripts/check-resolvable.ts ]; then node scripts/check-resolvable.ts; fi
 if [ -f scripts/update-skills-doc.ts ]; then node scripts/update-skills-doc.ts --check; fi
