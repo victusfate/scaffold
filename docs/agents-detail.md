@@ -799,6 +799,12 @@ A process name, stale lease or worktree path is evidence to investigate, not an 
 A normal child exit already completed its lifecycle; a cleanup signal can hit a reused identity.
 For an owned timeout, GNU `timeout` may regroup its child, so the payload session identifies the full tree.
 
+**Enforced, not just stated.** One-way doors on shared history and the outside world are checks:
+`.githooks/pre-push` refuses pushes to `main`/`master` and non-fast-forward pushes from any tool, and
+`scripts/one-way-guard.ts` (a Claude Code `PreToolUse` hook) denies force-push and pushes to `main`, and asks a
+person before recursive deletes outside the project, remote-branch deletes, `git reset --hard`, GitHub deletes,
+and MCP tools that send, publish, share or delete. Reversible work stays automatic.
+
 ## Orchestration hygiene (lessons from long autonomous runs)
 
 **Rule** (binding when [AGENTS.md](../AGENTS.md) links here):

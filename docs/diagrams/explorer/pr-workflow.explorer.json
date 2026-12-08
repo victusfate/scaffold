@@ -3,7 +3,7 @@
   "lede": "How one task becomes one merged PR: local gates first, real checks on GitHub, and a merge only the owner authorizes.",
   "detail": "../generated/pr-workflow.svg",
   "sources": ["docs/diagrams/src/pr-workflow.mmd", "skills/create-pr.md", "AGENTS.md", "docs/agents-detail.md"],
-  "reviewed": "a2f20600e9f1",
+  "reviewed": "3d3ac1863797",
   "lanes": [
     { "id": "agent", "name": "Agent" },
     { "id": "github", "name": "GitHub" },

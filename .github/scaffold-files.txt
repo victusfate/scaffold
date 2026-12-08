@@ -8,6 +8,8 @@ scripts/check-handoff.ts
 scripts/check-handoff.test.ts
 scripts/check-ratchet.ts
 scripts/check-ratchet.test.ts
+scripts/one-way-guard.ts
+scripts/one-way-guard.test.ts
 scripts/check-guidelines.ts
 scripts/check-guidelines.test.ts
 scripts/delivery-metrics.ts
@@ -186,6 +188,7 @@ skills/code-refiner.md
 .agent/workflows/code-refiner.md
 .agent/rules/agents.md
 .githooks/pre-commit
+.githooks/pre-push
 skills/pause.md
 skills/resume.md
 skills/save.md
