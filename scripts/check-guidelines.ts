@@ -48,7 +48,7 @@ function processErrors(path: string, text: string): string[] {
   const errors = processCopies(path, text).map(copy =>
     `${path}: process-safety rule outside ${PROCESS_HOME}; link to it instead: "${copy.slice(0, 80)}…"`);
   if (PROCESS_POINTERS.has(path) && !text.includes(PROCESS_HOME))
-    errors.push(`${path} needs a process-safety pointer to ${PROCESS_HOME}`);
+    errors.push(`${path} needs a process-safety pointer: link to ${PROCESS_HOME} rather than restating its rules`);
   return errors;
 }
 
@@ -68,7 +68,7 @@ export function check(files: Map<string, string>, skillMax = SKILL_MAX_BYTES): s
     });
     const bytes = Buffer.byteLength(text, 'utf8');
     if (path.startsWith('skills/') && bytes > skillMax && !SKILL_PRAGMA.test(text))
-      errors.push(`${path} is ${bytes} bytes, over the ${skillMax}-byte skill budget; cut repetition or move detail to a referenced doc`);
+      errors.push(`${path} is ${bytes} bytes, over the ${skillMax}-byte skill budget; cut repetition, move detail to a referenced doc, or turn a mechanical rule into a check and delete its prose`);
   }
   for (const [p, paths] of homes)
     if (paths.length > 1) errors.push(`paragraph duplicated in ${paths.join(', ')}; keep one home and link to it: "${p.slice(0, 80)}…"`);

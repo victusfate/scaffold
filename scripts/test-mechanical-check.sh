@@ -186,6 +186,17 @@ else
   fail "commented-out code error must include filename:line citation"
 fi
 
+# Every message names the root-cause fix, so an agent fixes the cause instead of patching the symptom
+for pair in "$LONG:split it at a cohesive seam" "$MAGIC:constant whose name says" "$COMMENTED:git history keeps"; do
+  fixture="${pair%%:*}"; clause="${pair#*:}"
+  output=$(bash "$SCRIPT" "$fixture" 2>&1 || true)
+  if [[ "$output" == *"$clause"* ]]; then
+    ok "message for $(basename "$fixture") names the fix ($clause)"
+  else
+    fail "message for $(basename "$fixture") must name the fix: $clause"
+  fi
+done
+
 # Digits inside a quoted string should NOT be flagged as a magic number
 if bash "$SCRIPT" "$QUOTED" > /dev/null 2>&1; then
   ok "digits inside a quoted string are not a magic number"

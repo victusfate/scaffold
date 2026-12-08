@@ -64,12 +64,14 @@ function compilerOptions(compiler: typeof ts, root: string): ts.CompilerOptions 
 
 interface ScanContext { root: string; rule: BoundaryRule; compiler: typeof ts; options: ts.CompilerOptions; seen: Set<string> }
 const matches = (path: string, globs: string[]) => globs.some(g => matchesGlob(path, g));
+const BOUNDARY_FIX = '; move the shared code into a module both sides may import, or call across the boundary the way the rule allows. ' +
+  'Do not add a quality-ok: import-boundary pragma just to pass';
 const forbidden = (ctx: ScanContext, path: string) => matches(localPath(ctx.root, path), ctx.rule.deny);
 const escapesRoot = (root: string, path: string) => localPath(root, path).split('/').includes('..');
 
 function scanTarget(ctx: ScanContext, target: string, external: boolean | undefined, at: string): string[] {
   const real = realpathSync(target);
-  if (forbidden(ctx, target) || forbidden(ctx, real)) return [`${at}: forbidden import ${localPath(ctx.root, target)}`];
+  if (forbidden(ctx, target) || forbidden(ctx, real)) return [`${at}: forbidden import ${localPath(ctx.root, target)}${BOUNDARY_FIX}`];
   if (external && (escapesRoot(ctx.root, real) || localPath(ctx.root, real).split('/').includes('node_modules'))) return [];
   if (escapesRoot(ctx.root, real)) return [`${at}: local import escapes repository`];
   if (SOURCE.test(target)) return scanSource(ctx, target);
@@ -151,7 +153,7 @@ function scanFile(ctx: ScanContext, file: string): string[] {
   const path = join(ctx.root, file);
   if (!matches(file, ctx.rule.from)) return [];
   if (!existsSync(path)) return [`${file}: missing tracked file`];
-  if (forbidden(ctx, realpathSync(path))) return [`${file}: source symlink targets forbidden source`];
+  if (forbidden(ctx, realpathSync(path))) return [`${file}: source symlink targets forbidden source${BOUNDARY_FIX}`];
   return scanConfigured(ctx, path);
 }
 

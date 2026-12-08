@@ -19,6 +19,7 @@ try {
   put('experiment/leaf.ts', 'export const value = 1;');
   put('core/main.ts', 'import { value } from "../experiment/leaf.ts"; console.log(value);');
   assert.match((await checkImportBoundaries(root)).join('\n'), /core\/main.ts:1.*forbidden/);
+  assert.match((await checkImportBoundaries(root)).join('\n'), /move the shared code.*Do not add a quality-ok/, 'the message names the fix, not the pragma');
   put('core/main.ts', 'const text = "import x from \'../experiment/leaf.ts\'";');
   assert.deepEqual(await checkImportBoundaries(root), [], 'strings are not imports');
   put('core/main.ts', '// quality-ok: import-boundary — isolated migration adapter\nexport * from "../experiment/leaf.ts";');

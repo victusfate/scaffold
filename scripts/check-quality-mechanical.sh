@@ -69,7 +69,7 @@ check_file() {
   count=$(wc -l < "$file")
   if [ "$count" -gt "$MAX_LINES" ] \
      && ! grep -Eq '(#|//)[[:space:]]*quality-ok:[[:space:]]*file-length' "$file"; then
-    emit "${file}:${MAX_LINES} [Readability/major] file is ${count} lines — exceeds ${MAX_LINES}-line limit; split into cohesive modules (or add a 'quality-ok: file-length — <reason>' pragma if it is one cohesive unit)"
+    emit "${file}:${MAX_LINES} [Readability/major] file is ${count} lines — exceeds ${MAX_LINES}-line limit; split it at a cohesive seam into modules. Do not strip comments or cram lines to fit. Only a file that is genuinely one unit with no seam takes 'quality-ok: file-length — <reason>'"
   fi
 
   # Magic numbers/strings: bare numeric literals not assigned to a named constant.
@@ -169,7 +169,7 @@ check_file() {
     # is matched as a pattern (no subprocess vs the old echo|grep).
     local magic_re='[^a-zA-Z0-9_."'\''][0-9]{2,}[^a-zA-Z0-9_.]'
     if [[ "$scan" =~ $magic_re ]]; then
-      emit "${file}:${lineno} [Readability/minor] magic number — extract to a named constant (or use quality-ok: magic-number pragma if the value is self-documenting)"
+      emit "${file}:${lineno} [Readability/minor] magic number — extract it to a constant whose name says what the value means (or add 'quality-ok: magic-number — <meaning>' above a constant that needs more than its name)"
     fi
     prev_quality_ok=0
   done < "$file"
@@ -182,7 +182,7 @@ check_file() {
     lineno=$((lineno + 1))
     if [[ "$line" =~ ^[[:space:]]*(//|#)[[:space:]]*(function|const|let|var|return|if|for|while|class|import|export|}) ]]; then
       if [ "$prev_was_comment" -eq 1 ]; then
-        emit "${file}:${lineno} [Clarity/minor] commented-out code block — delete dead code instead of archiving inline"
+        emit "${file}:${lineno} [Clarity/minor] commented-out code block — delete it; git history keeps the old version. If it is needed, restore it as live code with a test"
       fi
       prev_was_comment=1
     else
