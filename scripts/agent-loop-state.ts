@@ -26,6 +26,9 @@ export interface Config {
   // the runner then overwrites `session` so the next run resumes the captured id. Persisted to
   // config.json so status shows the effective id and restarts recover it.
   warmArgv?: string[]; session?: string;
+  // Health gate (opt-in): a command run before every tick. When it fails, the tick skips the agent and counts
+  // a failure, so an unattended loop never builds on a red base.
+  preflight?: string[];
 }
 export interface AgentDirective {
   status: 'continue' | 'complete' | 'blocked';

@@ -51,6 +51,11 @@ node /absolute/scaffold/scripts/agent-loop.ts stop --cwd /absolute/checkout
 node /absolute/scaffold/scripts/agent-loop.ts stop --cwd /absolute/checkout --cancel
 ```
 
+**Gate an unattended loop on a healthy base.** Add `--preflight "npm test"` (a command and plain arguments, run
+without a shell) to `start`. Before each tick the supervisor runs it in the checkout; when it fails, the tick skips
+the agent, counts a failure and writes the output to `preflight.log`, so a loop never automates on top of a red
+build. Use it for any loop that drains a queue or opens PRs.
+
 For natural language, inspect the installed agent CLI help and build its headless argv:
 
 - Pass the captured prompt as one argument. The helper pins the CWD.

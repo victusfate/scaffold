@@ -103,6 +103,14 @@ Each excerpt is read from the repo when this page is built. The explanations wer
 ```ts
     while (!stopRequest(dir, generation) && Date.now() < config.expiresAt && progress.failures < config.maxFailures) {
       if (Date.now() < next) { await delay(Math.min(HEARTBEAT_MS, next - Date.now())); continue; }
+      const unhealthy = preflight(config, dir);
+      if (unhealthy) {
+        progress.outcome = unhealthy;
+        progress.failures++;
+        publish();
+        next = Date.now() + config.interval;
+        continue;
+      }
       progress.running = true;
       progress.startedAt = Date.now();
       progress.runs++;
@@ -120,14 +128,6 @@ Each excerpt is read from the repo when this page is built. The explanations wer
       progress.failures = progress.outcome === 'exit 0' ? 0 : progress.failures + 1;
       publish();
       if (config.requireResult && !result.directive) { terminalReason = result.outcome; break; }
-      if (result.directive?.status === 'complete') { terminalReason = 'completed'; break; }
-      if (result.directive?.status === 'blocked') {
-        progress.failures++;
-        terminalReason = 'blocked';
-        break;
-      }
-      next = Date.now() + config.interval;
-    }
 ```
 
 [`scripts/agent-loop-runner.ts:30-56`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-runner.ts#L30-L56)
@@ -150,7 +150,31 @@ const HEARTBEAT_MS = 250;
 </details>
 
 <details>
-<summary><code>execute</code> · function · scripts/agent-loop-process.ts:71</summary>
+<summary><code>preflight</code> · function · scripts/agent-loop-process.ts:72</summary>
+
+Comment in the source: Runs the loop's preflight command; returns why the tick must skip, or null when the base is healthy.
+
+```ts
+export function preflight(config: Config, dir: string): string | null {
+  if (!config.preflight?.length) return null;
+  const fd = openSync(join(dir, 'preflight.log'), 'w', 0o600);
+  try {
+    const [command, ...args] = config.preflight;
+    const result = spawnSync(command, args, { cwd: config.cwd, stdio: ['ignore', fd, fd], timeout: config.timeout, windowsHide: true });
+    if (result.error) return `preflight failed: ${result.error.message}`;
+    return result.status === 0 ? null : `preflight failed (${result.signal ?? `exit ${result.status}`}); see preflight.log`;
+  } finally {
+    closeSync(fd);
+  }
+}
+```
+
+[`scripts/agent-loop-process.ts:72-83`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-process.ts#L72-L83)
+
+</details>
+
+<details>
+<summary><code>execute</code> · function · scripts/agent-loop-process.ts:85</summary>
 
 Runs one loop iteration: it deletes run-result.json in the state directory, renames any existing output.log to previous.log, and spawns the configured command without a shell (the warm argv on runs after the first when one is set, with {{SESSION}} replaced by the session id) in config.cwd, with stdout and stderr written to output.log and SCAFFOLD_AGENT and SCAFFOLD_AGENT_LOOP_RESULT set in its environment. It polls about every 100 ms and, if a cancelling stop request for this generation appears or config.timeout elapses, kills the child's process tree and resolves with outcome 'cancelled' or 'timeout'. Otherwise it resolves with the outcome 'exit N', 'signal X' or 'spawn error: ...'; when the exit is 0 and config.requireResult is set it also returns the directive read from run-result.json, or the outcome 'missing or invalid required result' if that file is absent or malformed.
 
@@ -181,12 +205,12 @@ export async function execute(config: Config, dir: string, run = 1, sessionOverr
       await delay(Math.min(POLL_MS, Math.max(1, deadline - Date.now())));
 ```
 
-[`scripts/agent-loop-process.ts:71-94`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-process.ts#L71-L94) (first 24 lines shown)
+[`scripts/agent-loop-process.ts:85-108`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-process.ts#L85-L108) (first 24 lines shown)
 
 </details>
 
 <details>
-<summary><code>save</code> · function · scripts/agent-loop-state.ts:97</summary>
+<summary><code>save</code> · function · scripts/agent-loop-state.ts:100</summary>
 
 Writes the value as pretty-printed JSON to the file `name` inside `dir` by first writing a uniquely named temp file with mode 0600 and then renaming it over the target, so readers never see a partial file. A rename that fails with EPERM, EBUSY or EACCES is retried up to 40 times with a short blocking sleep between attempts; any other error, or the last failed attempt, is thrown. The temp file is always removed.
 
@@ -209,12 +233,12 @@ export function save(dir: string, name: string, value: unknown): void {
 }
 ```
 
-[`scripts/agent-loop-state.ts:97-112`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-state.ts#L97-L112)
+[`scripts/agent-loop-state.ts:100-115`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-state.ts#L100-L115)
 
 </details>
 
 <details>
-<summary><code>stopRequest</code> · function · scripts/agent-loop-state.ts:173</summary>
+<summary><code>stopRequest</code> · function · scripts/agent-loop-state.ts:176</summary>
 
 Reads stopped.json in the state directory and returns its { generation, cancel } contents when its generation equals the one passed in. Returns undefined when the file does not exist or names a different generation, and throws if the file is not valid JSON.
 
@@ -227,32 +251,7 @@ export function stopRequest(dir: string, generation: string): { cancel: boolean 
 }
 ```
 
-[`scripts/agent-loop-state.ts:173-178`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-state.ts#L173-L178)
-
-</details>
-
-<details>
-<summary><code>status</code> · function · scripts/agent-loop-state.ts:187</summary>
-
-Takes a loop state directory and returns one object that merges config.json and progress.json with derived fields: driver 'node', armed, supervisor ('active', 'stopped' or 'stale'), running, interrupted, stopRequested, the count of unacknowledged steering messages, and the path to output.log. It only reads files and probes the supervisor PID with signal 0; it throws if config.json is missing or unparseable.
-
-Comment in the source: The single source of truth for loop status, shared by the CLI, the supervise loop, and test fixtures (which poll this directly instead of spawning a CLI process per poll).
-
-```ts
-export function status(dir: string): object {
-  const config = readConfig(dir);
-  const progress = readProgress(dir);
-  const live = alive(progress);
-  const stopped = stopRequest(dir, config.generation);
-  const pending = pendingSteering(dir, config.generation).length;
-  return { ...config, ...progress, driver: 'node', armed: live && !stopped && Date.now() < config.expiresAt,
-    supervisor: live ? 'active' : progress.ended ? 'stopped' : 'stale',
-    running: live && progress.running, interrupted: !live && progress.running,
-    stopRequested: !!stopped, pendingSteering: pending, log: join(dir, 'output.log') };
-}
-```
-
-[`scripts/agent-loop-state.ts:187-197`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-state.ts#L187-L197)
+[`scripts/agent-loop-state.ts:176-181`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-state.ts#L176-L181)
 
 </details>
 
@@ -2012,7 +2011,7 @@ function isDirectiveStatus(value: unknown): value is AgentDirective['status'] {
 </details>
 
 <details>
-<summary><code>AgentDirective</code> · interface · scripts/agent-loop-state.ts:30</summary>
+<summary><code>AgentDirective</code> · interface · scripts/agent-loop-state.ts:33</summary>
 
 The shape of the result a loop run reports back: a status of 'continue', 'complete' or 'blocked', a summary string, and an optional resume string. When resume is present the driver substitutes it for {{SESSION}} on the next run in place of the minted session id.
 
@@ -2028,12 +2027,12 @@ export interface AgentDirective {
 }
 ```
 
-[`scripts/agent-loop-state.ts:30-38`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-state.ts#L30-L38)
+[`scripts/agent-loop-state.ts:33-41`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-state.ts#L33-L41)
 
 </details>
 
 <details>
-<summary><code>status</code> · function · scripts/agent-loop-state.ts:187</summary>
+<summary><code>status</code> · function · scripts/agent-loop-state.ts:190</summary>
 
 Takes a loop state directory and returns one object that merges config.json and progress.json with derived fields: driver 'node', armed, supervisor ('active', 'stopped' or 'stale'), running, interrupted, stopRequested, the count of unacknowledged steering messages, and the path to output.log. It only reads files and probes the supervisor PID with signal 0; it throws if config.json is missing or unparseable.
 
@@ -2053,7 +2052,7 @@ export function status(dir: string): object {
 }
 ```
 
-[`scripts/agent-loop-state.ts:187-197`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-state.ts#L187-L197)
+[`scripts/agent-loop-state.ts:190-200`](https://github.com/victusfate/scaffold/blob/main/scripts/agent-loop-state.ts#L190-L200)
 
 </details>
 

@@ -410,7 +410,7 @@
         "anchor": "while (!stopRequest(dir, generation) && Date.now() < config.expiresAt && progress.failures < config.maxFailures) {",
         "before": 0,
         "count": 27,
-        "hash": "4f1219c56394",
+        "hash": "c6b601d3e844",
         "title": "supervise: the external driver's run loop",
         "explain": "The detached supervisor loops while no stop was requested, the lifetime has not expired and failures are under the limit. Each pass it marks a run as started, calls execute to run the configured command, then records the outcome and resets or raises the failure count. A result of complete or blocked ends the loop; otherwise the next run is set one interval after this run finished.",
         "why": "This is the external driver that fires a tick when no native /loop is available. The interval is counted from the end of a run, so it restarts ended work and never overlaps or paces a run that is still going.",

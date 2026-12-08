@@ -68,6 +68,20 @@ export function runArgv(config: Config, run: number, sessionOverride?: string): 
   return session ? base.map(token => token.split('{{SESSION}}').join(session)) : base;
 }
 
+/** Runs the loop's preflight command; returns why the tick must skip, or null when the base is healthy. */
+export function preflight(config: Config, dir: string): string | null {
+  if (!config.preflight?.length) return null;
+  const fd = openSync(join(dir, 'preflight.log'), 'w', 0o600);
+  try {
+    const [command, ...args] = config.preflight;
+    const result = spawnSync(command, args, { cwd: config.cwd, stdio: ['ignore', fd, fd], timeout: config.timeout, windowsHide: true });
+    if (result.error) return `preflight failed: ${result.error.message}`;
+    return result.status === 0 ? null : `preflight failed (${result.signal ?? `exit ${result.status}`}); see preflight.log`;
+  } finally {
+    closeSync(fd);
+  }
+}
+
 export async function execute(config: Config, dir: string, run = 1, sessionOverride?: string): Promise<ExecutionResult> {
   const log = join(dir, 'output.log');
   const resultPath = join(dir, RESULT_FILE);
