@@ -298,6 +298,8 @@ lib/linters/go/.golangci.yml
 lib/linters/go/lint-go.yml
 lib/linters/js/eslint.config.mjs
 lib/linters/js/lint-js.yml
+lib/linters/presets/footguns.mjs
+lib/linters/presets/footguns.test.ts
 lib/linters/mojo/lint-mojo.yml
 lib/linters/python/lint-python.yml
 lib/linters/python/ruff.toml

@@ -3,7 +3,7 @@
   "lede": "How /add-linter adds linter configs and CI workflows for the languages in a repo, without changing a config you already have until you approve a merge.",
   "detail": "../generated/add-linter.svg",
   "sources": ["docs/diagrams/src/add-linter.mmd", "skills/add-linter.md"],
-  "reviewed": "21aa5ae5b833",
+  "reviewed": "ab0288d14d39",
   "lanes": [
     { "id": "choose", "name": "Choose" },
     { "id": "write", "name": "Write" }

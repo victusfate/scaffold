@@ -123,6 +123,12 @@ tuning pass so the user can adapt opinionated defaults without fighting them:
    template in `lib/linters/ts/workspaces/` (see its README). It has a shared
    `packages/tsconfig.json`, per-package coverage floors and root aggregate scripts.
 
+7. **Footgun bans (JS/TS, opt-in).** Offer `lib/linters/presets/footguns.mjs`, which bans `useEffect`,
+   `useLayoutEffect` and imperative timers (`setTimeout`, `setInterval`, `requestAnimationFrame`) outside the
+   folders the user names as framework internals. APIs that need judgment to use well are where agents produce
+   slop; product code then calls the approved wrapper. Ask which folders hold the wrappers, copy the preset in,
+   and add `footguns({ allow: [...] })` last in the config. Off unless the user says yes.
+
 ## Step 6 — report results
 
 For each language processed, report:

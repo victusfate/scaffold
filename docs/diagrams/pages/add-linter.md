@@ -1068,7 +1068,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Legend: .bak - a backup of your original config
   > \| \`merged\` \| "✓ \[lang\]: merged into \[file\] (original kept as \[file\].bak)" \|
   >
-  > [`skills/add-linter.md:135`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L135)
+  > [`skills/add-linter.md:141`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L141)
 
 </details>
 
@@ -1090,7 +1090,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: The commit never includes .bak or .scaffold-new files.
   > \- \*\*Backups and sidecars are local artifacts.\*\* Do not commit \`\[configFile\].bak\` or
   >
-  > [`skills/add-linter.md:165`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L165)
+  > [`skills/add-linter.md:171`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L171)
 
 - **Confirmed** (from the diagram): T3: Show diff, write on approval (tuning edits)
   > \3. Apply confirmed edits to \`\[configFile\]\`, show the diff, write on approval.
@@ -1100,12 +1100,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): F1: Per language: written, deps, scripts, merged, tuned, skipped, declined
   > \| \`declined\` \| "— \[lang\]: left unchanged" \|
   >
-  > [`skills/add-linter.md:138`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L138)
+  > [`skills/add-linter.md:144`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L144)
 
 - **Confirmed** (from the diagram): F3: git commit: feat: add scaffold linter config
   > git commit -m "feat: add scaffold linter config for \[languages\]"
   >
-  > [`skills/add-linter.md:147`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L147)
+  > [`skills/add-linter.md:153`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L153)
 
 </details>
 
@@ -1139,7 +1139,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - Format-only languages (zig, mojo) get a workflow only and skip the merge and tune steps.
   > \- \*\*Format-only languages\*\* (zig, mojo): no config file, workflow only, so
   >
-  > [`skills/add-linter.md:154`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L154)
+  > [`skills/add-linter.md:160`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L160)
 
 - With no package.json the CLI reports an npm install one-liner instead of creating one, and the user is reminded to run npm install after deps are added.
   > \`package.json\`, the CLI reports the \`npm i -D …\` one-liner instead of creating
@@ -1149,12 +1149,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - If tools/linter-setup/run is not available, the skill falls back to copying templates from lib/linters/&lt;lang&gt;/ by hand.
   > \- If \`tools/linter-setup/run\` is not available (consumer repo without scaffold
   >
-  > [`skills/add-linter.md:168`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L168)
+  > [`skills/add-linter.md:174`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L174)
 
 - If the user declines the commit, the written files are listed so they can commit by hand.
   > If no, list the written files so the user can stage and commit them manually.
   >
-  > [`skills/add-linter.md:150`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L150)
+  > [`skills/add-linter.md:156`](https://github.com/victusfate/scaffold/blob/main/skills/add-linter.md#L156)
 
 ## Glossary
 
