@@ -15,6 +15,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 const LOCKS_BEHAVIOR = /^\s*(?:\/\/|#)\s*test-locks-behavior:\s*\S/m;
 // quality-ok: magic-number — ten minutes for one test file before it counts as failing on the base
@@ -28,8 +29,11 @@ export function runnerFor(path: string): Runner {
   return null;
 }
 
+/** One definition of a test file, shared with check-ratchet.ts. */
+export const TEST_FILE = /\.test\.[a-z]+$|(^|\/)test_[^/]*\.py$|_test\.py$|(^|\/)test-[^/]*\.sh$/;
+
 export function isTestFile(path: string): boolean {
-  return /\.test\.[a-z]+$|(^|\/)test_[^/]*\.py$|_test\.py$|(^|\/)test-[^/]*\.sh$/.test(path);
+  return TEST_FILE.test(path);
 }
 
 export interface Report { passedOnBase: string[]; notChecked: string[]; optedOut: string[] }
@@ -65,8 +69,7 @@ export function check(repo: string, base: string): Report {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flag = process.argv.indexOf('--base');
-  const base = flag >= 0 ? process.argv[flag + 1] ?? 'main' : 'main';
+  const { values: { base } } = parseArgs({ options: { base: { type: 'string', default: 'main' } } });
   const report = check(process.cwd(), base);
   for (const f of report.notChecked) console.log(`check-tests-fail-on-base: not checked (no runner): ${f}`);
   for (const f of report.optedOut) console.log(`check-tests-fail-on-base: locks existing behaviour by its own note: ${f}`);

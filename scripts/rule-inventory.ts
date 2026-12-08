@@ -15,9 +15,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const SOURCES = ['AGENTS.md', 'docs/agents-detail.md', 'lib/code-quality-rubric.md'];
-export const MAP_FILE = '.agent/rule-enforcement.json';
-export const OUT_FILE = 'docs/rule-inventory.md';
+const SOURCES = ['AGENTS.md', 'docs/agents-detail.md', 'lib/code-quality-rubric.md'];
+const MAP_FILE = '.agent/rule-enforcement.json';
+const OUT_FILE = 'docs/rule-inventory.md';
 const BINDING = /\b(must|never|only|always|refuse[sd]?|do not|don't|required?)\b/i;
 const MIN_RULE_CHARS = 20;
 const SHOWN_CHARS = 160;

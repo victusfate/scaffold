@@ -78,7 +78,7 @@ export function check(files: Map<string, string>, skillMax = SKILL_MAX_BYTES): s
 
 const MECHANICAL_TAG = /\[mechanical: ([^\]]*)\]/g;
 const ESLINT_CONFIG = 'eslint.config.mjs';
-export const RUBRIC = 'lib/code-quality-rubric.md';
+const RUBRIC = 'lib/code-quality-rubric.md';
 
 /**
  * A rule tagged mechanical must name its enforcer, or a model still judges it while the tag claims otherwise:
@@ -110,8 +110,8 @@ export function guidelineFiles(root: string): Map<string, string> {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const files = guidelineFiles(process.argv[2] ?? process.cwd());
   const root = process.argv[2] ?? process.cwd();
+  const files = guidelineFiles(root);
   const read = (p: string) => existsSync(join(root, p)) ? readFileSync(join(root, p), 'utf8') : null;
   const rubric = read(RUBRIC);
   const errors = [...check(files), ...(rubric ? mechanicalTagErrors(rubric, read) : [])];

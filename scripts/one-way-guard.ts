@@ -65,7 +65,7 @@ function git(args: string[]): Decision {
   if (sub === 'push') return gitPush(args);
   if (sub === 'reset' && rest.includes('--hard')) return ask('git reset --hard discards uncommitted work.');
   if (sub === 'clean' && rest.some(a => /^-[a-z]*f/.test(a))) return ask('git clean -f deletes untracked files for good.');
-  if (sub === 'branch' && rest.some(a => a === '-D' || a === '--delete' && rest.includes('--force'))) return ask('force-deletes a branch that may hold unmerged work.');
+  if (sub === 'branch' && rest.some(a => a === '-D' || (a === '--delete' && rest.includes('--force')))) return ask('force-deletes a branch that may hold unmerged work.');
   return null;
 }
 
@@ -74,7 +74,7 @@ function gh(args: string[]): Decision {
   return args.includes('delete') ? ask(`gh ${args.slice(0, 2).join(' ')} delete cannot be undone.`) : null;
 }
 
-export function decideCommand(line: string, cwd: string): Decision {
+function decideCommand(line: string, cwd: string): Decision {
   for (const tokens of commands(line)) {
     const [program, ...args] = tokens.filter(t => !/^\w+=/.test(t) && t !== 'sudo');
     const decision = program === 'git' ? git(args.filter((a, i) => !(args[i - 1] === '-C' || a === '-C')))

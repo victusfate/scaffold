@@ -16,11 +16,12 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { TEST_FILE } from './check-tests-fail-on-base.ts';
 
-export const BASELINE = '.quality-baseline.json';
+const BASELINE = '.quality-baseline.json';
 const SUPPRESSIONS = 'eslint-suppressions.json';
 const PRAGMA = /^\s*(?:\/\/|#|<!--)\s*quality-(?:override|ok):\s*(\S[^—]*?)\s*—/;
-const SKIPPED = /(^|\/)(test-[^/]*\.sh|[^/]*\.test\.[^/]+)$|^docs\/|^\.agent\//;
+const NOT_SOURCE = /^docs\/|^\.agent\//;
 
 export type Counts = { eslintSuppressions: number; overrides: number };
 
@@ -39,7 +40,7 @@ export function countPragmas(text: string): number {
 }
 
 export function isCounted(path: string): boolean {
-  return !SKIPPED.test(path);
+  return !TEST_FILE.test(path) && !NOT_SOURCE.test(path);
 }
 
 export function compare(baseline: Counts, current: Counts): { errors: string[]; lowered: Counts | null } {
@@ -68,8 +69,9 @@ function measure(): Counts {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const current = measure();
   const write = (counts: Counts) => writeFileSync(BASELINE, JSON.stringify(counts, null, 2) + '\n');
-  if (process.argv.includes('--write') || !existsSync(BASELINE)) {
-    if (!process.argv.includes('--write')) console.log(`check-ratchet: no ${BASELINE}; writing today's counts as the baseline`);
+  const writeFlag = process.argv.includes('--write');
+  if (writeFlag || !existsSync(BASELINE)) {
+    if (!writeFlag) console.log(`check-ratchet: no ${BASELINE}; writing today's counts as the baseline`);
     write(current);
     console.log(`check-ratchet: baseline ${JSON.stringify(current)}`);
     process.exit(0);

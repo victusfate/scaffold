@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const HEADER = ['Feature', 'Entry point', 'Probe', 'Expected'];
+const HEADER = ['Feature', 'Entry point', 'Probe', 'Expected'];
 const PROBE_SCRIPT = /qa\/probes\/[\w./-]+/g;
 
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());

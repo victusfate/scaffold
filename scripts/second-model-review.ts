@@ -12,6 +12,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 export const UNAVAILABLE = 3;
 // quality-ok: magic-number — a full review by a second model can take many minutes; stop it after 20
@@ -30,7 +31,7 @@ export function secondCommand(caller: string, override = process.env.SCAFFOLD_SE
   return caller === 'codex' ? COMMANDS.claude : COMMANDS.codex;
 }
 
-export function onPath(command: string): boolean {
+function onPath(command: string): boolean {
   const probe = process.platform === 'win32' ? spawnSync('where', [command]) : spawnSync('sh', ['-c', 'command -v "$1"', 'sh', command]);
   return probe.status === 0;
 }
@@ -44,13 +45,12 @@ export function review(brief: string, argv: string[]): { status: number; text: s
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [briefPath, ...rest] = process.argv.slice(2);
+  const { values, positionals: [briefPath] } = parseArgs({ allowPositionals: true, options: { caller: { type: 'string', default: 'claude' } } });
   if (!briefPath) {
     console.error('usage: second-model-review.ts <brief.md> [--caller claude|codex]');
     process.exit(2);
   }
-  const flag = rest.indexOf('--caller');
-  const result = review(readFileSync(briefPath, 'utf8'), secondCommand(flag >= 0 ? rest[flag + 1] ?? 'claude' : 'claude'));
+  const result = review(readFileSync(briefPath, 'utf8'), secondCommand(values.caller));
   (result.status === 0 ? process.stdout : process.stderr).write(result.text.endsWith('\n') ? result.text : `${result.text}\n`);
   process.exit(result.status);
 }

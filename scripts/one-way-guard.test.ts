@@ -19,7 +19,7 @@ const table: [string, 'allow' | 'ask' | 'deny'][] = [
   ['cd x && git -C sub push --force', 'deny'],
   ['GIT_TRACE=1 git push -f', 'deny'],
   // Ordinary pushes, including the documented branch push, pass.
-  ['git push -u origin ccr-a08cffa3-q1ipov', 'allow'],
+  ['git push -u origin feat/x', 'allow'],
   ['git push --follow-tags origin feat', 'allow'],
   ['git push', 'allow'],
   ['git push origin maintenance', 'allow'],

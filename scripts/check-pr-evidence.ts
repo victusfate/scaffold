@@ -12,8 +12,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { matchesGlob } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
-export const PATHS_FILE = '.agent/evidence-paths.txt';
+const PATHS_FILE = '.agent/evidence-paths.txt';
 const ARTIFACT = /!?\[[^\]]*\]\([^)]+\)|^\s*\|.*\|\s*$|^```/m;
 const NOT_APPLICABLE = /^\s*N\/A\s+[—-]\s+\S+(\s+\S+){2,}/m;
 
@@ -25,9 +26,9 @@ export function evidenceSection(body: string): string | null {
 export function checkEvidence(body: string, changed: string[], userFacing: string[]): string[] {
   const section = evidenceSection(body);
   if (section === null) return ['no "## Evidence" section: add screenshots, a recording, the /qa results table or command output that shows the change working'];
-  const touched = changed.filter(f => userFacing.some(glob => matchesGlob(f, glob)));
   if (ARTIFACT.test(section)) return [];
   if (NOT_APPLICABLE.test(section)) {
+    const touched = changed.filter(f => userFacing.some(glob => matchesGlob(f, glob)));
     return touched.length ? [`"N/A" is not enough: the diff changes user-facing ${touched.slice(0, 3).join(', ')}; ` +
       'run /qa and attach what a user would see'] : [];
   }
@@ -41,14 +42,12 @@ function userFacingGlobs(): string[] {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [bodyPath, ...rest] = process.argv.slice(2);
+  const { values, positionals: [bodyPath] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string', default: 'main' } } });
   if (!bodyPath) {
     console.error('usage: check-pr-evidence.ts <body.md> [--base main]');
     process.exit(2);
   }
-  const flag = rest.indexOf('--base');
-  const base = flag >= 0 ? rest[flag + 1] ?? 'main' : 'main';
-  const changed = execFileSync('git', ['diff', '--name-only', `${base}...HEAD`], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  const changed = execFileSync('git', ['diff', '--name-only', `${values.base}...HEAD`], { encoding: 'utf8' }).split('\n').filter(Boolean);
   const errors = checkEvidence(readFileSync(bodyPath, 'utf8'), changed, userFacingGlobs());
   for (const e of errors) console.error(`check-pr-evidence: ${e}`);
   if (errors.length) process.exit(1);

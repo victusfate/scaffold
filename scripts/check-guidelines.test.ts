@@ -69,8 +69,6 @@ try {
   assert.match(check(files)[0], /skills\/loop\/reference.md: process-safety rule/);
 } finally { rmSync(root, { recursive: true, force: true }); }
 
-console.log('check-guidelines.test: ok');
-
 // A rubric rule tagged mechanical must name the check that enforces it.
 {
   const repo = new Map([
@@ -86,3 +84,5 @@ console.log('check-guidelines.test: ok');
     assert.match(errors[0], /name a check this repo runs/, bad);
   }
 }
+
+console.log('check-guidelines.test: ok');
