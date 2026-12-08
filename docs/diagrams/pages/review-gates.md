@@ -791,12 +791,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Collect the branch's diff and the full text of every changed file.
   > Pass each the diff (\`git diff main...HEAD\`) and the changed-file contents.
   >
-  > [`skills/code-refiner.md:38`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L38)
+  > [`skills/code-refiner.md:39`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L39)
 
 - **Confirmed**: The diff is git diff main...HEAD.
   > Pass each the diff (\`git diff main...HEAD\`) and the changed-file contents.
   >
-  > [`skills/code-refiner.md:38`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L38)
+  > [`skills/code-refiner.md:39`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L39)
 
 - **Confirmed**: For the whole repo instead of a diff, /simplify --full ranks the worst files first.
   > Files are ranked worst-first and there is no 10/10 gate
@@ -808,7 +808,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: gather → reviewers: Diff collected (payload: diff + changed files)
   > Pass each the diff (\`git diff main...HEAD\`) and the changed-file contents.
   >
-  > [`skills/code-refiner.md:38`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L38)
+  > [`skills/code-refiner.md:39`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L39)
 
 </details>
 
@@ -817,7 +817,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (from the diagram): Legend: isolated reviewer — fresh subagent with no session context, so it reviews objectively
   > has isolated context (no session priors) and applies its source skill's criteria
   >
-  > [`skills/code-refiner.md:27`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L27)
+  > [`skills/code-refiner.md:28`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L28)
 
   The source states the isolated context but not that it makes the review objective; "so it reviews objectively" is the page's own rationale.
 
@@ -827,42 +827,42 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: A correctness reviewer and a structure reviewer read the diff in parallel, without editing.
   > The two reviews are \*\*read-only\*\*, so they run concurrently with no write
   >
-  > [`skills/code-refiner.md:20`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L20)
+  > [`skills/code-refiner.md:21`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L21)
 
 - **Confirmed**: Correctness: /validate — Finds correctness bugs.
   > \1. \*\*Correctness reviewer\*\* — apply Phase 2 of \[\`skills/validate.md\`\](validate.md):
   >
-  > [`skills/code-refiner.md:30`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L30)
+  > [`skills/code-refiner.md:31`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L31)
 
 - **Confirmed**: Correctness: /validate — A test weakened to pass counts as a defect.
   > correctness bugs + the test-integrity check (a test weakened to pass is a
   >
-  > [`skills/code-refiner.md:31`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L31)
+  > [`skills/code-refiner.md:32`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L32)
 
 - **Confirmed**: Structure: /simplify — Scores the rubric and lists cleanups.
   > Return \`SCORES\_STRUCTURE\` (the Quality Scores table) + violations.
   >
-  > [`skills/code-refiner.md:36`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L36)
+  > [`skills/code-refiner.md:37`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L37)
 
 - **Confirmed**: Structure: /simplify — Checks diff economy and repeated code across files.
   > cleanup dimensions, the diff-economy lens, and the cross-file DRY check.
   >
-  > [`skills/code-refiner.md:35`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L35)
+  > [`skills/code-refiner.md:36`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L36)
 
 - **Confirmed**: Each reviewer starts fresh, with no session context.
   > has isolated context (no session priors) and applies its source skill's criteria
   >
-  > [`skills/code-refiner.md:27`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L27)
+  > [`skills/code-refiner.md:28`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L28)
 
 - **Confirmed**: reviewers → merge: Both reports in (payload: findings + scores)
   > Combine the two result sets into one ordered work list:
   >
-  > [`skills/code-refiner.md:42`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L42)
+  > [`skills/code-refiner.md:43`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L43)
 
 - **Confirmed**: Rubric: Four scores for code: Quality, Readability, Encapsulation, Clarity.
   > \| File \| Quality \| Readability \| Encapsulation \| Clarity \|
   >
-  > [`skills/code-refiner.md:80`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L80)
+  > [`skills/code-refiner.md:81`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L81)
 
 - **Confirmed**: Diff economy: Added lines must earn their place; deletions that keep behavior count as credit.
   > \- \*\*Credit deletions.\*\* A change that removes complexity while behavior remains is the target, not a red flag.
@@ -874,7 +874,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Stage title: Two isolated reviewers in parallel
   > \*\*Phase 1 — parallel review (two isolated reviewers, find-only):\*\*
   >
-  > [`skills/code-refiner.md:24`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L24)
+  > [`skills/code-refiner.md:25`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L25)
 
 </details>
 
@@ -886,32 +886,32 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Combine both reports into one ordered work list, correctness first.
   > \- \*\*Order\*\* the work: correctness fixes first (keep behavior stable), then
   >
-  > [`skills/code-refiner.md:45`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L45)
+  > [`skills/code-refiner.md:46`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L46)
 
 - **Confirmed**: Findings on the same lines become one item.
   > \- \*\*Dedupe\*\* overlaps — a correctness finding and a structural violation on the
   >
-  > [`skills/code-refiner.md:43`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L43)
+  > [`skills/code-refiner.md:44`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L44)
 
 - **Confirmed**: If both reviews are clean, the fix step is skipped.
   > \- If both review sets are clean (no correctness findings, all dimensions 10/10),
   >
-  > [`skills/code-refiner.md:48`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L48)
+  > [`skills/code-refiner.md:49`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L49)
 
 - **Confirmed**: Run standalone without --fix, it presents the list and waits for approval.
   > \- \*\*Review\*\* (standalone default, no \`--fix\`): run Phases 1–2 and present the
   >
-  > [`skills/code-refiner.md:65`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L65)
+  > [`skills/code-refiner.md:66`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L66)
 
 - **Confirmed**: merge → fixer: Work list ordered (payload: work list)
   > A \*\*single\*\* agent applies the merged work list to the working tree in one
   >
-  > [`skills/code-refiner.md:53`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L53)
+  > [`skills/code-refiner.md:54`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L54)
 
 - **Confirmed** (from the diagram): Order: correctness first, then structure
   > structural fixes. Note where a structural refactor would dissolve a correctness
   >
-  > [`skills/code-refiner.md:46`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L46)
+  > [`skills/code-refiner.md:47`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L47)
 
 </details>
 
@@ -923,27 +923,27 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: A single agent applies the whole list, then re-runs the tests if a test runner is found.
   > \1. Re-run the test suite (if a runner is detectable). A test must not be weakened
   >
-  > [`skills/code-refiner.md:55`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L55)
+  > [`skills/code-refiner.md:56`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L56)
 
 - **Confirmed**: Only one agent edits, so two agents never change the same files at once.
   > conflict. The fix is a \*\*single serial pass\*\*, so two agents never edit the same
   >
-  > [`skills/code-refiner.md:21`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L21)
+  > [`skills/code-refiner.md:22`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L22)
 
 - **Confirmed**: If a fix needs a test changed, it is surfaced, never weakened to pass.
   > to pass — if a fix would require changing a test, surface it instead.
   >
-  > [`skills/code-refiner.md:56`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L56)
+  > [`skills/code-refiner.md:57`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L57)
 
 - **Confirmed**: fixer → reverify: Fixes applied, tests re-run (payload: new diff)
   > \2. \*\*Re-verify\*\* — start a fresh correctness + structural check on the new diff to
   >
-  > [`skills/code-refiner.md:57`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L57)
+  > [`skills/code-refiner.md:58`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L58)
 
 - **Confirmed** (from the diagram): One serial fixer
   > \- Phase 3 is single-agent and serial — never parallelize the fix.
   >
-  > [`skills/code-refiner.md:93`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L93)
+  > [`skills/code-refiner.md:94`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L94)
 
 </details>
 
@@ -962,12 +962,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: A fresh check confirms correctness is clear and every rubric score is 10/10.
   > confirm findings resolved and nothing regressed. Gate: structural dimensions
   >
-  > [`skills/code-refiner.md:58`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L58)
+  > [`skills/code-refiner.md:59`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L59)
 
 - **Confirmed**: On a regression it fixes once more; if that still fails, it surfaces what remains and stops.
   > regression; if it still fails, surface the remaining items and stop.
   >
-  > [`skills/code-refiner.md:60`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L60)
+  > [`skills/code-refiner.md:61`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L61)
 
 </details>
 
@@ -1035,7 +1035,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - Mode is detected from context: triggered by feature-chain or tdd (or with --fix) the refiner auto-fixes through all three phases; the flow shows only the standalone wait.
   > Detect mode from context: triggered by feature-chain/tdd → auto-fix; invoked
   >
-  > [`skills/code-refiner.md:68`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L68)
+  > [`skills/code-refiner.md:69`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L69)
 
 - Every PR body must carry a "## Critical changes" section of at most five path:line notes; this Review economics rule is not shown.
   > Machines check what they can; agent review stays line by line. Every PR body carries \*\*\`\#\# Critical changes\`\*\*:
@@ -1050,7 +1050,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - When a structural refactor would dissolve a correctness finding, the merge step plans that work once, not twice.
   > finding — do that once, not twice.
   >
-  > [`skills/code-refiner.md:47`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L47)
+  > [`skills/code-refiner.md:48`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L48)
 
 - The --effort flag is passed through to the correctness review and --comment posts the merged findings as inline PR comments.
   > \- \`--comment\` — post the merged findings as inline PR comments

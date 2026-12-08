@@ -12,6 +12,7 @@ readability scoring) belongs to `/simplify`, including its full-repo survey
 - `--full` — review all tracked source files instead of just the branch diff
 - `--comment` — post findings as inline PR review comments via GitHub MCP tools
 - `--fix` — apply findings directly to the working tree
+- `--second-model` — also send the reviewer brief to a different model family (on by default at `--effort max`)
 
 ## Execution model
 
@@ -74,6 +75,13 @@ Deduplicate and rank by confidence then severity. Return findings as plain text 
 file.ext:line — [type] description
 ```
 Group by file.
+
+**Phase 2b — second model (only with `--second-model`, or at `--effort max`):**
+Different model families miss different things. Write the exact reviewer prompt from Phase 1 to a scratch file
+and run `node scripts/second-model-review.ts <file> --caller <your family>` (claude or codex), in parallel with the
+Phase 2 subagent. Exit 3 means no second CLI is installed: say "second-model review not run" in the report and
+continue with one model; never present a one-model review as two. Merge its findings with the subagent's, tag
+each with the model that found it, and rank a finding both raised first.
 
 **Phase 3 — act (invoking agent):**
 Receive the reviewer's findings, then:

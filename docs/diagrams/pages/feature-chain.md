@@ -908,7 +908,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: A test weakened to pass counts as a defect, not a fix.
   > \- A test weakened to reach green is a defect, not a fix (per \`validate\`).
   >
-  > [`skills/code-refiner.md:95`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L95)
+  > [`skills/code-refiner.md:96`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L96)
 
   The sources only say tests can be weakened during GREEN and the correctness track catches it; the defect-not-a-fix wording is in skills/code-refiner.md, which would need adding to sources.
 

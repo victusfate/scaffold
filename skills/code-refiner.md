@@ -14,6 +14,7 @@ gate, or standalone before a PR. For a full-repo survey (not a diff), use
 - `--effort low|medium|high|max` — passed through to the correctness review (default: `medium`)
 - `--fix` — apply the merged fixes (default standalone: review-only, present and wait)
 - `--comment` — post the merged findings as inline PR comments
+- `--second-model` — passed through to the correctness review (`/validate` Phase 2b)
 
 ## Execution model
 

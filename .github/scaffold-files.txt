@@ -14,6 +14,8 @@ scripts/check-pr-evidence.ts
 scripts/check-pr-evidence.test.ts
 scripts/check-tests-fail-on-base.ts
 scripts/check-tests-fail-on-base.test.ts
+scripts/second-model-review.ts
+scripts/second-model-review.test.ts
 scripts/check-guidelines.ts
 scripts/check-guidelines.test.ts
 scripts/delivery-metrics.ts
