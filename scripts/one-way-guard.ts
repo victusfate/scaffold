@@ -13,14 +13,17 @@
 //   echo '{"tool_name":"Bash","tool_input":{"command":"git push --force"}}' | node scripts/one-way-guard.ts
 
 import { readFileSync } from 'node:fs';
-import { isAbsolute, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export type Decision = { decision: 'deny' | 'ask'; reason: string } | null;
 
 const PROTECTED = new Set(['main', 'master']);
 const MCP_ONE_WAY = /^mcp__.*(send|publish|share|delete|trash|forward|reply)/i;
-const SAFE_ROOTS = ['/tmp/'];
+const SAFE_ROOTS = ['/tmp', tmpdir()];
+// Inside a root, by path rather than by string prefix: Windows paths use backslashes and drive letters.
+const within = (root: string, abs: string) => { const rel = relative(root, abs); return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel); };
 
 /** Splits a shell line into simple commands, each a token list. Quotes group; operators separate. */
 export function commands(line: string): string[][] {
@@ -55,7 +58,7 @@ function rmTargets(args: string[], cwd: string): Decision {
   const outside = args.filter(a => !a.startsWith('-')).filter(a => {
     if (a.startsWith('~') || a === '/' || a === '*' || a === '.' || a.includes('$')) return true;
     const abs = isAbsolute(a) ? a : resolve(cwd, a);
-    return !(abs.startsWith(cwd + '/') || SAFE_ROOTS.some(root => abs.startsWith(root)));
+    return !(within(cwd, abs) || SAFE_ROOTS.some(root => within(root, abs)));
   });
   return outside.length ? ask(`recursive delete outside the project: ${outside.join(' ')}`) : null;
 }

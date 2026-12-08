@@ -10,7 +10,8 @@
 //   node scripts/second-model-review.ts <brief.md> [--caller claude|codex]
 
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { extname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -31,14 +32,22 @@ export function secondCommand(caller: string, override = process.env.SCAFFOLD_SE
   return caller === 'codex' ? COMMANDS.claude : COMMANDS.codex;
 }
 
-function onPath(command: string): boolean {
-  const probe = process.platform === 'win32' ? spawnSync('where', [command]) : spawnSync('sh', ['-c', 'command -v "$1"', 'sh', command]);
-  return probe.status === 0;
+/** How to launch a command, or undefined when it isn't installed. On Windows, spawnSync without a shell runs only a
+ *  .exe, so a .cmd shim goes through cmd.exe and an extensionless shell shim (Git Bash, npm) through sh. */
+function launcher(command: string): string[] | undefined {
+  if (process.platform !== 'win32') return spawnSync('sh', ['-c', 'command -v "$1"', 'sh', command]).status === 0 ? [command] : undefined;
+  const found = isAbsolute(command) ? (existsSync(command) ? command : '')
+    : (spawnSync('where', [command], { encoding: 'utf8' }).stdout ?? '').split(/\r?\n/)[0].trim();
+  if (!found) return undefined;
+  const ext = extname(found).toLowerCase();
+  if (ext === '.exe' || ext === '.com') return [found];
+  return ext === '.cmd' || ext === '.bat' ? ['cmd.exe', '/d', '/c', found] : ['sh', found];
 }
 
 export function review(brief: string, argv: string[]): { status: number; text: string } {
-  if (!onPath(argv[0])) return { status: UNAVAILABLE, text: `second-model review not run: ${argv[0]} is not installed` };
-  const run = spawnSync(argv[0], argv.slice(1), { input: brief, encoding: 'utf8', timeout: REVIEW_TIMEOUT_MS, maxBuffer: MAX_OUTPUT });
+  const exe = launcher(argv[0]);
+  if (!exe) return { status: UNAVAILABLE, text: `second-model review not run: ${argv[0]} is not installed` };
+  const run = spawnSync(exe[0], [...exe.slice(1), ...argv.slice(1)], { input: brief, encoding: 'utf8', timeout: REVIEW_TIMEOUT_MS, maxBuffer: MAX_OUTPUT });
   if (run.error) return { status: 1, text: `second-model review failed: ${run.error.message}` };
   if (run.status !== 0) return { status: 1, text: `second-model review failed (${argv[0]} exit ${run.status}): ${run.stderr.trim().slice(-STDERR_TAIL_CHARS)}` };
   return { status: 0, text: run.stdout };
