@@ -22,6 +22,11 @@
 LICENSE
 README.md
 package.json
+.quality-baseline.json
+.agent/rule-enforcement.json
+docs/rule-inventory.md
+scripts/rule-inventory.ts
+scripts/rule-inventory.test.ts
 
 # Scaffold's own ESLint config (dogfoods the shipped template). Consumers get
 # the template at lib/linters/ts/eslint.config.mjs via the linter-setup tooling.

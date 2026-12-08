@@ -83,7 +83,13 @@ Capture each phase's PASS/FAIL from the output. **Track readiness** for the PR b
 Record the per-phase PASS/FAIL table + the readiness verdict (READY / DRAFT-<red gates> / UNVERIFIED)
 for Step 6.
 
-### Step 2c — security checks (CI)
+### Step 2c — new tests must fail on the old code
+
+Run `node scripts/check-tests-fail-on-base.ts` (when it exists). A test that already passes on the merge base
+proves nothing about this change: make it assert the new behaviour, or mark a deliberate pin with a
+`// test-locks-behavior: <reason>` comment. Record the result as a row in the *Pre-merge gate status* table.
+
+### Step 2d — security checks (CI)
 
 Nothing to run locally: the `Security scan` CI check covers it. If it fails, follow
 [AGENTS.md *Security checks*](../AGENTS.md#security-checks).
@@ -192,6 +198,11 @@ security, CI/release, anything `[unverified]`. At most five, ranked by blast rad
 |------|---------|-------------|---------------|---------|
 | <paste score table from Step 5> |
 
+## Evidence
+<what a reviewer can check without reading the diff: screenshots or a recording of the changed flow, the /qa
+results table, a /diagram state diagram when user-facing transitions changed, or command output. A change with
+nothing observable says "N/A — <reason>".>
+
 ## Test plan
 - [ ] <concrete thing to verify>
 - [ ] <another thing>
@@ -200,6 +211,11 @@ security, CI/release, anything `[unverified]`. At most five, ranked by blast rad
 ```
 
 Keep bullets factual: what changed and why, not how you built it.
+
+**Evidence check:** save the drafted body to a scratch file and run
+`node scripts/check-pr-evidence.ts <body-file>` (when the script exists). It fails on a missing or empty
+Evidence section, and refuses "N/A" when the diff touches a path listed in `.agent/evidence-paths.txt`. Fix
+the evidence (run `/qa`, attach its output), never the check.
 
 **Prose check:** run `/deslop` in edit mode on the drafted title and the body's
 prose (Summary bullets, Test plan items). Keep the template headings, the gate and

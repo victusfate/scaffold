@@ -12,6 +12,7 @@ readability scoring) belongs to `/simplify`, including its full-repo survey
 - `--full` — review all tracked source files instead of just the branch diff
 - `--comment` — post findings as inline PR review comments via GitHub MCP tools
 - `--fix` — apply findings directly to the working tree
+- `--second-model` — also send the reviewer brief to a different model family (on by default at `--effort max`)
 
 ## Execution model
 
@@ -23,7 +24,10 @@ Run the review as a separate Agent with isolated context. The agent invoking thi
 Without `--full`:
 1. Run `git diff main...HEAD --name-only` to get changed files.
 2. Run `git diff main...HEAD` to capture the full diff.
-3. Start a reviewer subagent with the diff text and all review criteria embedded verbatim in the prompt.
+3. Run `node scripts/check-tests-fail-on-base.ts` (when it exists). It runs each added or changed test against
+   the merge base; a test that already passes there is a Pass 2 finding, decided by the script rather than by
+   the reviewer. Include its output in the reviewer prompt.
+4. Start a reviewer subagent with the diff text and all review criteria embedded verbatim in the prompt.
 
 With `--full`:
 1. Run `git ls-files` to get all tracked source files, excluding generated files, lock files, and fixtures (the same exclusions as `/simplify --full`).
@@ -71,6 +75,13 @@ Deduplicate and rank by confidence then severity. Return findings as plain text 
 file.ext:line — [type] description
 ```
 Group by file.
+
+**Phase 2b — second model (only with `--second-model`, or at `--effort max`):**
+Different model families miss different things. Write the exact reviewer prompt from Phase 1 to a scratch file
+and run `node scripts/second-model-review.ts <file> --caller <your family>` (claude or codex), in parallel with the
+Phase 2 subagent. Exit 3 means no second CLI is installed: say "second-model review not run" in the report and
+continue with one model; never present a one-model review as two. Merge its findings with the subagent's, tag
+each with the model that found it, and rank a finding both raised first.
 
 **Phase 3 — act (invoking agent):**
 Receive the reviewer's findings, then:

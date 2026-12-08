@@ -499,7 +499,7 @@
         "anchor": "if [ -f scripts/update-skills-doc.ts ]; then node scripts/update-skills-doc.ts --check; fi",
         "before": 3,
         "count": 4,
-        "hash": "e63825f33b2e",
+        "hash": "abeaade981fe",
         "title": "pre-commit: run the validator on every commit",
         "explain": "At the end of the hook, if scripts/check-resolvable.ts exists it is run without --strict, so duplicated blocks only warn. Then the skills-doc freshness check runs if its script exists. The hook uses 'set -eu', so a failing check aborts the commit.",
         "why": "Where the hook is enabled, the agent cannot commit the new skill's files with a broken registration even if it skipped the manual validate step.",

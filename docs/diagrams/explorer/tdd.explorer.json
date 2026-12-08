@@ -3,7 +3,7 @@
   "lede": "How a feature gets built one thin slice at a time: a failing test, the least code that passes it, a quality check, a commit.",
   "detail": "../generated/tdd.svg",
   "sources": ["docs/diagrams/src/tdd.mmd", "skills/tdd.md"],
-  "reviewed": "da0dc8028c15",
+  "reviewed": "d83022eb0c6d",
   "lanes": [
     { "id": "plan", "name": "Plan" },
     { "id": "build", "name": "Build" },

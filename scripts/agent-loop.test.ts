@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { cleanTerminalStartup, duration } from './agent-loop-state.ts';
 import type { Config } from './agent-loop-state.ts';
-import { execute, runArgv } from './agent-loop-process.ts';
+import { execute, preflight, runArgv } from './agent-loop-process.ts';
 
 const cli = fileURLToPath(new URL('./agent-loop.ts', import.meta.url));
 const codexAdapter = fileURLToPath(new URL('./agent-loop-codex.ts', import.meta.url));
@@ -138,4 +138,18 @@ void test('Codex adapter produces a private result and fails closed on protocol 
     assert.match(invalid.stderr, /Unexpected token|JSON/);
     assert.equal(existsSync(resultPath), false);
   } finally { rmSync(cwd, { recursive: true, force: true }); }
+});
+void test('preflight gates a tick on a healthy base and logs why it skipped', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'agent-loop-preflight-'));
+  try {
+    const node = process.execPath;
+    assert.equal(preflight(baseConfig({ cwd: dir, timeout: 10_000 }), dir), null, 'no preflight configured');
+    assert.equal(preflight(baseConfig({ cwd: dir, timeout: 10_000, preflight: [node, '-e', 'process.exit(0)'] }), dir), null);
+    const red = preflight(baseConfig({ cwd: dir, timeout: 10_000, preflight: [node, '-e', 'console.log("2 failing");process.exit(1)'] }), dir);
+    assert.match(red ?? '', /preflight failed \(exit 1\)/);
+    assert.match(readFileSync(join(dir, 'preflight.log'), 'utf8'), /2 failing/);
+    assert.match(preflight(baseConfig({ cwd: dir, timeout: 10_000, preflight: ['/no/such/binary'] }), dir) ?? '', /preflight failed: /);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

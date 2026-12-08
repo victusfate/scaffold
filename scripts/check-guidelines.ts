@@ -7,12 +7,13 @@
 //     exempt, and so is a paragraph carrying a `quality-override:` pragma that explains the repetition;
 //   - "the root" for the orchestrator (the canonical term);
 //   - a skill over SKILL_MAX_BYTES, unless it carries `quality-ok: skill-length — <reason>`.
-//   - common process-safety restatements outside the canonical ownership section, or a missing policy pointer.
+//   - common process-safety restatements outside the canonical ownership section, or a missing policy pointer;
+//   - a rubric `[mechanical: …]` tag that does not name a check this repo runs (mechanicalTagErrors).
 // Nested skill references are checked too. AGENTS.md's size limit is scripts/check-agents-detail.ts.
 //
 //   node scripts/check-guidelines.ts [repo-root]
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
@@ -48,7 +49,7 @@ function processErrors(path: string, text: string): string[] {
   const errors = processCopies(path, text).map(copy =>
     `${path}: process-safety rule outside ${PROCESS_HOME}; link to it instead: "${copy.slice(0, 80)}…"`);
   if (PROCESS_POINTERS.has(path) && !text.includes(PROCESS_HOME))
-    errors.push(`${path} needs a process-safety pointer to ${PROCESS_HOME}`);
+    errors.push(`${path} needs a process-safety pointer: link to ${PROCESS_HOME} rather than restating its rules`);
   return errors;
 }
 
@@ -68,11 +69,36 @@ export function check(files: Map<string, string>, skillMax = SKILL_MAX_BYTES): s
     });
     const bytes = Buffer.byteLength(text, 'utf8');
     if (path.startsWith('skills/') && bytes > skillMax && !SKILL_PRAGMA.test(text))
-      errors.push(`${path} is ${bytes} bytes, over the ${skillMax}-byte skill budget; cut repetition or move detail to a referenced doc`);
+      errors.push(`${path} is ${bytes} bytes, over the ${skillMax}-byte skill budget; cut repetition, move detail to a referenced doc, or turn a mechanical rule into a check and delete its prose`);
   }
   for (const [p, paths] of homes)
     if (paths.length > 1) errors.push(`paragraph duplicated in ${paths.join(', ')}; keep one home and link to it: "${p.slice(0, 80)}…"`);
   return errors;
+}
+
+const MECHANICAL_TAG = /\[mechanical: ([^\]]*)\]/g;
+const ESLINT_CONFIG = 'eslint.config.mjs';
+const RUBRIC = 'lib/code-quality-rubric.md';
+
+/**
+ * A rule tagged mechanical must name its enforcer, or a model still judges it while the tag claims otherwise:
+ * `eslint <rule>` (enabled as an error in eslint.config.mjs) or `<script path> <token>` (the script exists and
+ * contains the token). `read` returns a repo file's text, or null when it is missing.
+ */
+function enforcerMissing(tag: string, read: (path: string) => string | null): string | null {
+  const [enforcer, token] = tag.trim().split(/\s+/);
+  if (!token) return `no enforcer token after "${enforcer}"`;
+  if (enforcer !== 'eslint') return (read(enforcer) ?? '').includes(token) ? null : `${enforcer} is missing or never mentions "${token}"`;
+  const enabled = new RegExp(`['"]?${token}['"]?:\\s*\\[\\s*'error'`).test(read(ESLINT_CONFIG) ?? '');
+  return enabled ? null : `ESLint rule ${token} is not enabled as an error in ${ESLINT_CONFIG}`;
+}
+
+export function mechanicalTagErrors(rubric: string, read: (path: string) => string | null): string[] {
+  return [...rubric.matchAll(MECHANICAL_TAG)].flatMap(([, tag]) => {
+    const problem = enforcerMissing(tag, read);
+    return problem ? [`${RUBRIC}: [mechanical: ${tag}] — ${problem}; name a check this repo runs, as "eslint <rule>" or ` +
+      `"<script path> <token>", or drop the tag so review owns the rule`] : [];
+  });
 }
 
 export function guidelineFiles(root: string): Map<string, string> {
@@ -84,8 +110,11 @@ export function guidelineFiles(root: string): Map<string, string> {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const files = guidelineFiles(process.argv[2] ?? process.cwd());
-  const errors = check(files);
+  const root = process.argv[2] ?? process.cwd();
+  const files = guidelineFiles(root);
+  const read = (p: string) => existsSync(join(root, p)) ? readFileSync(join(root, p), 'utf8') : null;
+  const rubric = read(RUBRIC);
+  const errors = [...check(files), ...(rubric ? mechanicalTagErrors(rubric, read) : [])];
   for (const e of errors) console.error(`check-guidelines: ${e}`);
   if (errors.length) process.exit(1);
   console.log(`check-guidelines: OK (${files.size} files)`);

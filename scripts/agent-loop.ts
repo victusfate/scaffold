@@ -30,7 +30,7 @@ function splitWarm(argv: string[]): { argv: string[]; warmArgv: string[] } {
 }
 
 function allowedOptions(verb: string): string[] {
-  if (verb === 'start') return ['--cwd', '--interval', '--timeout', '--lifetime', '--max-failures'];
+  if (verb === 'start') return ['--cwd', '--interval', '--timeout', '--lifetime', '--max-failures', '--preflight'];
   if (verb === 'steer') return ['--cwd', '--message', '--message-file'];
   if (verb === 'ack') return ['--cwd', '--id', '--outcome', '--note'];
   return verb === 'supervise' ? ['--state', '--generation'] : ['--cwd'];
@@ -79,7 +79,8 @@ function configuration(input: Input, target: ReturnType<typeof location>): Confi
   const warmArgv = input.warmArgv.length ? input.warmArgv : undefined;
   return { cwd: target.cwd, unit: target.unit, generation: randomUUID(), argv: input.argv,
     interval, timeout, expiresAt: Date.now() + lifetime, maxFailures, requireResult: input.requireResult,
-    warmArgv, session: warmArgv ? randomUUID() : undefined };
+    warmArgv, session: warmArgv ? randomUUID() : undefined,
+    preflight: input.options.get('--preflight')?.trim().split(/\s+/) };
 }
 
 function message(input: Input): string {

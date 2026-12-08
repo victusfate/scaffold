@@ -208,7 +208,7 @@ check() {
   count=$(wc -l < "$file")
   if [ "$count" -gt "$MAX_LINES" ] \
      && ! grep -Eq '(#|//)[[:space:]]*quality-ok:[[:space:]]*file-length' "$file"; then
-    emit "${file}:${MAX_LINES} [Readability/major] file is ${count} lines — exceeds ${MAX_LINES}-line limit; split into cohesive modules (or add a 'quality-ok: file-length — <reason>' pragma if it is one cohesive unit)"
+    emit "${file}:${MAX_LINES} [Readability/major] file is ${count} lines — exceeds ${MAX_LINES}-line limit; split it at a cohesive seam into modules. Do not strip comments or cram lines to fit. Only a file that is genuinely one unit with no seam takes 'quality-ok: file-length — <reason>'"
   fi
 ```
 
@@ -241,7 +241,7 @@ emit() { echo "$1"; VIOLATIONS=$((VIOLATIONS + 1)); }
     # is matched as a pattern (no subprocess vs the old echo|grep).
     local magic_re='[^a-zA-Z0-9_."'\''][0-9]{2,}[^a-zA-Z0-9_.]'
     if [[ "$scan" =~ $magic_re ]]; then
-      emit "${file}:${lineno} [Readability/minor] magic number — extract to a named constant (or use quality-ok: magic-number pragma if the value is self-documenting)"
+      emit "${file}:${lineno} [Readability/minor] magic number — extract it to a constant whose name says what the value means (or add 'quality-ok: magic-number — <meaning>' above a constant that needs more than its name)"
     fi
 ```
 
@@ -277,7 +277,7 @@ emit() { echo "$1"; VIOLATIONS=$((VIOLATIONS + 1)); }
     lineno=$((lineno + 1))
     if [[ "$line" =~ ^[[:space:]]*(//|#)[[:space:]]*(function|const|let|var|return|if|for|while|class|import|export|}) ]]; then
       if [ "$prev_was_comment" -eq 1 ]; then
-        emit "${file}:${lineno} [Clarity/minor] commented-out code block — delete dead code instead of archiving inline"
+        emit "${file}:${lineno} [Clarity/minor] commented-out code block — delete it; git history keeps the old version. If it is needed, restore it as live code with a test"
       fi
       prev_was_comment=1
     else
@@ -344,18 +344,18 @@ if [ -f tsconfig.json ]; then
   fi
 fi
 
-if [ -f scripts/check-resolvable.ts ]; then node scripts/check-resolvable.ts; fi
-if [ -f scripts/update-skills-doc.ts ]; then node scripts/update-skills-doc.ts --check; fi
+if [ -f scripts/check-ratchet.ts ]; then node scripts/check-ratchet.ts; fi
+if [ -f scripts/check-feature-map.ts ]; then node scripts/check-feature-map.ts; fi
 ```
 
-[`.githooks/pre-commit:28-41`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L28-L41)
+[`.githooks/pre-commit:30-43`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L30-L43)
 
 **Why it matters.** Each slice is committed as red, green and optional refactor commits. With the hook enabled, every one of those commits must pass the mechanical check and the typecheck. The hook does not check the commit message format or tdd-log.md.
 
 **Methods and helpers used here**
 
 <details>
-<summary><code>staged</code> · shell function · .githooks/pre-commit:17</summary>
+<summary><code>staged</code> · shell function · .githooks/pre-commit:19</summary>
 
 Prints the NUL-separated paths of files staged in the git index as added, copied, modified or renamed, limited to the pathspecs passed as arguments. It changes nothing; the output is meant to be piped to xargs -0.
 
@@ -365,7 +365,7 @@ Comment in the source: Linters read the working-tree copy, so a partially staged
 staged() { git diff --cached --name-only --diff-filter=ACMR -z -- "$@"; }
 ```
 
-[`.githooks/pre-commit:17`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L17)
+[`.githooks/pre-commit:19`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L19)
 
 </details>
 
@@ -397,7 +397,7 @@ fi
     "test:node": "node --test --test-concurrency=1 'scripts/**/*.test.ts' 'tools/**/*.test.ts' 'lib/**/*.test.ts'",
     "test:tools": "tools/hoist-skill/test && tools/sync/test && node tools/linter-setup/test && node tools/dependency-watch/test",
     "test:shell": "for f in scripts/test-*.sh; do [ \"$f\" = scripts/test-read-once.sh ] || bash \"$f\" || exit 1; done",
-    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-guidelines.ts && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
+    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-guidelines.ts && node scripts/check-ratchet.ts && node scripts/rule-inventory.ts --check && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
     "test:integration": "RUN_INTEGRATION=1 tools/hoist-skill/test-integration && RUN_INTEGRATION=1 tools/sync/test-integration && RUN_INTEGRATION=1 tools/linter-setup/test-integration",
 ```
 
@@ -552,7 +552,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (from the diagram): Legend TDD: Test-Driven Development: failing test first, then code, then clean up
   > Never write code that would violate the rubric; REFACTOR is a confirmation pass, not a correction pass.
   >
-  > [`skills/tdd.md:48`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L48)
+  > [`skills/tdd.md:54`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L54)
 
   Dictionary-style definition, but 'then clean up' differs from the source, which makes REFACTOR a confirmation pass and not a correction pass.
 
@@ -584,7 +584,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: A test that fails for a different reason, or an old test that breaks, stops the loop for /investigate.
   > or a previously green test breaks, stop the loop and run \`/investigate\` to find the root cause before writing more code.
   >
-  > [`skills/tdd.md:42`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L42)
+  > [`skills/tdd.md:48`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L48)
 
 - **Confirmed**: Tests green (payload: code + tests)
   > REFACTOR: Confirm quality scores — only after GREEN, never while RED
@@ -621,62 +621,62 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Score each touched file on the four-part rubric and audit the tests before committing.
   > Score every file touched in this slice against the four rubric dimensions. Emit the score table:
   >
-  > [`skills/tdd.md:59`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L59)
+  > [`skills/tdd.md:65`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L65)
 
 - **Confirmed**: Aim for 10/10 on every score
   > \- Do not commit until all scores are 10/10 or violations are explicitly surfaced.
   >
-  > [`skills/tdd.md:72`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L72)
+  > [`skills/tdd.md:78`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L78)
 
 - **Confirmed**: A fix under 30 lines is applied in place, then re-tested and re-scored.
   > \- Fix &lt;30 lines: apply in place, re-run tests, re-score.
   >
-  > [`skills/tdd.md:70`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L70)
+  > [`skills/tdd.md:76`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L76)
 
 - **Confirmed**: A bigger fix is flagged to the user for cleanup, never silently patched.
   > \- Fix &gt;30 lines or requires architectural rethinking: surface to the user with the citation; do not silently patch.
   >
-  > [`skills/tdd.md:71`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L71)
+  > [`skills/tdd.md:77`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L77)
 
 - **Confirmed**: Test self-audit
   > \*\*Test-quality self-audit (run at REFACTOR, before committing):\*\*
   >
-  > [`skills/tdd.md:74`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L74)
+  > [`skills/tdd.md:80`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L80)
 
 - **Confirmed**: Assertions use sentinel values, not defaults.
   > Does any assertion use the default value for the field it verifies? Replace it with a sentinel (non-default) value
   >
-  > [`skills/tdd.md:75`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L75)
+  > [`skills/tdd.md:81`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L81)
 
 - **Confirmed**: Every form of a new flag is covered.
   > \- For every new flag or optional argument: is each form covered?
   >
-  > [`skills/tdd.md:76`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L76)
+  > [`skills/tdd.md:82`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L82)
 
 - **Confirmed**: A missing caller-side test is flagged for the integration suite.
   > If not, flag it for the integration test suite.
   >
-  > [`skills/tdd.md:77`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L77)
+  > [`skills/tdd.md:83`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L83)
 
 - **Confirmed**: All 10/10 or surfaced (payload: score table)
   > \- Do not commit until all scores are 10/10 or violations are explicitly surfaced.
   >
-  > [`skills/tdd.md:72`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L72)
+  > [`skills/tdd.md:78`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L78)
 
 - **Confirmed**: Rubric: Four scores for code: Quality, Readability, Encapsulation, Clarity.
   > \| File \| Quality \| Readability \| Encapsulation \| Clarity \|
   >
-  > [`skills/tdd.md:63`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L63)
+  > [`skills/tdd.md:69`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L69)
 
 - **Confirmed**: Sentinel value: A non-default test value, so a bug that silently resets a field can't hide.
   > a bug that silently resets to the default hides behind matching data.
   >
-  > [`skills/tdd.md:75`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L75)
+  > [`skills/tdd.md:81`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L81)
 
 - **Confirmed** (from the diagram): Legend REFACTOR: confirm the quality scores after GREEN, before committing
   > \*\*Quality confirmation (run at REFACTOR, before committing):\*\*
   >
-  > [`skills/tdd.md:57`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L57)
+  > [`skills/tdd.md:63`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L63)
 
 </details>
 
@@ -693,17 +693,17 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Commits: test (red), feat (green), and refactor only if something was refactored.
   > refactor(&lt;slug&gt;): slice N — &lt;what changed&gt;   \# only if refactor happened
   >
-  > [`skills/tdd.md:85`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L85)
+  > [`skills/tdd.md:91`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L91)
 
 - **Confirmed**: Each slice's status is appended to tdd-log.md.
   > Append to \`./docs/&lt;feature-slug&gt;/tdd-log.md\`:
   >
-  > [`skills/tdd.md:88`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L88)
+  > [`skills/tdd.md:94`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L94)
 
 - **Confirmed**: No slices left (payload: commits)
   > \#\#\# When all slices pass
   >
-  > [`skills/tdd.md:117`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L117)
+  > [`skills/tdd.md:123`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L123)
 
 - **Confirmed** (from the diagram): More slices? yes → back to stage 2
   > \#\#\# Workflow per slice
@@ -720,22 +720,22 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Run the full suite, then /code-refiner, then stop for the user's review.
   > When the full test suite is green, run \`/code-refiner\` in auto-fix mode.
   >
-  > [`skills/tdd.md:119`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L119)
+  > [`skills/tdd.md:125`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L125)
 
 - **Confirmed**: /code-refiner runs in auto-fix mode: correctness and structure reviews, then one fix pass.
   > correctness + test-integrity (\`validate\`) and structural quality (\`simplify\`) — merges the findings, applies them in one coherent pass
   >
-  > [`skills/tdd.md:119`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L119)
+  > [`skills/tdd.md:125`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L125)
 
 - **Confirmed**: A summary lists what was built, the tests and any deviation from the plan.
   > Then present a summary and stop for review:
   >
-  > [`skills/tdd.md:119`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L119)
+  > [`skills/tdd.md:125`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L125)
 
 - **Confirmed** (from the diagram): Summary, then wait for user review
   > Wait for the user to confirm or request changes.
   >
-  > [`skills/tdd.md:137`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L137)
+  > [`skills/tdd.md:143`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L143)
 
 </details>
 
@@ -744,12 +744,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - The quality rubric is loaded before writing GREEN code and code is written to it from the start; the flow shows the rubric only as a score after GREEN.
   > \*\*The rubric is the generative voice, not a post-hoc judge.\*\* Before writing GREEN code, load the quality rubric:
   >
-  > [`skills/tdd.md:44`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L44)
+  > [`skills/tdd.md:50`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L50)
 
 - The optional integration-test path (separate file, env-var gated, written when a feature crosses a system boundary) is not shown beyond the caller-side flag.
   > \- The feature crosses a system boundary (writes files a downstream consumer reads, curls a remote, spawns a subprocess)
   >
-  > [`skills/tdd.md:104`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L104)
+  > [`skills/tdd.md:110`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L110)
 
 - A green test of the wrong acceptance criterion does not close the gap; the flow shows the premise revision but not this rule.
   > the wrong acceptance criterion does not close the gap.
@@ -759,7 +759,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - The per-cycle checklist rule against speculative code (no speculative features, do not anticipate future tests) is not shown.
   > \- No speculative features added
   >
-  > [`skills/tdd.md:55`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L55)
+  > [`skills/tdd.md:61`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L61)
 
 ## Glossary
 

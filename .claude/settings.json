@@ -23,6 +23,15 @@
             "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/read-once/hook.sh\"; [ -f \"$f\" ] && bash \"$f\" || exit 0"
           }
         ]
+      },
+      {
+        "matcher": "Bash|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/scripts/one-way-guard.ts\"; [ -f \"$f\" ] && node \"$f\" || exit 0"
+          }
+        ]
       }
     ],
     "PostCompact": [

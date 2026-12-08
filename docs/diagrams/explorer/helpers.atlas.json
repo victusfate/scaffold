@@ -73,7 +73,7 @@
   },
   "scripts/check-quality-mechanical.sh#check_file": {
     "explain": "Takes one file path and scans it, calling emit for each violation: more than 500 lines without a 'quality-ok: file-length' pragma, a bare integer of two or more digits outside a named constant, string literal, return/exit statement or pragma-covered line (this check is skipped for files whose name contains test or spec), two or more consecutive comment lines that look like code, and (through check_silent_catch) a JS/TS or Python catch that drops the error with no comment saying why and no rethrow. It returns 0 without checking anything when the path is not a regular file, is matched by .quality-ignore, or has '@generated' in its first five lines.",
-    "hash": "f876d4b16b3e"
+    "hash": "f33465e3e88f"
   },
   "scripts/check-quality-mechanical.sh#emit": {
     "explain": "Prints its first argument, a violation message, to stdout and adds one to the global VIOLATIONS counter. The script exits 1 at the end when that counter is above zero.",

@@ -6,6 +6,18 @@ AGENTS.md
 scripts/check-agents-detail.ts
 scripts/check-handoff.ts
 scripts/check-handoff.test.ts
+scripts/check-ratchet.ts
+scripts/check-ratchet.test.ts
+scripts/one-way-guard.ts
+scripts/one-way-guard.test.ts
+scripts/check-pr-evidence.ts
+scripts/check-pr-evidence.test.ts
+scripts/check-tests-fail-on-base.ts
+scripts/check-tests-fail-on-base.test.ts
+scripts/second-model-review.ts
+scripts/second-model-review.test.ts
+scripts/check-feature-map.ts
+scripts/check-feature-map.test.ts
 scripts/check-guidelines.ts
 scripts/check-guidelines.test.ts
 scripts/delivery-metrics.ts
@@ -184,6 +196,7 @@ skills/code-refiner.md
 .agent/workflows/code-refiner.md
 .agent/rules/agents.md
 .githooks/pre-commit
+.githooks/pre-push
 skills/pause.md
 skills/resume.md
 skills/save.md
@@ -285,6 +298,8 @@ lib/linters/go/.golangci.yml
 lib/linters/go/lint-go.yml
 lib/linters/js/eslint.config.mjs
 lib/linters/js/lint-js.yml
+lib/linters/presets/footguns.mjs
+lib/linters/presets/footguns.test.ts
 lib/linters/mojo/lint-mojo.yml
 lib/linters/python/lint-python.yml
 lib/linters/python/ruff.toml

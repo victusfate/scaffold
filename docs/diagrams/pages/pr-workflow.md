@@ -123,7 +123,7 @@ fi
     "test:node": "node --test --test-concurrency=1 'scripts/**/*.test.ts' 'tools/**/*.test.ts' 'lib/**/*.test.ts'",
     "test:tools": "tools/hoist-skill/test && tools/sync/test && node tools/linter-setup/test && node tools/dependency-watch/test",
     "test:shell": "for f in scripts/test-*.sh; do [ \"$f\" = scripts/test-read-once.sh ] || bash \"$f\" || exit 1; done",
-    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-guidelines.ts && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
+    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-guidelines.ts && node scripts/check-ratchet.ts && node scripts/rule-inventory.ts --check && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
 ```
 
 [`package.json:8-13`](https://github.com/victusfate/scaffold/blob/main/package.json#L8-L13)
@@ -161,11 +161,11 @@ if [ -f tsconfig.json ]; then
   fi
 fi
 
-if [ -f scripts/check-resolvable.ts ]; then node scripts/check-resolvable.ts; fi
-if [ -f scripts/update-skills-doc.ts ]; then node scripts/update-skills-doc.ts --check; fi
+if [ -f scripts/check-ratchet.ts ]; then node scripts/check-ratchet.ts; fi
+if [ -f scripts/check-feature-map.ts ]; then node scripts/check-feature-map.ts; fi
 ```
 
-[`.githooks/pre-commit:14-41`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L14-L41)
+[`.githooks/pre-commit:16-43`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L16-L43)
 
 **Why it matters.** It catches lint and type errors before they reach the PR. It only runs when core.hooksPath is set to .githooks, which the session-start hook does for cloud sessions; locally it is opt-in.
 
@@ -685,12 +685,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Then bump the version and push.
   > Bump the release version on the branch, so the bump commit is pushed under your credentials and \`verify\` runs
   >
-  > [`skills/create-pr.md:95`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L95)
+  > [`skills/create-pr.md:101`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L101)
 
 - **Confirmed**: local → open: Local gates run, pushed (payload: pushed branch)
   > git push -u origin $(git branch --show-current)
   >
-  > [`skills/create-pr.md:142`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L142)
+  > [`skills/create-pr.md:148`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L148)
 
 - **Confirmed**: make ci: The local pre-merge gate: unit and heavy integration checks.
   > \# full local gate: Tier-1 unit + Tier-2 heavy integration. Prefer \`make ci\`.
@@ -727,22 +727,22 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: /simplify must score every changed file 10/10, or approved overrides cover the rest, before the PR opens.
   > Once all scores are 10/10 (or approved overrides cover every remaining violation), save the Quality Scores table for the PR body (Step 6).
   >
-  > [`skills/create-pr.md:158`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L158)
+  > [`skills/create-pr.md:164`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L164)
 
 - **Confirmed**: The body has a Summary, Critical changes, gate status, Quality Scores, a Test plan and the session URL.
   > Quality Scores tables, and the session URL exactly as drafted. Use the edited
   >
-  > [`skills/create-pr.md:206`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L206)
+  > [`skills/create-pr.md:222`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L222)
 
 - **Confirmed**: Subscribe to the PR, or run gh pr checks --watch.
   > \- Otherwise run \`gh pr checks &lt;pr&gt; --watch\` to wait for CI. Capture its exit status directly; poll the running
   >
-  > [`skills/create-pr.md:247`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L247)
+  > [`skills/create-pr.md:263`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L263)
 
 - **Confirmed**: open → checks: PR opened (payload: PR)
   > Open the PR with \`gh pr create\` against the repo's default base branch (usually \`main\`); Claude Code may use \`mcp\_\_github\_\_create\_pull\_request\`.
   >
-  > [`skills/create-pr.md:233`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L233)
+  > [`skills/create-pr.md:249`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L249)
 
 - **Confirmed**: Critical changes: Up to five path:line notes of what changed and what depends on it.
   > at most five \`path:line\` notes of what changed where and what depends on it. Measure delivery, not output
@@ -752,7 +752,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): gh pr create
   > Open the PR with \`gh pr create\` against the repo's default base branch (usually \`main\`); Claude Code may use \`mcp\_\_github\_\_create\_pull\_request\`.
   >
-  > [`skills/create-pr.md:233`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L233)
+  > [`skills/create-pr.md:249`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L249)
 
 </details>
 
@@ -764,17 +764,17 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Read the actual check conclusions on the final head, not the merge button.
   > \- \*\*Read the actual check conclusions, not the merge button\*\* (\`gh pr checks &lt;pr&gt;\`;
   >
-  > [`skills/create-pr.md:293`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L293)
+  > [`skills/create-pr.md:309`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L309)
 
 - **Confirmed**: First remove the handoff file, push, and run check-handoff --pre-merge, so the final CI run judges the cleared head.
   > Do this before the final CI run, so CI judges, and the merge uses, the cleared head.
   >
-  > [`skills/create-pr.md:276`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L276)
+  > [`skills/create-pr.md:292`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L292)
 
 - **Confirmed**: Capture the watch command's own exit code.
   > \- \*\*Capture the watch's own exit\*\*, not a wrapper's:
   >
-  > [`skills/create-pr.md:296`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L296)
+  > [`skills/create-pr.md:312`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L312)
 
 - **Confirmed**: The Security scan must pass, locally or in CI.
   > must pass before merge, locally or in CI. Fix a finding, or suppress a reviewed false positive in the tool's own in-repo format
@@ -784,17 +784,17 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: GitHub counts a skipped required check as passing; treat a skip as suspect.
   > path filter / \`if:\` that never runs, \*\*skips\*\* on failure, and GitHub counts the skip as passing.
   >
-  > [`skills/create-pr.md:291`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L291)
+  > [`skills/create-pr.md:307`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L307)
 
 - **Confirmed**: checks → merge: Real checks green (payload: verified head commit)
   > sha=$(git rev-parse HEAD)   \# the commit whose checks you verified
   >
-  > [`skills/create-pr.md:283`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L283)
+  > [`skills/create-pr.md:299`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L299)
 
 - **Confirmed** (from the diagram): Legend handoff: .pause/handoff.md, notes for in-flight work, kept off main
   > If the branch carries \`.pause/handoff.md\`, delete it in the last commit before merging to main, so main never
   >
-  > [`skills/create-pr.md:267`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L267)
+  > [`skills/create-pr.md:283`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L283)
 
 - **Confirmed** (from the diagram): Legend Security scan: CI check: gitleaks, osv-scanner, zizmor on the changes
   > The \`Security scan\` CI check (\`.github/workflows/security.yml\`: gitleaks, osv-scanner, zizmor on what the PR changes)
@@ -815,7 +815,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (from the diagram): Owner authorizes? a PR is not approval (only a "yes" exit is drawn)
   > If merge authority is absent, preserve the ready PR and report that blocker; do not start another independent
   >
-  > [`skills/create-pr.md:261`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L261)
+  > [`skills/create-pr.md:277`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L277)
 
   The gate is real, but the source defines what happens without authorization and the diagram draws no "no" path.
 
@@ -830,12 +830,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: A PR is not approval.
   > PR creation is not merge authorization. In the default queue flow, the orchestrator keeps this task current until local and required hosted
   >
-  > [`skills/create-pr.md:259`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L259)
+  > [`skills/create-pr.md:275`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L275)
 
 - **Confirmed**: The squash merge uses --match-head-commit, so only the commit whose checks were read can land.
   > Merge exactly the commit whose checks you read, so a later push cannot slip in:
   >
-  > [`skills/create-pr.md:280`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L280)
+  > [`skills/create-pr.md:296`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L296)
 
 - **Confirmed**: Squash merge: One PR lands as one commit on main.
   > \*\*Merge by squash:\*\* one commit per PR on main, titled with the PR title; publication follows
@@ -856,12 +856,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - Without merge authority the orchestrator preserves the ready PR, reports the blocker and starts no other task; the flow has no "not authorized" path.
   > If merge authority is absent, preserve the ready PR and report that blocker; do not start another independent
   >
-  > [`skills/create-pr.md:261`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L261)
+  > [`skills/create-pr.md:277`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L277)
 
 - When the diff adds a tool, script, skill or bin command, the PR body gets a Callable-unit checklist, and an unchecked box blocks merge.
   > \*\*Callable-unit gate:\*\* if the diff adds a tool, script, skill, or bin command, append this section to the body. An unchecked box blocks merge.
   >
-  > [`skills/create-pr.md:217`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L217)
+  > [`skills/create-pr.md:233`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L233)
 
 - Each auto-correct round has a scope limit: a fix over about 30 lines or architecturally significant stops and goes to the user.
   > \2. \*\*Scope check\*\* — if the fix needs more than \~30 lines across all files, or touches something architecturally significant, stop and report the diagnosis to the user. Do not guess at large changes.
@@ -871,7 +871,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - Before merging, the PR head is compared with the verified commit; if the head moved, pull and re-check instead of merging.
   > \[ "$(gh pr view &lt;pr&gt; --json headRefOid -q .headRefOid)" = "$sha" \] \|\| { echo "PR head moved; pull and re-check"; exit 1; }
   >
-  > [`skills/create-pr.md:284`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L284)
+  > [`skills/create-pr.md:300`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L300)
 
 - A repo with no local gate gets readiness UNVERIFIED, recorded in the PR body, and the PR still opens.
   > \- \`NO\_LOCAL\_GATE\` → record it in the status section (readiness = UNVERIFIED), proceed, and say so.
@@ -881,7 +881,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - The drafted title and body prose go through /deslop before the PR is created.
   > \*\*Prose check:\*\* run \`/deslop\` in edit mode on the drafted title and the body's
   >
-  > [`skills/create-pr.md:204`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L204)
+  > [`skills/create-pr.md:220`](https://github.com/victusfate/scaffold/blob/main/skills/create-pr.md#L220)
 
 - Roll-up jobs must be made to fail closed, and a local receipt lets hosted CI skip a check only where the local scope covers the hosted scope.
   > command's own exit, and make roll-up jobs fail closed (\`if: always()\` plus a guard). \*\*Handoffs live only on

@@ -227,18 +227,18 @@ if [ -f tsconfig.json ]; then
   fi
 fi
 
-if [ -f scripts/check-resolvable.ts ]; then node scripts/check-resolvable.ts; fi
-if [ -f scripts/update-skills-doc.ts ]; then node scripts/update-skills-doc.ts --check; fi
+if [ -f scripts/check-ratchet.ts ]; then node scripts/check-ratchet.ts; fi
+if [ -f scripts/check-feature-map.ts ]; then node scripts/check-feature-map.ts; fi
 ```
 
-[`.githooks/pre-commit:28-41`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L28-L41)
+[`.githooks/pre-commit:30-43`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L30-L43)
 
 **Why it matters.** The TDD phase commits per slice, and the refiner fixes are committed after it. With the hook enabled each of those commits must pass the mechanical check and the typecheck; nothing checks the red/green order or tdd-log.md.
 
 **Methods and helpers used here**
 
 <details>
-<summary><code>staged</code> · shell function · .githooks/pre-commit:17</summary>
+<summary><code>staged</code> · shell function · .githooks/pre-commit:19</summary>
 
 Prints the NUL-separated paths of files staged in the git index as added, copied, modified or renamed, limited to the pathspecs passed as arguments. It changes nothing; the output is meant to be piped to xargs -0.
 
@@ -248,7 +248,7 @@ Comment in the source: Linters read the working-tree copy, so a partially staged
 staged() { git diff --cached --name-only --diff-filter=ACMR -z -- "$@"; }
 ```
 
-[`.githooks/pre-commit:17`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L17)
+[`.githooks/pre-commit:19`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L19)
 
 </details>
 
@@ -263,7 +263,7 @@ staged() { git diff --cached --name-only --diff-filter=ACMR -z -- "$@"; }
     "test:node": "node --test --test-concurrency=1 'scripts/**/*.test.ts' 'tools/**/*.test.ts' 'lib/**/*.test.ts'",
     "test:tools": "tools/hoist-skill/test && tools/sync/test && node tools/linter-setup/test && node tools/dependency-watch/test",
     "test:shell": "for f in scripts/test-*.sh; do [ \"$f\" = scripts/test-read-once.sh ] || bash \"$f\" || exit 1; done",
-    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-guidelines.ts && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
+    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-guidelines.ts && node scripts/check-ratchet.ts && node scripts/rule-inventory.ts --check && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
     "test:integration": "RUN_INTEGRATION=1 tools/hoist-skill/test-integration && RUN_INTEGRATION=1 tools/sync/test-integration && RUN_INTEGRATION=1 tools/linter-setup/test-integration",
 ```
 
@@ -285,7 +285,7 @@ staged() { git diff --cached --name-only --diff-filter=ACMR -z -- "$@"; }
   count=$(wc -l < "$file")
   if [ "$count" -gt "$MAX_LINES" ] \
      && ! grep -Eq '(#|//)[[:space:]]*quality-ok:[[:space:]]*file-length' "$file"; then
-    emit "${file}:${MAX_LINES} [Readability/major] file is ${count} lines — exceeds ${MAX_LINES}-line limit; split into cohesive modules (or add a 'quality-ok: file-length — <reason>' pragma if it is one cohesive unit)"
+    emit "${file}:${MAX_LINES} [Readability/major] file is ${count} lines — exceeds ${MAX_LINES}-line limit; split it at a cohesive seam into modules. Do not strip comments or cram lines to fit. Only a file that is genuinely one unit with no seam takes 'quality-ok: file-length — <reason>'"
   fi
 ```
 
@@ -851,7 +851,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (from the diagram): Legend TDD: Test-Driven Development: failing test first, then code, then clean up
   > Never write code that would violate the rubric; REFACTOR is a confirmation pass, not a correction pass.
   >
-  > [`skills/tdd.md:48`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L48)
+  > [`skills/tdd.md:54`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L54)
 
   Dictionary-style definition, but 'then clean up' differs from the source, which makes REFACTOR a confirmation pass and not a correction pass.
 
@@ -903,12 +903,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Two independent reviewers (correctness, structure) report; one pass applies every fix.
   > It reviews the diff on two parallel isolated tracks — correctness + test-integrity (\`validate\`) and structural quality (\`simplify\`)
   >
-  > [`skills/tdd.md:119`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L119)
+  > [`skills/tdd.md:125`](https://github.com/victusfate/scaffold/blob/main/skills/tdd.md#L125)
 
 - **Confirmed**: A test weakened to pass counts as a defect, not a fix.
   > \- A test weakened to reach green is a defect, not a fix (per \`validate\`).
   >
-  > [`skills/code-refiner.md:95`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L95)
+  > [`skills/code-refiner.md:96`](https://github.com/victusfate/scaffold/blob/main/skills/code-refiner.md#L96)
 
   The sources only say tests can be weakened during GREEN and the correctness track catches it; the defect-not-a-fix wording is in skills/code-refiner.md, which would need adding to sources.
 

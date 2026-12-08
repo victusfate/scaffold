@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { check, guidelineFiles, MIN_PARAGRAPH } from './check-guidelines.ts';
+import { mechanicalTagErrors, check, guidelineFiles, MIN_PARAGRAPH } from './check-guidelines.ts';
 
 const para = (s: string) => s.padEnd(MIN_PARAGRAPH, '.');
 const rule = para('Run the gate before every merge and read the real conclusions');
@@ -68,5 +68,21 @@ try {
   assert.ok(files.has('skills/loop/reference.md'));
   assert.match(check(files)[0], /skills\/loop\/reference.md: process-safety rule/);
 } finally { rmSync(root, { recursive: true, force: true }); }
+
+// A rubric rule tagged mechanical must name the check that enforces it.
+{
+  const repo = new Map([
+    ['eslint.config.mjs', "rules: { 'max-params': ['error', 4], complexity: ['error', 10], 'no-magic-numbers': 'off' }"],
+    ['scripts/check-quality-mechanical.sh', 'emit "magic number"  # quality-ok: magic-number'],
+  ]);
+  const read = (p: string) => repo.get(p) ?? null;
+  const tags = (...t: string[]) => t.map(x => `*[mechanical: ${x}]*`).join('\n');
+  assert.deepEqual(mechanicalTagErrors(tags('eslint max-params', 'eslint complexity', 'scripts/check-quality-mechanical.sh magic-number'), read), []);
+  for (const bad of ['eslint no-magic-numbers', 'eslint max-lines', 'eslint', 'scripts/check-quality-mechanical.sh file-length', 'scripts/missing.sh x', 'check with `wc -l`']) {
+    const errors = mechanicalTagErrors(tags(bad), read);
+    assert.equal(errors.length, 1, bad);
+    assert.match(errors[0], /name a check this repo runs/, bad);
+  }
+}
 
 console.log('check-guidelines.test: ok');

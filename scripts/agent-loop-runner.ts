@@ -2,7 +2,7 @@
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { execute } from './agent-loop-process.ts';
+import { execute, preflight } from './agent-loop-process.ts';
 import { EMPTY, readConfig, save, stopRequest } from './agent-loop-state.ts';
 import type { Progress } from './agent-loop-state.ts';
 
@@ -29,6 +29,14 @@ export async function supervise(dir: string, generation: string): Promise<void> 
   try {
     while (!stopRequest(dir, generation) && Date.now() < config.expiresAt && progress.failures < config.maxFailures) {
       if (Date.now() < next) { await delay(Math.min(HEARTBEAT_MS, next - Date.now())); continue; }
+      const unhealthy = preflight(config, dir);
+      if (unhealthy) {
+        progress.outcome = unhealthy;
+        progress.failures++;
+        publish();
+        next = Date.now() + config.interval;
+        continue;
+      }
       progress.running = true;
       progress.startedAt = Date.now();
       progress.runs++;

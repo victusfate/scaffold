@@ -167,63 +167,64 @@ export function parseArgs(argv: string[]): Opts {
 }
 
 async function main(argv: string[]): Promise<void> {
-  const { input, out, wrap, png, html, portable, scale, local, port, open, publish, short, noRender } = parseArgs(argv);
+  const args = parseArgs(argv);
+  const { input } = args;
   if (!input) die('usage: node scripts/mermaid-render.ts <input.mmd> [--out <file.svg>] [--png] [--html] [--html-labels] [--scale <n>] [--wrap] [--local] [--open] [--publish] [--short] [--no-render]');
   if (!existsSync(input)) die(`input not found: ${input}`);
   if (!input.endsWith('.mmd')) die(`input must be a .mmd file (output paths derive from it): ${input}`);
-  if (png && !(Number(scale) > 0)) die(`--scale must be a positive number: ${scale}`);
-  if (noRender && (png || html)) die('--no-render conflicts with --png/--html, which are renders');
-  if (noRender && !publish && !wrap && !open && !local) die('--no-render skips the only output; add --wrap, --local, --open, or --publish, or drop --no-render');
+  if (args.png && !(Number(args.scale) > 0)) die(`--scale must be a positive number: ${args.scale}`);
+  if (args.noRender && (args.png || args.html)) die('--no-render conflicts with --png/--html, which are renders');
+  if (args.noRender && !args.publish && !args.wrap && !args.open && !args.local) die('--no-render skips the only output; add --wrap, --local, --open, or --publish, or drop --no-render');
 
   const mmd = readFileSync(input, 'utf8');
   if (!mmd.trim()) die(`input is empty: ${input}`);
-  const svg = out ?? input.replace(/\.mmd$/, '.svg');
+  const svg = args.out ?? input.replace(/\.mmd$/, '.svg');
   // --png and --html land beside the SVG, so --out relocates every render (generated-output dirs).
   const stem = svg.replace(/\.svg$/, '');
 
-  if (wrap) {
+  if (args.wrap) {
     const md = input.replace(/\.mmd$/, '.md');
     writeFileSync(md, wrapMarkdown(mmd, input));
     process.stdout.write(`wrapped: ${md}\n`);
   }
 
-  if (!noRender) {
+  if (!args.noRender) {
     // mmdc launches headless Chromium via puppeteer; first run pulls it (one
     // time, heavy). runMmdc auto-handles root/--no-sandbox and portable labels.
     try {
-      runMmdc(input, svg, { portable });
+      runMmdc(input, svg, { portable: args.portable });
     } catch { // mmdc's stderr is inherited, so its own error is already printed above this one
       die('local render failed via mmdc — ensure network access for the one-time Chromium pull, or use --no-render --publish');
     }
     process.stdout.write(`rendered: ${svg}\n`);
 
-    if (html) {
+    if (args.html) {
       const htmlPath = `${stem}.html`;
       const template = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'mermaid-viewer.template.html'), 'utf8');
       writeFileSync(htmlPath, interactiveHtml(readFileSync(svg, 'utf8'), titleFromPath(input), template));
       process.stdout.write(`interactive viewer: ${htmlPath}\n`);
     }
-    if (png) {
+    if (args.png) {
       const pngPath = `${stem}.png`;
       try {
-        runMmdc(input, pngPath, { portable, scale: Number(scale), background: 'white' });
+        runMmdc(input, pngPath, { portable: args.portable, scale: Number(args.scale), background: 'white' });
       } catch { // mmdc's stderr is inherited, so its own error is already printed above this one
         die('PNG render failed via mmdc — ensure network access for the one-time Chromium pull');
       }
       process.stdout.write(`rendered: ${pngPath}\n`);
     }
   }
-  if (local) {
-    process.stdout.write(`local editor URL: ${mermaidLiveUrl(mmd, 'default', `http://localhost:${port}`)}\n`);
+  if (args.local) {
+    process.stdout.write(`local editor URL: ${mermaidLiveUrl(mmd, 'default', `http://localhost:${args.port}`)}\n`);
   }
-  if (open) {
+  if (args.open) {
     if (!existsSync(svg)) die(`nothing to open at ${svg} — render first (drop --no-render)`);
     openInViewer(svg);
     process.stdout.write(`opened: ${svg}\n`);
   }
-  if (publish) {
+  if (args.publish) {
     const url = mermaidLiveUrl(mmd);
-    if (short) {
+    if (args.short) {
       try {
         process.stdout.write(`live edit URL (short): ${await shortenUrl(url)}\n`);
       } catch (e) {
