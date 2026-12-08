@@ -5,7 +5,7 @@
 // on the merge base proves nothing about the change: it is vacuous or tests something else. This copies the
 // test files added or changed since the merge base into a temporary worktree of that base and runs each one.
 // Passing there is reported. A refactor test that deliberately locks in existing behaviour opts out with a
-// `test-locks-behavior: <reason>` line. Runners: node --test (*.test.ts/js/mjs) and pytest (test_*.py,
+// `// test-locks-behavior: <reason>` (or `#`) comment line. Runners: node --test (*.test.ts/js/mjs) and pytest (test_*.py,
 // *_test.py); any other test file is listed as not checked, never counted as a pass.
 //
 //   node scripts/check-tests-fail-on-base.ts [--base main]
@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const LOCKS_BEHAVIOR = /test-locks-behavior:\s*\S/;
+const LOCKS_BEHAVIOR = /^\s*(?:\/\/|#)\s*test-locks-behavior:\s*\S/m;
 // quality-ok: magic-number — ten minutes for one test file before it counts as failing on the base
 const TEST_TIMEOUT_MS = 600_000;
 
@@ -51,7 +51,9 @@ export function check(repo: string, base: string): Report {
       else {
         mkdirSync(dirname(join(tree, file)), { recursive: true });
         copyFileSync(join(repo, file), join(tree, file));
-        const run = spawnSync(runner.command, runner.args(file), { cwd: tree, stdio: 'ignore', timeout: TEST_TIMEOUT_MS });
+        // Under a parent `node --test`, NODE_TEST_CONTEXT makes the child report upward and exit 0; run it standalone.
+        const env = { ...process.env, NODE_TEST_CONTEXT: undefined };
+        const run = spawnSync(runner.command, runner.args(file), { cwd: tree, env, stdio: 'ignore', timeout: TEST_TIMEOUT_MS });
         if (run.status === 0) report.passedOnBase.push(file);
       }
     }

@@ -34,7 +34,7 @@ PR evidence (`scripts/check-pr-evidence.ts`), 4.1 property tests in `/tdd`, 4.4 
 - `scripts/check-tests-fail-on-base.ts [--base main]` lists test files added or changed since the merge base,
   builds a temporary worktree at the merge base, copies those test files in, and runs each with its runner.
 - A test that passes there proves nothing about the change and is reported. A test file can opt out with a
-  `test-locks-behavior: <reason>` line for refactors that lock in existing behaviour.
+  `// test-locks-behavior: <reason>` comment line for refactors that lock in existing behaviour.
 - Runners: `node --test` for `*.test.{ts,js,mjs}`, `pytest` for `test_*.py` / `*_test.py`. Other files are
   reported as "not checked", never as a pass.
 - Called from `/validate` phase 1 (diff scope) and `/create-pr`'s gate.
