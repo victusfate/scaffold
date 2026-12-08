@@ -68,6 +68,10 @@ PR evidence (`scripts/check-pr-evidence.ts`), 4.1 property tests in `/tdd`, 4.4 
   check no longer exists, or when the unmapped count rises above the committed baseline.
 - Moving each mechanizable rule into a check, and deleting its prose, are follow-up PRs. D5 is set from the
   inventory's numbers.
+- First run (2026-12-08): 228 binding sentences; 13 enforced by a check, 3 judgment, 212 unclassified (the
+  baseline). `docs/agents-detail.md` holds 166 of them in 78.6 KB. D5 stays open for the owner: the
+  recommendation is to freeze its byte size as a ratchet once the first classification pass has moved the
+  mechanizable rules into checks, since that pass is what shrinks it.
 
 ## Out of scope
 

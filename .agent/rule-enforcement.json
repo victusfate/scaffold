@@ -1,0 +1,58 @@
+{
+  "baseline": {
+    "unclassified": 212
+  },
+  "rules": {
+    "25d7a756": {
+      "by": ".githooks/pre-push",
+      "note": "refuses the push to main; a local commit on main is not blocked"
+    },
+    "35c93c42": {
+      "by": ".githooks/pre-push",
+      "note": "refuses the push to main; a local commit on main is not blocked"
+    },
+    "fbd838e3": {
+      "by": ".github/workflows/security.yml"
+    },
+    "5c63bef1": {
+      "by": "scripts/check-ratchet.ts",
+      "note": "covers the lint baseline and overrides; test counts and benchmarks are not ratcheted"
+    },
+    "2dff8281": {
+      "by": "scripts/check-ratchet.ts"
+    },
+    "5a02e165": {
+      "by": "scripts/check-handoff.ts"
+    },
+    "c75928cf": {
+      "by": "scripts/check-handoff.ts"
+    },
+    "6a723943": {
+      "by": "scripts/one-way-guard.ts"
+    },
+    "f0255cca": {
+      "by": "scripts/check-quality-mechanical.sh"
+    },
+    "69dbf924": {
+      "by": "scripts/check-quality-mechanical.sh",
+      "note": "JS/TS and Python; other languages stay with review"
+    },
+    "2b8245de": {
+      "by": "scripts/check-quality-mechanical.sh",
+      "note": "enforces the limit; 'never strip comments' stays with review"
+    },
+    "f8f13ffc": {
+      "by": "scripts/check-handoff.ts",
+      "note": "rejects shell syntax inside [verified: …] tags"
+    },
+    "1834dbec": {
+      "by": "judgment"
+    },
+    "11d5d3b9": {
+      "by": "judgment"
+    },
+    "778de72a": {
+      "by": "judgment"
+    }
+  }
+}

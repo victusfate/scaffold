@@ -384,7 +384,7 @@
         "anchor": "\"test:checks\": \"node scripts/check-resolvable.ts --strict",
         "before": 5,
         "count": 6,
-        "hash": "1a51260a64ce",
+        "hash": "8457dd1bae84",
         "title": "npm test: the local test and check commands",
         "explain": "test runs four parts in order and stops at the first failure: the node tests one file at a time, the tool tests, every scripts/test-*.sh, and the repo checks (resolver, skills doc, agents detail, handoff, guidelines, explorer pages, diagrams, C4 files). test:integration is separate and needs RUN_INTEGRATION=1.",
         "why": "These are the commands the local gates run in this repo, and the same ones CI runs. The skill looks for `make ci` or scripts/ci-local.sh first; neither exists here, so the agent runs these directly.",

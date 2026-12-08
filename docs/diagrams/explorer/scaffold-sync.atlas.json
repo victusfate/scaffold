@@ -538,7 +538,7 @@
         "anchor": "\"test:checks\": \"node scripts/check-resolvable.ts --strict",
         "before": 5,
         "count": 10,
-        "hash": "eef329af0f79",
+        "hash": "d19aa02e29a1",
         "title": "The gates /upstream runs locally",
         "explain": "`test` chains the node tests, tool tests, shell tests and the check scripts. `test:checks` starts with `check-resolvable.ts --strict` and the skills-doc freshness check. `lint` is eslint with zero warnings allowed and `typecheck` is `tsc --noEmit`.",
         "why": "These are the three commands the upstream step requires before pushing. The resolver and manifest checks above run inside `npm test`.",
