@@ -143,12 +143,12 @@ void test('preflight gates a tick on a healthy base and logs why it skipped', ()
   const dir = mkdtempSync(join(tmpdir(), 'agent-loop-preflight-'));
   try {
     const node = process.execPath;
-    assert.equal(preflight(baseConfig({ timeout: 10_000 }), dir), null, 'no preflight configured');
-    assert.equal(preflight(baseConfig({ timeout: 10_000, preflight: [node, '-e', 'process.exit(0)'] }), dir), null);
-    const red = preflight(baseConfig({ timeout: 10_000, preflight: [node, '-e', 'console.log("2 failing");process.exit(1)'] }), dir);
+    assert.equal(preflight(baseConfig({ cwd: dir, timeout: 10_000 }), dir), null, 'no preflight configured');
+    assert.equal(preflight(baseConfig({ cwd: dir, timeout: 10_000, preflight: [node, '-e', 'process.exit(0)'] }), dir), null);
+    const red = preflight(baseConfig({ cwd: dir, timeout: 10_000, preflight: [node, '-e', 'console.log("2 failing");process.exit(1)'] }), dir);
     assert.match(red ?? '', /preflight failed \(exit 1\)/);
     assert.match(readFileSync(join(dir, 'preflight.log'), 'utf8'), /2 failing/);
-    assert.match(preflight(baseConfig({ timeout: 10_000, preflight: ['/no/such/binary'] }), dir) ?? '', /preflight failed: /);
+    assert.match(preflight(baseConfig({ cwd: dir, timeout: 10_000, preflight: ['/no/such/binary'] }), dir) ?? '', /preflight failed: /);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
