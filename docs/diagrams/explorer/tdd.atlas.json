@@ -522,7 +522,7 @@
         "anchor": "echo \"pre-commit: tsconfig.json present but tsc not installed — skipping (install deps, e.g. npm ci)\" >&2",
         "before": 8,
         "count": 14,
-        "hash": "59ae7942585e",
+        "hash": "50aa9a22ae5f",
         "title": "pre-commit hook: mechanical check, typecheck, skill routing gate",
         "explain": "Runs on every git commit once core.hooksPath points at .githooks. It runs the mechanical quality check on the staged files, then tsc --noEmit if a tsconfig.json exists, then check-resolvable.ts and the skills-doc freshness check. The script runs under set -eu, so the first failing step aborts the commit.",
         "why": "Each slice is committed as red, green and optional refactor commits. With the hook enabled, every one of those commits must pass the mechanical check and the typecheck. The hook does not check the commit message format or tdd-log.md.",

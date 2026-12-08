@@ -312,7 +312,7 @@ if [ -f scripts/check-quality-mechanical.sh ]; then
 fi
 ```
 
-[`.githooks/pre-commit:17-31`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L17-L31)
+[`.githooks/pre-commit:18-32`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L18-L32)
 
 **Why it matters.** Each QA fix is its own commit (fix(qa): QA-NNN), so with hooks enabled every fix is linted and mechanically checked before it lands. The hook does not check the commit message, the regression test, or that the probe was re-run.
 
@@ -448,32 +448,32 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Run each entry point like a user, including bad input, and capture evidence.
   > For each surface, write down the steps, run them, and capture evidence:
   >
-  > [`skills/qa.md:60`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L60)
+  > [`skills/qa.md:79`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L79)
 
 - **Confirmed**: Each issue gets an ID (QA-001), a severity, exact repro steps, and expected versus actual.
   > Each issue gets: ID (\`QA-001\`…), severity (critical / high / medium / low), surface,
   >
-  > [`skills/qa.md:74`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L74)
+  > [`skills/qa.md:93`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L93)
 
 - **Confirmed**: A surface that could not be reached is marked blocked, never counted as passed.
   > \*\*blocked\*\*, with the reason. Never report blocked as passed.
   >
-  > [`skills/qa.md:78`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L78)
+  > [`skills/qa.md:97`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L97)
 
 - **Confirmed**: probe → triage: Issues logged (payload: QA-NNN list)
   > Each issue gets: ID (\`QA-001\`…), severity (critical / high / medium / low), surface,
   >
-  > [`skills/qa.md:74`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L74)
+  > [`skills/qa.md:93`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L93)
 
 - **Confirmed**: Blocked: Could not be reached; never counted as passed.
   > Mark a surface you could not reach (app won't start, auth wall, missing service)
   >
-  > [`skills/qa.md:77`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L77)
+  > [`skills/qa.md:96`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L96)
 
 - **Confirmed** (from the diagram): Run each entry point: happy path + bad input
   > \- \*\*API\*\* — happy path, invalid input, missing auth, and idempotency for writes.
   >
-  > [`skills/qa.md:67`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L67)
+  > [`skills/qa.md:86`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L86)
 
 - **Confirmed** (from the diagram): Capture evidence: screenshots, responses, logs
   > Put evidence (screenshots, response dumps, logs) in a scratch directory outside
@@ -490,17 +490,17 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Sort issues by severity and pick the ones the fix tier covers.
   > Sort issues by severity and apply the fix tier. Mark as deferred anything below the
   >
-  > [`skills/qa.md:82`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L82)
+  > [`skills/qa.md:101`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L101)
 
 - **Confirmed**: Issues below the tier, in third-party code, or needing infrastructure changes are deferred.
   > tier, anything in third-party code, and anything that needs infrastructure changes.
   >
-  > [`skills/qa.md:83`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L83)
+  > [`skills/qa.md:102`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L102)
 
 - **Confirmed**: With --report-only, it stops here and writes the report.
   > In \`--report-only\` mode, stop here and write the report.
   >
-  > [`skills/qa.md:84`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L84)
+  > [`skills/qa.md:103`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L103)
 
 - **Confirmed**: Fix tiers table: quick = critical, high; standard = critical, high, medium; exhaustive = all, including low and cosmetic.
   > \*\*Fix tiers:\*\* quick = critical + high; standard = + medium; exhaustive = + low and
@@ -515,7 +515,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: triage → fixloop: In-tier issues chosen (payload: fix list)
   > For each in-tier issue, highest severity first:
   >
-  > [`skills/qa.md:88`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L88)
+  > [`skills/qa.md:107`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L107)
 
 </details>
 
@@ -527,37 +527,37 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Fix each issue at its root cause with a failing regression test first, then re-run the probe.
   > \1. \*\*Diagnose and fix\*\* with \`/investigate\` Phases 1–4: root cause first, a
   >
-  > [`skills/qa.md:90`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L90)
+  > [`skills/qa.md:109`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L109)
 
 - **Confirmed**: Each verified fix is committed with its test as fix(qa): QA-NNN.
   > \3. \*\*Commit\*\* the verified fix with its test, staging explicit paths:
   >
-  > [`skills/qa.md:97`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L97)
+  > [`skills/qa.md:116`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L116)
 
 - **Confirmed**: A CSS-only defect may use a before/after screenshot instead of a test.
   > before/after screenshot instead of a test.
   >
-  > [`skills/qa.md:94`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L94)
+  > [`skills/qa.md:113`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L113)
 
 - **Confirmed**: It stops and reports after two reverts, an edit to an unrelated file, 30 fixes, or when fixes keep spreading across many files.
   > the loop is helping. Stop and report to the user after two reverts, after any
   >
-  > [`skills/qa.md:104`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L104)
+  > [`skills/qa.md:123`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L123)
 
 - **Confirmed**: fixloop → final: Fixes committed (payload: fix(qa) commits)
   > \`fix(qa): QA-NNN — &lt;short description&gt;\`.
   >
-  > [`skills/qa.md:98`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L98)
+  > [`skills/qa.md:117`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L117)
 
 - **Confirmed** (from the diagram): /investigate: root cause, failing regression test first
   > \1. \*\*Diagnose and fix\*\* with \`/investigate\` Phases 1–4: root cause first, a
   >
-  > [`skills/qa.md:90`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L90)
+  > [`skills/qa.md:109`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L109)
 
 - **Confirmed** (from the diagram): Re-run the probe + adjacent happy path
   > \2. \*\*Re-verify the QA probe:\*\* re-run the original probe and the adjacent happy
   >
-  > [`skills/qa.md:95`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L95)
+  > [`skills/qa.md:114`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L114)
 
 </details>
 
@@ -569,17 +569,17 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Re-run every probe near a fix, plus the happy path on each surface.
   > Re-run every probe that touched a fixed area, plus the happy path on each surface.
   >
-  > [`skills/qa.md:110`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L110)
+  > [`skills/qa.md:129`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L129)
 
 - **Confirmed**: Any regression is reported first.
   > If anything regressed, say so first in the report.
   >
-  > [`skills/qa.md:111`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L111)
+  > [`skills/qa.md:130`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L130)
 
 - **Confirmed**: final → report: Regressions checked (payload: regressions, if any)
   > If anything regressed, say so first in the report.
   >
-  > [`skills/qa.md:111`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L111)
+  > [`skills/qa.md:130`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L130)
 
 </details>
 
@@ -591,27 +591,27 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: A table of issues with status and commit, plus one summary line for the PR.
   > \| ID \| Sev \| Surface \| Issue \| Status \| Commit \|
   >
-  > [`skills/qa.md:123`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L123)
+  > [`skills/qa.md:142`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L142)
 
 - **Confirmed**: Deferred and blocked items are listed with reasons.
   > Blocked:  &lt;surface — reason&gt;
   >
-  > [`skills/qa.md:128`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L128)
+  > [`skills/qa.md:147`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L147)
 
 - **Confirmed**: Inside the feature chain it writes qa-report.md; standalone it prints in chat.
   > Inside \`/feature-chain\`, write \`docs/&lt;feature-slug&gt;/qa-report.md\`; standalone,
   >
-  > [`skills/qa.md:115`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L115)
+  > [`skills/qa.md:134`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L134)
 
 - **Confirmed** (from the diagram): Issue table: ID, severity, status, commit
   > \| ID \| Sev \| Surface \| Issue \| Status \| Commit \|
   >
-  > [`skills/qa.md:123`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L123)
+  > [`skills/qa.md:142`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L142)
 
 - **Confirmed** (from the diagram): One summary line for the PR body
   > End with one line for the PR body:
   >
-  > [`skills/qa.md:131`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L131)
+  > [`skills/qa.md:150`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L150)
 
 </details>
 
@@ -620,12 +620,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - Each fix is classified verified, best-effort or reverted; a reverted fix reverts only its own commit, keeps the test and evidence, and is marked deferred. The flow mentions "two reverts" but never shows this step.
   > \4. \*\*Classify:\*\* verified / best-effort (fix applied, could not fully re-verify, say
   >
-  > [`skills/qa.md:99`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L99)
+  > [`skills/qa.md:118`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L118)
 
 - The loop checks whether it is helping after every five fixes and after any revert.
   > \*\*Self-regulation:\*\* after every five fixes, and after any revert, check whether
   >
-  > [`skills/qa.md:103`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L103)
+  > [`skills/qa.md:122`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L122)
 
 - Tooling rule: use what the repo already has and add no dependency for QA; a browser surface with no available tooling is marked blocked.
   > \`curl\` or its HTTP test client, the CLI binary. Do not add a dependency for QA.
@@ -650,7 +650,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - QA fixes extend an existing test or fixture where one covers the boundary and never add a production seam only the test needs.
   > an existing test or fixture when one covers the boundary, never add a
   >
-  > [`skills/qa.md:92`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L92)
+  > [`skills/qa.md:111`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L111)
 
 - The start command is recorded in the report.
   > fixed sleep. Record the start command in the report.
@@ -660,12 +660,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - In-tier issues are fixed highest severity first.
   > For each in-tier issue, highest severity first:
   >
-  > [`skills/qa.md:88`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L88)
+  > [`skills/qa.md:107`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L107)
 
 - /feature-chain Phase 3 runs /qa after /code-refiner when the feature has a user-facing entry point.
   > \- \`/feature-chain\` Phase 3 runs \`/qa\` after \`/code-refiner\` when the feature has a
   >
-  > [`skills/qa.md:136`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L136)
+  > [`skills/qa.md:155`](https://github.com/victusfate/scaffold/blob/main/skills/qa.md#L155)
 
 ## Glossary
 

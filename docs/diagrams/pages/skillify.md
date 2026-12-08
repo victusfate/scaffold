@@ -1298,13 +1298,13 @@ export function phaseCursorParity(rows: ResolverRow[], { fail, CURSOR_RULES, lis
 *Enforces the rule.* At the end of the hook, if scripts/check-resolvable.ts exists it is run without --strict, so duplicated blocks only warn. Then the skills-doc freshness check runs if its script exists. The hook uses 'set -eu', so a failing check aborts the commit.
 
 ```bash
-
 if [ -f scripts/check-ratchet.ts ]; then node scripts/check-ratchet.ts; fi
+if [ -f scripts/check-feature-map.ts ]; then node scripts/check-feature-map.ts; fi
 if [ -f scripts/check-resolvable.ts ]; then node scripts/check-resolvable.ts; fi
 if [ -f scripts/update-skills-doc.ts ]; then node scripts/update-skills-doc.ts --check; fi
 ```
 
-[`.githooks/pre-commit:40-43`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L40-L43)
+[`.githooks/pre-commit:42-45`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L42-L45)
 
 **Why it matters.** Where the hook is enabled, the agent cannot commit the new skill's files with a broken registration even if it skipped the manual validate step.
 

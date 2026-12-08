@@ -162,10 +162,10 @@ if [ -f tsconfig.json ]; then
 fi
 
 if [ -f scripts/check-ratchet.ts ]; then node scripts/check-ratchet.ts; fi
-if [ -f scripts/check-resolvable.ts ]; then node scripts/check-resolvable.ts; fi
+if [ -f scripts/check-feature-map.ts ]; then node scripts/check-feature-map.ts; fi
 ```
 
-[`.githooks/pre-commit:15-42`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L15-L42)
+[`.githooks/pre-commit:16-43`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L16-L43)
 
 **Why it matters.** It catches lint and type errors before they reach the PR. It only runs when core.hooksPath is set to .githooks, which the session-start hook does for cloud sessions; locally it is opt-in.
 

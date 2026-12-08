@@ -55,6 +55,25 @@ has an example app or a CLI that exercises it.
 Put evidence (screenshots, response dumps, logs) in a scratch directory outside
 the repo, or a gitignored one. Never commit it.
 
+## Feature map and saved probes
+
+`qa/features.md` is the repo's user-facing map: one row per feature, in the words a user would use, so agents
+and the owner name things the same way. Create it on the first run.
+
+```markdown
+| Feature | Entry point | Probe | Expected |
+|---------|-------------|-------|----------|
+| Save a draft | /editor, Save button | qa/probes/save-draft.mjs | draft listed under Drafts after reload |
+```
+
+- **Replay first.** Before exploring, run every probe script listed for the surfaces in scope. A failing
+  replay is a finding like any other.
+- **Save what you repeat.** A probe you run a second time becomes a script in `qa/probes/`, using the repo's
+  own tooling, that exits non-zero on failure. Point its row's Probe cell at it. One-off probes stay as steps
+  in the cell.
+- **Keep it current.** Add a row for each new user-facing feature you probe, and fix rows whose entry point
+  moved. `node scripts/check-feature-map.ts` checks the table shape and that each listed script exists.
+
 ## Probe
 
 For each surface, write down the steps, run them, and capture evidence:

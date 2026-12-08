@@ -228,17 +228,17 @@ if [ -f tsconfig.json ]; then
 fi
 
 if [ -f scripts/check-ratchet.ts ]; then node scripts/check-ratchet.ts; fi
-if [ -f scripts/check-resolvable.ts ]; then node scripts/check-resolvable.ts; fi
+if [ -f scripts/check-feature-map.ts ]; then node scripts/check-feature-map.ts; fi
 ```
 
-[`.githooks/pre-commit:29-42`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L29-L42)
+[`.githooks/pre-commit:30-43`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L30-L43)
 
 **Why it matters.** The TDD phase commits per slice, and the refiner fixes are committed after it. With the hook enabled each of those commits must pass the mechanical check and the typecheck; nothing checks the red/green order or tdd-log.md.
 
 **Methods and helpers used here**
 
 <details>
-<summary><code>staged</code> · shell function · .githooks/pre-commit:18</summary>
+<summary><code>staged</code> · shell function · .githooks/pre-commit:19</summary>
 
 Prints the NUL-separated paths of files staged in the git index as added, copied, modified or renamed, limited to the pathspecs passed as arguments. It changes nothing; the output is meant to be piped to xargs -0.
 
@@ -248,7 +248,7 @@ Comment in the source: Linters read the working-tree copy, so a partially staged
 staged() { git diff --cached --name-only --diff-filter=ACMR -z -- "$@"; }
 ```
 
-[`.githooks/pre-commit:18`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L18)
+[`.githooks/pre-commit:19`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L19)
 
 </details>
 

@@ -412,7 +412,7 @@ if [ -f scripts/check-quality-mechanical.sh ]; then
 fi
 ```
 
-[`.githooks/pre-commit:17-31`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L17-L31)
+[`.githooks/pre-commit:18-32`](https://github.com/victusfate/scaffold/blob/main/.githooks/pre-commit#L18-L32)
 
 **Why it matters.** Any commit made after the fixer's pass goes through this hook when hooks are enabled, so the mechanical part of the structural check is re-run by code. The correctness re-check and the rubric scores are still done by an agent.
 
