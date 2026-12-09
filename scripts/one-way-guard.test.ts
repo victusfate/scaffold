@@ -71,6 +71,7 @@ assert.equal(run({ tool_name: 'Bash', tool_input: { command: 'ls' }, cwd }), '')
 // Skip-permissions mode drops the asks (the person chose not to be prompted) but keeps the hard denies.
 const bypass = { cwd, permission_mode: 'bypassPermissions' };
 assert.equal(run({ ...bypass, tool_name: 'Bash', tool_input: { command: 'git reset --hard' } }), '');
-assert.equal(JSON.parse(run({ ...bypass, tool_name: 'Bash', tool_input: { command: 'git push origin main' } })).hookSpecificOutput.permissionDecision, 'deny');
-assert.equal(JSON.parse(run({ cwd, tool_name: 'Bash', tool_input: { command: 'git reset --hard' } })).hookSpecificOutput.permissionDecision, 'ask');
+const decision = (event: object) => (JSON.parse(run(event)) as typeof out).hookSpecificOutput.permissionDecision;
+assert.equal(decision({ ...bypass, tool_name: 'Bash', tool_input: { command: 'git push origin main' } }), 'deny');
+assert.equal(decision({ cwd, tool_name: 'Bash', tool_input: { command: 'git reset --hard' } }), 'ask');
 console.log('one-way-guard.test: ok');
