@@ -1688,7 +1688,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: On each loop tick, the orchestrator gives the top suited task to a free worker slot.
   > \4. For each free slot (no \`\[&gt;\]\` task owned by its id), claim the highest-priority task it suits with
   >
-  > `skills/loop.md` (quote not located)
+  > [`skills/loop.md:39`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L39)
 
   True, but the text is in skills/loop.md, which is not in this spec's sources (AGENTS.md only links topology.json); add skills/loop.md.
 
@@ -1702,7 +1702,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: It creates the worktree lane first, off the working branch's HEAD, then claims the task for that slot.
   > that branch's worktree. Create the worktree first so the claim links its branch in the same write; when the
   >
-  > [`skills/loop.md:42`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L42)
+  > [`skills/loop.md:41`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L41)
 
   The worktree-before-claim order is only in skills/loop.md (not a listed source); "off that branch's HEAD" is in AGENTS.md. Add skills/loop.md.
 
@@ -1723,7 +1723,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: dispatch → work: Task claimed for a slot (payload: worktree + claim)
   > \`node scripts/queue.ts claim &lt;id&gt; --worker &lt;slot-id&gt; --branch &lt;branch&gt;\` and start that slot's harness/model in
   >
-  > [`skills/loop.md:41`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L41)
+  > [`skills/loop.md:40`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L40)
 
   Claiming for a slot is described only in skills/loop.md, not a listed source; queue.md describes claim --worker without slots.
 
@@ -1744,7 +1744,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Claim top suited task --worker slot --branch b
   > \`node scripts/queue.ts claim &lt;id&gt; --worker &lt;slot-id&gt; --branch &lt;branch&gt;\` and start that slot's harness/model in
   >
-  > [`skills/loop.md:41`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L41)
+  > [`skills/loop.md:40`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L40)
 
   The --worker/--branch claim form is in skills/loop.md, not a listed source (queue.md lists claim with --worker only).
 

@@ -36,13 +36,14 @@ task suits which slot. Swapping resources edits that file, never the scheduled p
    task status (`done`, `fail`, or `park --resume "<next step>"`).
 3. Reconcile (below), before any new dispatch. An active task whose owner is not a slot id is orphaned: adopt it
    into a free slot or park it.
-4. For each free slot (no `[>]` task owned by its id), first run `node scripts/queue-host-status.ts admit <kind>`
-   for the job's kind (estimate in the topology's `job_costs`); on `wait`, leave the slot free this tick. Otherwise claim the highest-priority task it suits with
+4. For each free slot (no `[>]` task owned by its id), claim the highest-priority task it suits with
    `node scripts/queue.ts claim <id> --worker <slot-id> --branch <branch>` and start that slot's harness/model in
    that branch's worktree. Create the worktree first so the claim links its branch in the same write; when the
    harness names its own worktree branch, link it with `queue set <id> branch <b>` right after dispatch, in
    the same step. An unlinked active branch breaks the Slots panel and branch accounting. Leave a slot free
    rather than send it a task it should not take.
+   Before claiming, run `node scripts/queue-host-status.ts admit <kind>` with the job's kind (its estimate is
+   in the topology's `job_costs`); on `wait`, leave the slot free this tick.
 
 The queue console's Slots panel reads the same file plus task status, so it is only as true as this bookkeeping.
 
