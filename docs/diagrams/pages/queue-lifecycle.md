@@ -2372,7 +2372,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): release --worker, or park --branch --resume [~] → back to pending
   >   \`node scripts/queue.ts park &lt;id&gt; --branch &lt;b&gt; --resume "&lt;next step&gt;"\` to preserve work and release ownership.
   >
-  > [`skills/loop.md:54`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L54)
+  > [`skills/loop.md:55`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L55)
 
 - **Confirmed** (from the diagram): Legend slot: a worker seat declared in topology.json
   > \`.agent/topology.json\` (consumer-owned; schema \`lib/topology.schema.json\`, reader \`node scripts/topology.ts\`)
@@ -2507,7 +2507,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - Each loop run reconciles lanes before dispatch: an active task without a running subagent is resumed or parked, and an active task owned by a non-slot is adopted or parked.
   > \- Active task without a running subagent: resume it, or park it with
   >
-  > [`skills/loop.md:53`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L53)
+  > [`skills/loop.md:54`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L54)
 
 - Without merge authority the ready PR is kept, the missing authorization is reported and the next task stays gated.
   >    authority, keep the ready PR, report the missing authorization, and gate the

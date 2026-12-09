@@ -408,7 +408,7 @@
         "anchor": "export function loadTopology(path: string = process.env.TOPOLOGY_FILE ?? TOPOLOGY_PATH): Topology {",
         "before": 13,
         "count": 20,
-        "hash": "4b93c8d4a6c4",
+        "hash": "62cc42b3b71c",
         "title": "parseTopology and loadTopology: read the worker slots",
         "explain": "parseTopology rejects anything that is not an object or has unknown keys, checks the orchestrator model, defaults tick_minutes to 10 and requires it to be positive, then parses the slots. loadTopology reads .agent/topology.json (or TOPOLOGY_FILE); a missing file means an orchestrator with no slots, and bad JSON throws a TopologyError.",
         "why": "Dispatch starts by reading the slots from this file. The file has no routing fields on purpose: which task suits which slot is the orchestrator's judgment, not code.",

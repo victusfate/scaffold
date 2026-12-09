@@ -4,5 +4,9 @@
   "slots": [
     { "id": "sonnet-1", "harness": "claude", "model": "sonnet" },
     { "id": "codex-1", "harness": "codex", "model": "gpt-6.1-sol", "effort": "high" }
-  ]
+  ],
+  "job_costs": {
+    "unit-tests": { "ram_gib": 2 },
+    "full-build": { "ram_gib": 8, "vram_gib": 2 }
+  }
 }

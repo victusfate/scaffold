@@ -41,6 +41,11 @@ rejects('missing model rejected', { ...GOOD, slots: [{ id: 'a', harness: 'claude
 rejects('missing orchestrator rejected', { slots: [] }, 'orchestrator must be an object');
 rejects('bad tick rejected', { ...GOOD, tick_minutes: 0 }, 'tick_minutes');
 rejects('non-object rejected', [], 'JSON object');
+assert('job_costs default to none', bare.jobCosts && Object.keys(bare.jobCosts).length === 0);
+const costed = parseTopology({ ...GOOD, job_costs: { build: { ram_gib: 8, vram_gib: 2 }, tests: { ram_gib: 1.5 } } });
+assert('job_costs parse', costed.jobCosts.build.ramGib === 8 && costed.jobCosts.build.vramGib === 2 && costed.jobCosts.tests.vramGib === undefined);
+rejects('job cost needs a positive ram_gib', { ...GOOD, job_costs: { build: { ram_gib: 0 } } }, 'job_costs.build.ram_gib');
+rejects('unknown job cost key rejected', { ...GOOD, job_costs: { build: { ram_gib: 2, cpu: 4 } } }, 'unknown key "cpu"');
 rejects('slots must be an array', { ...GOOD, slots: {} }, 'slots must be an array');
 
 const dir = mkdtempSync(join(tmpdir(), 'topology-'));

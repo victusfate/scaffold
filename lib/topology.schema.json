@@ -22,6 +22,14 @@
           "effort": { "type": "string", "minLength": 1 }
         }
       }
+    },
+    "job_costs": {
+      "type": "object", "default": {},
+      "description": "Estimated peak memory per kind of job, checked before dispatch by scripts/queue-host-status.ts admit <kind>. Update from measured peaks.",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["ram_gib"],
+        "properties": { "ram_gib": { "type": "number", "exclusiveMinimum": 0 }, "vram_gib": { "type": "number", "exclusiveMinimum": 0 } }
+      }
     }
   }
 }

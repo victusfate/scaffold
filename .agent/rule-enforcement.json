@@ -53,6 +53,17 @@
     },
     "778de72a": {
       "by": "judgment"
+    },
+    "be565a34": {
+      "by": "judgment",
+      "note": "counting live agents across sessions and slots is the orchestrator reading topology.json and its handles"
+    },
+    "03618fb5": {
+      "by": "scripts/queue-host-status.ts"
+    },
+    "eda8fb2c": {
+      "by": "judgment",
+      "note": "acting on alerts is the orchestrator; admit is the mechanical half"
     }
   }
 }

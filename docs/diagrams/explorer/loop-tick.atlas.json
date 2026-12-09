@@ -422,7 +422,7 @@
         "anchor": "/** Validate a parsed JSON value. Throws TopologyError naming the first problem. */",
         "before": 0,
         "count": 11,
-        "hash": "3d5da243432f",
+        "hash": "4aa3579ded44",
         "title": "parseTopology: validate the topology object",
         "explain": "It rejects anything that is not a JSON object and any key outside orchestrator, tick_minutes and slots. It parses the orchestrator, defaults the tick to 10 minutes and requires a positive number. It then parses the slot list, which defaults to empty.",
         "why": "Step 1 of the tick: an invalid topology must be reported as a blocker. Without this a typo in the file would silently change which slots exist.",
