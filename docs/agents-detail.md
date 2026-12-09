@@ -803,7 +803,8 @@ For an owned timeout, GNU `timeout` may regroup its child, so the payload sessio
 `.githooks/pre-push` refuses pushes to `main`/`master` and non-fast-forward pushes from any tool, and
 `scripts/one-way-guard.ts` (a Claude Code `PreToolUse` hook) denies force-push and pushes to `main`, and asks a
 person before recursive deletes outside the project, remote-branch deletes, `git reset --hard`, GitHub deletes,
-and MCP tools that send, publish, share or delete. Reversible work stays automatic.
+and MCP tools that send, publish, share or delete. A session started with `--dangerously-skip-permissions` skips
+those asks (the person chose not to be prompted); the denies still hold. Reversible work stays automatic.
 
 ## Orchestration hygiene (lessons from long autonomous runs)
 

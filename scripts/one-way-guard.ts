@@ -4,7 +4,8 @@
 // Reversible work runs on automated checks; one-way doors (publishing, deleting, rewriting shared history) get
 // a hard block or a human approval prompt. Decisions:
 //   - deny: force-push and pushing straight to main/master. The branch rules forbid both outright.
-//   - ask:  recursive deletes reaching outside the project or /tmp, remote-branch deletes, git reset --hard,
+//   - ask:  (skipped when the session runs with --dangerously-skip-permissions: the person chose not to be asked)
+//           recursive deletes reaching outside the project or /tmp, remote-branch deletes, git reset --hard,
 //           git clean, git branch -D, GitHub API DELETE calls and gh … delete, and MCP tools that send,
 //           publish, share, delete or trash.
 // This parses commands best-effort and is not a sandbox: .githooks/pre-push and branch protection are the hard
@@ -95,9 +96,9 @@ export function decide(toolName: string, input: { command?: string }, cwd: strin
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const event = JSON.parse(readFileSync(0, 'utf8')) as { tool_name?: string; tool_input?: { command?: string }; cwd?: string };
+  const event = JSON.parse(readFileSync(0, 'utf8')) as { tool_name?: string; tool_input?: { command?: string }; cwd?: string; permission_mode?: string };
   const result = decide(event.tool_name ?? '', event.tool_input ?? {}, event.cwd ?? process.cwd());
-  if (result) {
+  if (result && !(result.decision === 'ask' && event.permission_mode === 'bypassPermissions')) {
     process.stdout.write(JSON.stringify({ hookSpecificOutput: {
       hookEventName: 'PreToolUse', permissionDecision: result.decision, permissionDecisionReason: `one-way-guard: ${result.reason}`,
     } }) + '\n');
