@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, truncateSync, writeFileSync } from 'node:fs';
 import type { CpuInfo } from 'node:os';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { collectHostStatus, createCachedHostProbe } from './queue-host-status.ts';
+import { admitJob, collectHostStatus, createCachedHostProbe, type HostStatus } from './queue-host-status.ts';
 
 let passed = 0;
 let failed = 0;
@@ -147,6 +147,19 @@ const cpu = (idle: number, user: number): CpuInfo => ({
   await cached();
   assert('host probe coalesces concurrent and fresh-cache reads', calls === 2
     && first === concurrent && concurrent === fresh, String(calls));
+}
+
+{
+  const host = (freeRam: number, freeVram?: number) => ({
+    memory: { totalBytes: 64 * GIB, availableBytes: freeRam * GIB },
+    gpu: freeVram === undefined ? { available: false, reason: 'none' } : { available: true, minimumFreeBytes: freeVram * GIB },
+    limits: { memoryReserveBytes: 4 * GIB, gpuVramReserveBytes: 4 * GIB },
+  }) as unknown as HostStatus;
+  assert('admit: a job that leaves the RAM reserve free is admitted', admitJob(host(20), { ramGib: 8 }).admit);
+  assert('admit: a job that would eat into the RAM reserve waits', !admitJob(host(10), { ramGib: 8 }).admit);
+  assert('admit: the wait reason names the shortfall', /needs 8 GiB RAM; 10\.0 GiB free/.test(admitJob(host(10), { ramGib: 8 }).reason));
+  assert('admit: VRAM is checked when the job needs it', !admitJob(host(40, 5), { ramGib: 8, vramGib: 2 }).admit);
+  assert('admit: VRAM is skipped when no GPU is measured', admitJob(host(40), { ramGib: 8, vramGib: 2 }).admit);
 }
 
 console.error(`\nqueue-host-status.test: ${passed} passed, ${failed} failed`);

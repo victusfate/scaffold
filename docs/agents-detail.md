@@ -1072,9 +1072,22 @@ scaffold ships its schema (`lib/topology.schema.json`), an example (`lib/topolog
   "slots": [
     { "id": "sonnet-1", "harness": "claude", "model": "sonnet" },
     { "id": "codex-1", "harness": "codex", "model": "gpt-6.1-sol", "effort": "high" }
-  ]
+  ],
+  "job_costs": {
+    "unit-tests": { "ram_gib": 2 },
+    "full-build": { "ram_gib": 8, "vram_gib": 2 }
+  }
 }
 ```
+
+**Before starting any subagent** (a tick, an ad-hoc dispatch, or a relaunch after a restart), read the topology,
+count the agents already running (this session's handles, other sessions' agents in the same checkout, and harness
+processes), and start one only into a free declared slot. Then estimate its peak memory from the topology's
+`job_costs` and run `node scripts/queue-host-status.ts admit <kind>`: dispatch only on `admit`, otherwise hold the
+work and say why. A kind with no estimate gets one from a measured run before it runs in parallel. Act on every
+resource alert by holding new work; never let the host run out of memory. Start long-running harnesses detached
+from the orchestrator's own shell, with their process ids recorded, so a client restart or memory reap does not
+kill them.
 
 - `slots[].id` is unique kebab-case and doubles as the queue task **owner** while the slot is busy. `harness`
   is `claude`, `codex`, `agy`, `pi` or another name the repo's dispatcher understands.

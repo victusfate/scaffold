@@ -1,10 +1,15 @@
-// queue-host-status.ts — bounded, read-only host measurements for the queue console.
+// queue-host-status.ts — bounded, read-only host measurements for the queue console, and the pre-dispatch check:
+//   node scripts/queue-host-status.ts admit <job-kind>
+// reads the kind's peak-memory estimate from the topology's job_costs and exits 0 when the host has room for it on
+// top of the reserves, 3 when the job should wait (reason on stdout), 2 when the kind has no estimate.
 
 import { execFile } from 'node:child_process';
 import { lstatSync, readdirSync } from 'node:fs';
 import { readFile, statfs } from 'node:fs/promises';
 import { cpus, freemem, totalmem, type CpuInfo } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadTopology, type JobCost } from './topology.ts';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 
 const CPU_SAMPLE_MS = 100;
@@ -381,6 +386,35 @@ export function createCachedHostProbe(
     }).finally(() => { inFlight = null; });
     return inFlight;
   };
+}
+
+/** Whether one more job of this cost fits on the host now, keeping the configured reserves free. */
+export function admitJob(status: HostStatus, cost: JobCost): { admit: boolean; reason: string } {
+  const ramLeft = status.memory.availableBytes - cost.ramGib * GIB;
+  if (ramLeft < status.limits.memoryReserveBytes) {
+    return { admit: false, reason: `needs ${cost.ramGib} GiB RAM; ${gibText(status.memory.availableBytes)} free, ${gibText(status.limits.memoryReserveBytes)} reserved` };
+  }
+  if (cost.vramGib && status.gpu.available
+    && status.gpu.minimumFreeBytes - cost.vramGib * GIB < status.limits.gpuVramReserveBytes) {
+    return { admit: false, reason: `needs ${cost.vramGib} GiB VRAM; ${gibText(status.gpu.minimumFreeBytes)} free, ${gibText(status.limits.gpuVramReserveBytes)} reserved` };
+  }
+  return { admit: true, reason: `fits: ${gibText(ramLeft)} RAM left after it` };
+}
+
+function gibText(bytes: number): string {
+  return `${(bytes / GIB).toFixed(1)} GiB`;
+}
+
+if (isMainThread && process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2] === 'admit') {
+  const kind = process.argv[3] ?? '';
+  const cost = loadTopology().jobCosts[kind];
+  if (!cost) {
+    console.log(`no job_costs estimate for "${kind}" in .agent/topology.json: measure one run's peak and record it`);
+    process.exit(2);
+  }
+  const result = admitJob(await collectHostStatus(process.cwd()), cost);
+  console.log(`${result.admit ? 'admit' : 'wait'} ${kind}: ${result.reason}`);
+  process.exit(result.admit ? 0 : 3);
 }
 
 if (!isMainThread && isWorktreeWorkerData(workerData)) {

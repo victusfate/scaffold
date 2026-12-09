@@ -6,6 +6,9 @@
 // Deliberately no routing fields: the orchestrator decides which task suits which slot. Swapping
 // resources means editing the file, never the scheduled loop prompt.
 //
+// `job_costs` records the orchestrator's peak-memory estimate per kind of job, so it can check the host has room
+// before dispatching (scripts/queue-host-status.ts admit <kind>). Update an estimate from each measured peak.
+//
 //   TOPOLOGY_FILE overrides the path (tests, alternate checkouts).
 //   node scripts/topology.ts [path]    # validate and print the topology as JSON (exit 1 on error)
 
@@ -22,10 +25,14 @@ export interface Slot {
   effort?: string;
 }
 
+/** Estimated peak memory of one job of a kind, in GiB. */
+export interface JobCost { ramGib: number; vramGib?: number }
+
 export interface Topology {
   orchestrator: { model: string };
   tickMinutes: number;
   slots: Slot[];
+  jobCosts: Record<string, JobCost>;
 }
 
 export class TopologyError extends Error {}
@@ -34,12 +41,12 @@ export class TopologyError extends Error {}
 export const DEFAULT_TICK_MINUTES = 10;
 export const TOPOLOGY_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', '.agent', 'topology.json');
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const TOP_KEYS = ['orchestrator', 'tick_minutes', 'slots'];
+const TOP_KEYS = ['orchestrator', 'tick_minutes', 'slots', 'job_costs'];
 const SLOT_KEYS = ['id', 'harness', 'model', 'effort'];
 
 /** No file: just the orchestrator, no slots. */
 export function defaultTopology(): Topology {
-  return { orchestrator: { model: 'default' }, tickMinutes: DEFAULT_TICK_MINUTES, slots: [] };
+  return { orchestrator: { model: 'default' }, tickMinutes: DEFAULT_TICK_MINUTES, slots: [], jobCosts: {} };
 }
 
 function isObject(v: unknown): v is Record<string, unknown> {
@@ -86,6 +93,24 @@ function parseSlots(raw: unknown): Slot[] {
   return slots;
 }
 
+function gib(v: unknown, where: string): number {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) throw new TopologyError(`${where} must be a positive number`);
+  return v;
+}
+
+function parseJobCosts(raw: unknown): Record<string, JobCost> {
+  if (!isObject(raw)) throw new TopologyError('job_costs must be an object');
+  const costs: Record<string, JobCost> = {};
+  for (const [kind, cost] of Object.entries(raw)) {
+    const where = `job_costs.${kind}`;
+    if (!isObject(cost)) throw new TopologyError(`${where} must be an object`);
+    rejectUnknown(cost, ['ram_gib', 'vram_gib'], where);
+    costs[kind] = { ramGib: gib(cost.ram_gib, `${where}.ram_gib`) };
+    if (cost.vram_gib !== undefined) costs[kind].vramGib = gib(cost.vram_gib, `${where}.vram_gib`);
+  }
+  return costs;
+}
+
 /** Validate a parsed JSON value. Throws TopologyError naming the first problem. */
 export function parseTopology(raw: unknown): Topology {
   if (!isObject(raw)) throw new TopologyError('topology must be a JSON object');
@@ -95,7 +120,7 @@ export function parseTopology(raw: unknown): Topology {
   if (typeof tick !== 'number' || !Number.isFinite(tick) || tick <= 0) {
     throw new TopologyError('tick_minutes must be a positive number');
   }
-  return { orchestrator, tickMinutes: tick, slots: parseSlots(raw.slots ?? []) };
+  return { orchestrator, tickMinutes: tick, slots: parseSlots(raw.slots ?? []), jobCosts: parseJobCosts(raw.job_costs ?? {}) };
 }
 
 /** Read and validate the topology file; a missing file is the default (orchestrator only). */

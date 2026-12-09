@@ -390,7 +390,7 @@ export function parseTopology(raw: unknown): Topology {
   if (typeof tick !== 'number' || !Number.isFinite(tick) || tick <= 0) {
     throw new TopologyError('tick_minutes must be a positive number');
   }
-  return { orchestrator, tickMinutes: tick, slots: parseSlots(raw.slots ?? []) };
+  return { orchestrator, tickMinutes: tick, slots: parseSlots(raw.slots ?? []), jobCosts: parseJobCosts(raw.job_costs ?? {}) };
 }
 
 /** Read and validate the topology file; a missing file is the default (orchestrator only). */
@@ -403,14 +403,14 @@ export function loadTopology(path: string = process.env.TOPOLOGY_FILE ?? TOPOLOG
 }
 ```
 
-[`scripts/topology.ts:89-108`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L89-L108)
+[`scripts/topology.ts:114-133`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L114-L133)
 
 **Why it matters.** Dispatch starts by reading the slots from this file. The file has no routing fields on purpose: which task suits which slot is the orchestrator's judgment, not code.
 
 **Methods and helpers used here**
 
 <details>
-<summary><code>Topology</code> · interface · scripts/topology.ts:25</summary>
+<summary><code>Topology</code> · interface · scripts/topology.ts:31</summary>
 
 The validated topology shape: an orchestrator object with a model string, tickMinutes as a number, and an array of slots (each with id, harness, model and optional effort). It is what parseTopology, loadTopology and defaultTopology return.
 
@@ -419,15 +419,16 @@ export interface Topology {
   orchestrator: { model: string };
   tickMinutes: number;
   slots: Slot[];
+  jobCosts: Record<string, JobCost>;
 }
 ```
 
-[`scripts/topology.ts:25-29`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L25-L29)
+[`scripts/topology.ts:31-36`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L31-L36)
 
 </details>
 
 <details>
-<summary><code>TopologyError</code> · class · scripts/topology.ts:31</summary>
+<summary><code>TopologyError</code> · class · scripts/topology.ts:38</summary>
 
 An Error subclass with no added fields, thrown by the topology parsing and loading functions for any invalid topology file. The script's main catches this class to print the message and exit 1, and rethrows any other error.
 
@@ -435,12 +436,12 @@ An Error subclass with no added fields, thrown by the topology parsing and loadi
 export class TopologyError extends Error {}
 ```
 
-[`scripts/topology.ts:31`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L31)
+[`scripts/topology.ts:38`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L38)
 
 </details>
 
 <details>
-<summary><code>DEFAULT_TICK_MINUTES</code> · const · scripts/topology.ts:34</summary>
+<summary><code>DEFAULT_TICK_MINUTES</code> · const · scripts/topology.ts:41</summary>
 
 The number 10, the tick interval in minutes used when a topology file is absent or does not set tick_minutes.
 
@@ -450,12 +451,12 @@ Comment in the source: quality-ok: magic-number — the loop skill's documented 
 export const DEFAULT_TICK_MINUTES = 10;
 ```
 
-[`scripts/topology.ts:34`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L34)
+[`scripts/topology.ts:41`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L41)
 
 </details>
 
 <details>
-<summary><code>TOPOLOGY_PATH</code> · const · scripts/topology.ts:35</summary>
+<summary><code>TOPOLOGY_PATH</code> · const · scripts/topology.ts:42</summary>
 
 The absolute path of .agent/topology.json in the repo that contains this script, computed from the script's own location. loadTopology reads this path when neither an argument nor the TOPOLOGY_FILE environment variable is given.
 
@@ -463,25 +464,25 @@ The absolute path of .agent/topology.json in the repo that contains this script,
 export const TOPOLOGY_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', '.agent', 'topology.json');
 ```
 
-[`scripts/topology.ts:35`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L35)
+[`scripts/topology.ts:42`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L42)
 
 </details>
 
 <details>
-<summary><code>TOP_KEYS</code> · const · scripts/topology.ts:37</summary>
+<summary><code>TOP_KEYS</code> · const · scripts/topology.ts:44</summary>
 
 The list of key names allowed at the top level of a topology JSON object: orchestrator, tick_minutes and slots. parseTopology passes it to rejectUnknown so any other top-level key is an error.
 
 ```ts
-const TOP_KEYS = ['orchestrator', 'tick_minutes', 'slots'];
+const TOP_KEYS = ['orchestrator', 'tick_minutes', 'slots', 'job_costs'];
 ```
 
-[`scripts/topology.ts:37`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L37)
+[`scripts/topology.ts:44`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L44)
 
 </details>
 
 <details>
-<summary><code>defaultTopology</code> · function · scripts/topology.ts:41</summary>
+<summary><code>defaultTopology</code> · function · scripts/topology.ts:48</summary>
 
 Takes nothing and returns a new Topology with orchestrator model 'default', tickMinutes set to DEFAULT_TICK_MINUTES (10) and an empty slots array. loadTopology returns it when the topology file does not exist.
 
@@ -489,16 +490,16 @@ Comment in the source: No file: just the orchestrator, no slots.
 
 ```ts
 export function defaultTopology(): Topology {
-  return { orchestrator: { model: 'default' }, tickMinutes: DEFAULT_TICK_MINUTES, slots: [] };
+  return { orchestrator: { model: 'default' }, tickMinutes: DEFAULT_TICK_MINUTES, slots: [], jobCosts: {} };
 }
 ```
 
-[`scripts/topology.ts:41-43`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L41-L43)
+[`scripts/topology.ts:48-50`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L48-L50)
 
 </details>
 
 <details>
-<summary><code>isObject</code> · function · scripts/topology.ts:45</summary>
+<summary><code>isObject</code> · function · scripts/topology.ts:52</summary>
 
 Takes any value and returns true only when it is a non-null object that is not an array, narrowing its type to a string-keyed record.
 
@@ -508,12 +509,12 @@ function isObject(v: unknown): v is Record<string, unknown> {
 }
 ```
 
-[`scripts/topology.ts:45-47`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L45-L47)
+[`scripts/topology.ts:52-54`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L52-L54)
 
 </details>
 
 <details>
-<summary><code>rejectUnknown</code> · function · scripts/topology.ts:49</summary>
+<summary><code>rejectUnknown</code> · function · scripts/topology.ts:56</summary>
 
 Takes an object, a list of allowed key names and a location label, and throws TopologyError naming the first key of the object that is not in the list, prefixed with the label. Returns nothing when every key is allowed.
 
@@ -524,12 +525,12 @@ function rejectUnknown(obj: Record<string, unknown>, allowed: string[], where: s
 }
 ```
 
-[`scripts/topology.ts:49-52`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L49-L52)
+[`scripts/topology.ts:56-59`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L56-L59)
 
 </details>
 
 <details>
-<summary><code>parseOrchestrator</code> · function · scripts/topology.ts:72</summary>
+<summary><code>parseOrchestrator</code> · function · scripts/topology.ts:79</summary>
 
 Takes the raw orchestrator value from the topology JSON and returns { model } with the model string. Throws TopologyError if the value is not an object, has any key other than model, or model is not a non-empty string.
 
@@ -541,12 +542,12 @@ function parseOrchestrator(raw: unknown): { model: string } {
 }
 ```
 
-[`scripts/topology.ts:72-76`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L72-L76)
+[`scripts/topology.ts:79-83`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L79-L83)
 
 </details>
 
 <details>
-<summary><code>parseSlots</code> · function · scripts/topology.ts:78</summary>
+<summary><code>parseSlots</code> · function · scripts/topology.ts:85</summary>
 
 Takes the raw slots value from the topology JSON, validates each element as a slot, and returns the resulting Slot array. Throws TopologyError if the value is not an array, any slot is invalid, or two slots share the same id.
 
@@ -563,7 +564,29 @@ function parseSlots(raw: unknown): Slot[] {
 }
 ```
 
-[`scripts/topology.ts:78-87`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L78-L87)
+[`scripts/topology.ts:85-94`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L85-L94)
+
+</details>
+
+<details>
+<summary><code>parseJobCosts</code> · function · scripts/topology.ts:101</summary>
+
+```ts
+function parseJobCosts(raw: unknown): Record<string, JobCost> {
+  if (!isObject(raw)) throw new TopologyError('job_costs must be an object');
+  const costs: Record<string, JobCost> = {};
+  for (const [kind, cost] of Object.entries(raw)) {
+    const where = `job_costs.${kind}`;
+    if (!isObject(cost)) throw new TopologyError(`${where} must be an object`);
+    rejectUnknown(cost, ['ram_gib', 'vram_gib'], where);
+    costs[kind] = { ramGib: gib(cost.ram_gib, `${where}.ram_gib`) };
+    if (cost.vram_gib !== undefined) costs[kind].vramGib = gib(cost.vram_gib, `${where}.vram_gib`);
+  }
+  return costs;
+}
+```
+
+[`scripts/topology.ts:101-112`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L101-L112)
 
 </details>
 
@@ -1022,7 +1045,7 @@ export interface ConsoleOrphan { id: string; title: string; owner: string | null
 </details>
 
 <details>
-<summary><code>Topology</code> · interface · scripts/topology.ts:25</summary>
+<summary><code>Topology</code> · interface · scripts/topology.ts:31</summary>
 
 The validated topology shape: an orchestrator object with a model string, tickMinutes as a number, and an array of slots (each with id, harness, model and optional effort). It is what parseTopology, loadTopology and defaultTopology return.
 
@@ -1031,10 +1054,11 @@ export interface Topology {
   orchestrator: { model: string };
   tickMinutes: number;
   slots: Slot[];
+  jobCosts: Record<string, JobCost>;
 }
 ```
 
-[`scripts/topology.ts:25-29`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L25-L29)
+[`scripts/topology.ts:31-36`](https://github.com/victusfate/scaffold/blob/main/scripts/topology.ts#L31-L36)
 
 </details>
 
@@ -1685,14 +1709,14 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: The orchestrator adds ORCH UPDATE notes to the task.
   > priority), append a line to that task's note starting \`ORCH UPDATE &lt;time&gt;:\` with the instruction. Prefer this
   >
-  > [`docs/agents-detail.md:1097`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1097)
+  > [`docs/agents-detail.md:1110`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1110)
 
   ORCH UPDATE appears only in docs/agents-detail.md (Lane steering), which is not in the sources; AGENTS.md just links to it. Add docs/agents-detail.md.
 
 - **Confirmed**: The subagent follows the newest one at its next checkpoint.
   > \- \*\*What a lane does with it:\*\* it follows the newest \`ORCH UPDATE\`. When an update conflicts with work in progress,
   >
-  > [`docs/agents-detail.md:1103`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1103)
+  > [`docs/agents-detail.md:1116`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1116)
 
   Only in docs/agents-detail.md, not a listed source; AGENTS.md says only that the subagent re-reads its task at each checkpoint.
 
@@ -1713,7 +1737,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: ORCH UPDATE: The orchestrator's steering note on a running worker's task.
   > \- \*\*Orchestrator → lane:\*\* to steer a running lane (a new finding, a narrowed scope, a bisect result, a changed
   >
-  > [`docs/agents-detail.md:1096`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1096)
+  > [`docs/agents-detail.md:1109`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1109)
 
   Only in docs/agents-detail.md (Lane steering), not a listed source.
 
@@ -1789,7 +1813,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Re-read task at every checkpoint and before long steps; follow newest ORCH UPDATE
   > \- \*\*When a lane reads:\*\* at every checkpoint, before any long-running step (a full suite, a bake, a render
   >
-  > [`docs/agents-detail.md:1101`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1101)
+  > [`docs/agents-detail.md:1114`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1114)
 
   "Before long steps" and ORCH UPDATE are only in docs/agents-detail.md, not a listed source; AGENTS.md covers "at each checkpoint".
 

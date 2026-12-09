@@ -42,6 +42,8 @@ task suits which slot. Swapping resources edits that file, never the scheduled p
    harness names its own worktree branch, link it with `queue set <id> branch <b>` right after dispatch, in
    the same step. An unlinked active branch breaks the Slots panel and branch accounting. Leave a slot free
    rather than send it a task it should not take.
+   Before claiming, run `node scripts/queue-host-status.ts admit <kind>` with the job's kind (its estimate is
+   in the topology's `job_costs`); on `wait`, leave the slot free this tick.
 
 The queue console's Slots panel reads the same file plus task status, so it is only as true as this bookkeeping.
 

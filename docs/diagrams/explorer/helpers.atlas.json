@@ -761,11 +761,11 @@
   },
   "scripts/topology.ts#TOP_KEYS": {
     "explain": "The list of key names allowed at the top level of a topology JSON object: orchestrator, tick_minutes and slots. parseTopology passes it to rejectUnknown so any other top-level key is an error.",
-    "hash": "d86b6ee5b016"
+    "hash": "50ea66b8a085"
   },
   "scripts/topology.ts#Topology": {
     "explain": "The validated topology shape: an orchestrator object with a model string, tickMinutes as a number, and an array of slots (each with id, harness, model and optional effort). It is what parseTopology, loadTopology and defaultTopology return.",
-    "hash": "a7eecb2c1e83"
+    "hash": "ff4067e173bd"
   },
   "scripts/topology.ts#TopologyError": {
     "explain": "An Error subclass with no added fields, thrown by the topology parsing and loading functions for any invalid topology file. The script's main catches this class to print the message and exit 1, and rethrows any other error.",
@@ -773,7 +773,7 @@
   },
   "scripts/topology.ts#defaultTopology": {
     "explain": "Takes nothing and returns a new Topology with orchestrator model 'default', tickMinutes set to DEFAULT_TICK_MINUTES (10) and an empty slots array. loadTopology returns it when the topology file does not exist.",
-    "hash": "77b034f19c91"
+    "hash": "2acedc58dda0"
   },
   "scripts/topology.ts#isObject": {
     "explain": "Takes any value and returns true only when it is a non-null object that is not an array, narrowing its type to a string-keyed record.",
@@ -789,7 +789,7 @@
   },
   "scripts/topology.ts#parseTopology": {
     "explain": "Takes an already-parsed JSON value and returns a validated Topology, using DEFAULT_TICK_MINUTES when tick_minutes is absent and an empty list when slots is absent. Throws TopologyError naming the first problem: not an object, an unknown key, an invalid orchestrator or slot, or a tick_minutes that is not a positive finite number.",
-    "hash": "6e0ebcfcd350"
+    "hash": "b4633003c01f"
   },
   "scripts/topology.ts#rejectUnknown": {
     "explain": "Takes an object, a list of allowed key names and a location label, and throws TopologyError naming the first key of the object that is not in the list, prefixed with the label. Returns nothing when every key is allowed.",
