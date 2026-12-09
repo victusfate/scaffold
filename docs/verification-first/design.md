@@ -23,7 +23,7 @@ bottleneck.
 ## Shipped in Phase 1 and small items
 
 1.2 exception ratchet (`scripts/check-ratchet.ts`), 1.3 check messages that name the fix, 1.4 mechanical rubric
-tags that name their enforcer, 1.1 one-way-door guard (`.githooks/pre-push`, `scripts/one-way-guard.ts`), 3.2
+tags that name their enforcer, 1.1 one-way-door guard (`.githooks/pre-push`), 3.2
 PR evidence (`scripts/check-pr-evidence.ts`), 4.1 property tests in `/tdd`, 4.4 formal methods note in
 `/investigate`, 5.1 loop preflight gate (`agent-loop start --preflight`).
 

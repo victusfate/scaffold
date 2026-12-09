@@ -27,8 +27,8 @@
     "c75928cf": {
       "by": "scripts/check-handoff.ts"
     },
-    "6a723943": {
-      "by": "scripts/one-way-guard.ts"
+    "5587bbec": {
+      "by": ".githooks/pre-push"
     },
     "f0255cca": {
       "by": "scripts/check-quality-mechanical.sh"

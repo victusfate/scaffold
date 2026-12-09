@@ -2,8 +2,7 @@
 # Pre-push gate: one-way doors on shared history. Enable with:  git config core.hooksPath .githooks
 # (Claude Code cloud sessions enable it automatically via .claude/session-start/hook.sh).
 #
-# Git runs this whatever tool or agent is pushing, so it backs up the Claude Code hook in
-# scripts/one-way-guard.ts. It refuses:
+# Git runs this whatever tool or agent is pushing. It refuses:
 #   - pushing to (or deleting) main or master: work lands through a reviewed pull request;
 #   - a push that is not a fast-forward (a force-push): it rewrites history others may hold.
 # A person who means it can bypass a single push with SCAFFOLD_ALLOW_ONE_WAY=1; agents must not set it.
