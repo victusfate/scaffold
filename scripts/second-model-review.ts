@@ -34,10 +34,14 @@ export function secondCommand(caller: string, override = process.env.SCAFFOLD_SE
 
 /** How to launch a command, or undefined when it isn't installed. On Windows, spawnSync without a shell runs only a
  *  .exe, so a .cmd shim goes through cmd.exe and an extensionless shell shim (Git Bash, npm) through sh. */
+function windowsPath(command: string): string {
+  if (isAbsolute(command)) return existsSync(command) ? command : '';
+  return (spawnSync('where', [command], { encoding: 'utf8' }).stdout ?? '').split(/\r?\n/)[0].trim();
+}
+
 function launcher(command: string): string[] | undefined {
   if (process.platform !== 'win32') return spawnSync('sh', ['-c', 'command -v "$1"', 'sh', command]).status === 0 ? [command] : undefined;
-  const found = isAbsolute(command) ? (existsSync(command) ? command : '')
-    : (spawnSync('where', [command], { encoding: 'utf8' }).stdout ?? '').split(/\r?\n/)[0].trim();
+  const found = windowsPath(command);
   if (!found) return undefined;
   const ext = extname(found).toLowerCase();
   if (ext === '.exe' || ext === '.com') return [found];
