@@ -64,6 +64,10 @@
     "eda8fb2c": {
       "by": "judgment",
       "note": "acting on alerts is the orchestrator; admit is the mechanical half"
+    },
+    "d369ddff": {
+      "by": "judgment",
+      "note": "the harness itself prompts on variable rm; scripts/expand-rm.ts (tested) produces the literal line"
     }
   }
 }

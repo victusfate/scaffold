@@ -2136,7 +2136,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: node scripts/topology.ts validates the file.
   > (\`scripts/topology.ts\`, \`node scripts/topology.ts\` validates), and never creates or overwrites the file.
   >
-  > [`docs/agents-detail.md:1066`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1066)
+  > [`docs/agents-detail.md:1068`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1068)
 
 - **Confirmed**: An invalid file is a blocker to report. No file means the orchestrator works alone.
   > \1. Read and validate the topology; an invalid file is a blocker to report. No file: orchestrator only.
@@ -2156,7 +2156,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Legend: topology.json = repo file naming the orchestrator and its worker slots
   > \`.agent/topology.json\` declares who does the work. Like \`.agent/default-language.md\` it is \*\*consumer-owned\*\*:
   >
-  > [`docs/agents-detail.md:1064`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1064)
+  > [`docs/agents-detail.md:1066`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1066)
 
 </details>
 
@@ -2232,12 +2232,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Zombie worktree: A worktree an interrupted session left behind.
   > \- \*\*Reap zombie worktrees after an interrupted session.\*\* The normal merge step deletes each lane's
   >
-  > [`docs/agents-detail.md:1032`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1032)
+  > [`docs/agents-detail.md:1034`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1034)
 
 - **Confirmed** (from the diagram): Stage title "4 · Reconcile, housekeeping", placed before dispatch
   > slots, reconcile lanes, then dispatch the next priority task to every free slot. Changing models or the slot mix
   >
-  > [`docs/agents-detail.md:1097`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1097)
+  > [`docs/agents-detail.md:1099`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1099)
 
 - **Confirmed** (from the diagram): Active tasks = live subagents? (decision at the end of reconcile)
   > \- End each run with the active-task count matching the live subagent count.
@@ -2247,7 +2247,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Legend: orphan owner = active task owned by a name that is no slot
   > is owned by its id, and an active task owned by a non-slot is flagged as orphaned. Orchestrator and subagents
   >
-  > [`docs/agents-detail.md:1100`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1100)
+  > [`docs/agents-detail.md:1102`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1102)
 
 - **Confirmed** (from the diagram): Legend: handle = the session's own reference to a running subagent
   > Compare current-session live subagent handles, queue \`\[&gt;\]\` tasks, and \`git worktree list\` every run.
@@ -2291,7 +2291,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Harness: The agent tool a slot runs, such as claude, codex, agy or pi.
   > is \`claude\`, \`codex\`, \`agy\`, \`pi\` or another name the repo's dispatcher understands.
   >
-  > [`docs/agents-detail.md:1093`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1093)
+  > [`docs/agents-detail.md:1095`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1095)
 
 - **Confirmed** (from the diagram): Highest-priority suited task: claim id --worker slot --branch b
   > \`node scripts/queue.ts claim &lt;id&gt; --worker &lt;slot-id&gt; --branch &lt;branch&gt;\` and start that slot's harness/model in
@@ -2301,7 +2301,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Legend: worktree = isolated git checkout per worker
   > \- \*\*Never park a worker branch.\*\* Keep at most one branch (and worktree) per active subagent, plus
   >
-  > [`docs/agents-detail.md:849`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L849)
+  > [`docs/agents-detail.md:851`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L851)
 
 </details>
 
@@ -2333,7 +2333,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Slot: A worker seat (a model plus a tool) that the orchestrator hands tasks to; its id names the task owner.
   > \- \`slots\[\].id\` is unique kebab-case and doubles as the queue task \*\*owner\*\* while the slot is busy. \`harness\`
   >
-  > [`docs/agents-detail.md:1092`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1092)
+  > [`docs/agents-detail.md:1094`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1094)
 
 </details>
 
@@ -2357,12 +2357,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - Worktree cleanup needs an ownership check first: staleness grants no authority, and the subagent must be verified as ended before cleaning.
   > session; verify ownership and actual subagent end before cleanup:
   >
-  > [`docs/agents-detail.md:1040`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1040)
+  > [`docs/agents-detail.md:1042`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1042)
 
 - Each tick lists the worktree roots this session owns and flags each directory with its size and age.
   > 146 GB. On session start or resume, and on each loop tick, list the worktree roots owned by this
   >
-  > [`docs/agents-detail.md:1038`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1038)
+  > [`docs/agents-detail.md:1040`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L1040)
 
 - Every anomaly the probe reports is investigated before the tick ends.
   > investigate each anomaly before ending the tick. A human asking "how's X holding up?" is this probe;

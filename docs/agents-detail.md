@@ -808,6 +808,8 @@ pushes to `main`/`master` and non-fast-forward pushes from any tool. Reversible 
 
 - Gate with the full suite (`--no-fail-fast`), diff the failure set against main, and read the test diff.
 - Never feed parsed command output into `rm`/`mv` loops.
+- Delete by literal paths: `node scripts/expand-rm.ts --root <dir> <glob>` prints one `rm -rf` line; run that line as
+  written, never `rm` on a `$VAR`, `find -delete` or `xargs rm` (harnesses prompt for variable `rm` even unattended).
 - Subagents that "wait" may be asleep: check their processes each tick; subagents never end a turn idle.
 - Tests use isolated save/user dirs; hold a host lock around one command, never a shell.
 - Tests sync on readiness and owned PIDs, never sleeps, and every wait has a failing timeout. Prove a flake fix
