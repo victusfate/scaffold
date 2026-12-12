@@ -8,6 +8,8 @@ scripts/check-handoff.ts
 scripts/check-handoff.test.ts
 scripts/check-ratchet.ts
 scripts/check-ratchet.test.ts
+scripts/expand-rm.ts
+scripts/expand-rm.test.ts
 scripts/check-pr-evidence.ts
 scripts/check-pr-evidence.test.ts
 scripts/check-tests-fail-on-base.ts
