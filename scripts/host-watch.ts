@@ -34,7 +34,9 @@ import { loadTopology } from './topology.ts';
 
 const GIB = 1024 ** 3;
 const KIB = 1024;
-const MINUTE_MS = 60_000;
+const SECOND_MS = 1000;
+const SECONDS_PER_MINUTE = 60;
+const MINUTE_MS = SECONDS_PER_MINUTE * SECOND_MS;
 const HOUR_MS = 60 * MINUTE_MS;
 const COMMAND_TIMEOUT_MS = 20_000;
 const MAX_BUFFER = 16 * 1024 * 1024;
@@ -209,7 +211,7 @@ async function listProcesses(pattern: RegExp): Promise<Proc[]> {
   return out.split('\n').map(line => /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(.*)$/.exec(line)).filter(match => match !== null)
     .filter(match => pattern.test(`${match[4]} ${match[5]}`))
     .map(match => ({ pid: Number(match[1]), name: basename(match[4]), rssBytes: Number(match[2]) * KIB,
-      ageMinutes: Number(match[3]) / 60, command: match[5] }));
+      ageMinutes: Number(match[3]) / SECONDS_PER_MINUTE, command: match[5] }));
 }
 
 function ageMinutes(path: string, now: number): number {
@@ -278,10 +280,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let previous = new Map<string, string>();
   for (;;) {
     const next = evaluate({ sample: await sampleHost(config, slotIds), config, slotIds, state,
-      intervalMinutes: intervalSeconds / 60 });
+      intervalMinutes: intervalSeconds / SECONDS_PER_MINUTE });
     for (const line of transitions(previous, next)) console.log(line);
     previous = next;
     if (process.argv.includes('--once')) break;
-    await new Promise(done => setTimeout(done, intervalSeconds * 1000));
+    await new Promise(done => setTimeout(done, intervalSeconds * SECOND_MS));
   }
 }
