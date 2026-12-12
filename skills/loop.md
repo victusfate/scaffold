@@ -45,6 +45,12 @@ task suits which slot. Swapping resources edits that file, never the scheduled p
    Before claiming, run `node scripts/queue-host-status.ts admit <kind>` with the job's kind (its estimate is
    in the topology's `job_costs`); on `wait`, leave the slot free this tick.
 
+Keep `node scripts/host-watch.ts` running under the harness's background monitor while the loop runs (re-arm it
+when the monitor expires). It prints `ALERT <message>` when a host condition starts (low RAM or disk, a process
+over budget or outside every worktree, a quiet slot log, a long lock wait, idle hardware, stray worktrees, old
+dump folders, or a project check from `.agent/host-watch.json`'s `hook`) and `CLEARED <key>` when it ends, and
+never acts itself: act on each line, then keep working.
+
 The queue console's Slots panel reads the same file plus task status, so it is only as true as this bookkeeping.
 
 ## Reconcile lanes before dispatch
