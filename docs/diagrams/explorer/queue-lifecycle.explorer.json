@@ -3,7 +3,7 @@
   "lede": "The states a queue task passes through, from the owner's request to a merged PR.",
   "detail": "../generated/queue-lifecycle.svg",
   "sources": ["docs/diagrams/src/queue-lifecycle.mmd", "skills/queue.md", "skills/loop.md", "scripts/queue-model.ts", "scripts/queue-task-origin.ts"],
-  "reviewed": "b96fd8bd3aeb",
+  "reviewed": "3cf48beb2f47",
   "lanes": [
     { "id": "owner", "name": "Owner" },
     { "id": "queue", "name": "Queue" },

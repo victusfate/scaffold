@@ -2202,22 +2202,22 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Make active tasks match live subagents and resolve leftover worktrees.
   > \- End each run with the active-task count matching the live subagent count.
   >
-  > [`skills/loop.md:59`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L59)
+  > [`skills/loop.md:65`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L65)
 
 - **Confirmed**: Compare live handles, active tasks and the git worktree list
   > Compare current-session live subagent handles, queue \`\[&gt;\]\` tasks, and \`git worktree list\` every run.
   >
-  > [`skills/loop.md:52`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L52)
+  > [`skills/loop.md:58`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L58)
 
 - **Confirmed**: Task with no subagent: resume or park.
   > \- Active task without a running subagent: resume it, or park it with
   >
-  > [`skills/loop.md:55`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L55)
+  > [`skills/loop.md:61`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L61)
 
 - **Confirmed**: Zombie worktree: integrate, park or clean.
   > \- Worktree without a task or subagent: integrate, park, or clean it under the repository's branch rules.
   >
-  > [`skills/loop.md:58`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L58)
+  > [`skills/loop.md:64`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L64)
 
 - **Confirmed**: Orphan owner: adopt into a slot or park.
   > An active task whose owner is not a slot id is orphaned: adopt it
@@ -2227,7 +2227,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Tasks match subagents (live handles)
   > A subagent that replied and went idle is not a running lane; resolve each mismatch before spawning more work:
   >
-  > [`skills/loop.md:53`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L53)
+  > [`skills/loop.md:59`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L59)
 
 - **Confirmed**: Zombie worktree: A worktree an interrupted session left behind.
   > \- \*\*Reap zombie worktrees after an interrupted session.\*\* The normal merge step deletes each lane's
@@ -2242,7 +2242,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Active tasks = live subagents? (decision at the end of reconcile)
   > \- End each run with the active-task count matching the live subagent count.
   >
-  > [`skills/loop.md:59`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L59)
+  > [`skills/loop.md:65`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L65)
 
 - **Confirmed** (from the diagram): Legend: orphan owner = active task owned by a name that is no slot
   > is owned by its id, and an active task owned by a non-slot is flagged as orphaned. Orchestrator and subagents
@@ -2252,7 +2252,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Legend: handle = the session's own reference to a running subagent
   > Compare current-session live subagent handles, queue \`\[&gt;\]\` tasks, and \`git worktree list\` every run.
   >
-  > [`skills/loop.md:52`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L52)
+  > [`skills/loop.md:58`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L58)
 
 </details>
 
@@ -2342,7 +2342,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - Reconcile has a fourth mismatch the flow omits: a running subagent with no active task must have its task claimed or its assignment stopped.
   > \- Running subagent without an active task: claim its task or stop that owned assignment.
   >
-  > [`skills/loop.md:57`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L57)
+  > [`skills/loop.md:63`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L63)
 
 - When the harness names its own worktree branch, the branch must be linked with queue set right after dispatch; an unlinked active branch breaks the Slots panel.
   > harness names its own worktree branch, link it with \`queue set &lt;id&gt; branch &lt;b&gt;\` right after dispatch, in
@@ -2352,7 +2352,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - The slot list is the ceiling on concurrent subagents, alongside client slots, host limits and the memory guard.
   > Treat the topology's slot list as the ceiling on concurrent subagents; respect client slots, host limits, and the repo's memory guard.
   >
-  > [`skills/loop.md:61`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L61)
+  > [`skills/loop.md:67`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L67)
 
 - Worktree cleanup needs an ownership check first: staleness grants no authority, and the subagent must be verified as ended before cleaning.
   > session; verify ownership and actual subagent end before cleanup:
@@ -2372,7 +2372,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - A subagent that replied and went idle does not count as a running lane during reconcile.
   > A subagent that replied and went idle is not a running lane; resolve each mismatch before spawning more work:
   >
-  > [`skills/loop.md:53`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L53)
+  > [`skills/loop.md:59`](https://github.com/victusfate/scaffold/blob/main/skills/loop.md#L59)
 
 ## Glossary
 
