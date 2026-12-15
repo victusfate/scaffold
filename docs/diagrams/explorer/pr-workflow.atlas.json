@@ -456,8 +456,8 @@
         "anchor": "mapfile -t FILES < <(git ls-files | grep -E '\\.(js|mjs|ts|tsx|sh|py|rb|go)$' || true)",
         "before": 9,
         "count": 11,
-        "hash": "a95e89e71852",
-        "title": "Quality Gate: mechanical checks on all source files",
+        "hash": "de5322f793eb",
+        "title": "Quality Gate: mechanical checks on all source files, once the PR is ready (drafts skip)",
         "explain": "On PR open, update or reopen it lists every tracked js, mjs, ts, tsx, sh, py, rb and go file. If there are any, it runs scripts/check-quality-mechanical.sh on all of them.",
         "why": "This is the machine half of the quality bar; the 10/10 score from /simplify is model judgment made before the PR opens.",
         "kind": "enforces"

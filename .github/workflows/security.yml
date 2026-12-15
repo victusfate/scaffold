@@ -10,13 +10,16 @@ name: Security
 #   lockfile) · `# zizmor: ignore[<rule>]` on the workflow line.
 
 on:
+  # Draft PRs skip the scan; it runs when the PR is marked ready, so it still gates every merge.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
 
 jobs:
   scan:
+    if: ${{ !github.event.pull_request.draft }}
     name: Security scan
     runs-on: ubuntu-latest
     timeout-minutes: 5

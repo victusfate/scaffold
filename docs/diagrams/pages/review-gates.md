@@ -416,12 +416,12 @@ fi
 
 **Why it matters.** Any commit made after the fixer's pass goes through this hook when hooks are enabled, so the mechanical part of the structural check is re-run by code. The correctness re-check and the rubric scores are still done by an agent.
 
-#### Quality Gate workflow: mechanical checks on every pull request
+#### Quality Gate workflow: mechanical checks on every ready (non-draft) pull request
 
 *Enforces the rule.* On a pull request being opened or updated, the job checks out the code, lists every tracked source file, and runs the mechanical check on all of them. The job fails if the script reports any violation.
 
 ```yaml
-  mechanical:
+    if: ${{ !github.event.pull_request.draft }}
     name: Mechanical checks
     runs-on: ubuntu-latest
     steps:
@@ -434,7 +434,7 @@ fi
           [ ${#FILES[@]} -gt 0 ] && bash scripts/check-quality-mechanical.sh "${FILES[@]}"
 ```
 
-[`.github/workflows/quality.yml:11-21`](https://github.com/victusfate/scaffold/blob/main/.github/workflows/quality.yml#L11-L21)
+[`.github/workflows/quality.yml:14-24`](https://github.com/victusfate/scaffold/blob/main/.github/workflows/quality.yml#L14-L24)
 
 **Why it matters.** This is the hosted backstop for the mechanical criteria: a violation the local review missed still blocks the PR. It checks all files, not just the diff.
 

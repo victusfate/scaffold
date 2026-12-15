@@ -483,8 +483,8 @@
         "anchor": "mapfile -t FILES < <(git ls-files | grep -E '\\.(js|mjs|ts|tsx|sh|py|rb|go)$' || true)",
         "before": 9,
         "count": 11,
-        "hash": "a95e89e71852",
-        "title": "Quality Gate workflow: mechanical checks on every pull request",
+        "hash": "de5322f793eb",
+        "title": "Quality Gate workflow: mechanical checks on every ready (non-draft) pull request",
         "explain": "On a pull request being opened or updated, the job checks out the code, lists every tracked source file, and runs the mechanical check on all of them. The job fails if the script reports any violation.",
         "why": "This is the hosted backstop for the mechanical criteria: a violation the local review missed still blocks the PR. It checks all files, not just the diff.",
         "kind": "enforces"

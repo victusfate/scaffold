@@ -308,12 +308,12 @@ emit() { echo "$1"; VIOLATIONS=$((VIOLATIONS + 1)); }
 
 </details>
 
-#### Quality Gate workflow: mechanical checks on all tracked source
+#### Quality Gate workflow: mechanical checks on all tracked source (ready PRs; drafts skip)
 
 *Enforces the rule.* On every pull request the job lists all tracked js, mjs, ts, tsx, sh, py, rb and go files with git ls-files. It passes the whole list to check-quality-mechanical.sh. Any violation makes the script exit 1, which fails the job.
 
 ```yaml
-  mechanical:
+    if: ${{ !github.event.pull_request.draft }}
     name: Mechanical checks
     runs-on: ubuntu-latest
     steps:
@@ -326,7 +326,7 @@ emit() { echo "$1"; VIOLATIONS=$((VIOLATIONS + 1)); }
           [ ${#FILES[@]} -gt 0 ] && bash scripts/check-quality-mechanical.sh "${FILES[@]}"
 ```
 
-[`.github/workflows/quality.yml:11-21`](https://github.com/victusfate/scaffold/blob/main/.github/workflows/quality.yml#L11-L21)
+[`.github/workflows/quality.yml:14-24`](https://github.com/victusfate/scaffold/blob/main/.github/workflows/quality.yml#L14-L24)
 
 **Why it matters.** Re-runs the mechanical rubric rules on the PR. If the refiner pass left a mechanical violation, this job fails even though the agents reported 10/10.
 

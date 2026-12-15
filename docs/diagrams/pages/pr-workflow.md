@@ -319,12 +319,12 @@ jobs:
 
 **Why it matters.** A second hosted check on the PR head, separate from the tests. A PR that passes tests but breaks types or boundaries stops here.
 
-#### Quality Gate: mechanical checks on all source files
+#### Quality Gate: mechanical checks on all source files, once the PR is ready (drafts skip)
 
 *Enforces the rule.* On PR open, update or reopen it lists every tracked js, mjs, ts, tsx, sh, py, rb and go file. If there are any, it runs scripts/check-quality-mechanical.sh on all of them.
 
 ```yaml
-  mechanical:
+    if: ${{ !github.event.pull_request.draft }}
     name: Mechanical checks
     runs-on: ubuntu-latest
     steps:
@@ -337,7 +337,7 @@ jobs:
           [ ${#FILES[@]} -gt 0 ] && bash scripts/check-quality-mechanical.sh "${FILES[@]}"
 ```
 
-[`.github/workflows/quality.yml:11-21`](https://github.com/victusfate/scaffold/blob/main/.github/workflows/quality.yml#L11-L21)
+[`.github/workflows/quality.yml:14-24`](https://github.com/victusfate/scaffold/blob/main/.github/workflows/quality.yml#L14-L24)
 
 **Why it matters.** This is the machine half of the quality bar; the 10/10 score from /simplify is model judgment made before the PR opens.
 
@@ -371,7 +371,7 @@ jobs:
           fi
 ```
 
-[`.github/workflows/security.yml:37-59`](https://github.com/victusfate/scaffold/blob/main/.github/workflows/security.yml#L37-L59)
+[`.github/workflows/security.yml:40-62`](https://github.com/victusfate/scaffold/blob/main/.github/workflows/security.yml#L40-L62)
 
 **Why it matters.** This starts the 'Security scan' check that must pass before merge. Scanning only what the PR adds keeps it fast; osv-scanner and zizmor follow in the same step when lockfiles or workflows changed.
 
@@ -395,7 +395,7 @@ jobs:
           echo "security scan: clean"
 ```
 
-[`.github/workflows/security.yml:77-89`](https://github.com/victusfate/scaffold/blob/main/.github/workflows/security.yml#L77-L89)
+[`.github/workflows/security.yml:80-92`](https://github.com/victusfate/scaffold/blob/main/.github/workflows/security.yml#L80-L92)
 
 **Why it matters.** All three scanners report through this one exit, so the check's conclusion is a real pass or fail. The job runs on every pull request, so it is not skipped by a path filter.
 

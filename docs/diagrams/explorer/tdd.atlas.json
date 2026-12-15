@@ -570,8 +570,8 @@
         "anchor": "mapfile -t FILES < <(git ls-files | grep -E '\\.(js|mjs|ts|tsx|sh|py|rb|go)$' || true)",
         "before": 9,
         "count": 11,
-        "hash": "a95e89e71852",
-        "title": "Quality Gate workflow: mechanical checks on all tracked source",
+        "hash": "de5322f793eb",
+        "title": "Quality Gate workflow: mechanical checks on all tracked source (ready PRs; drafts skip)",
         "explain": "On every pull request the job lists all tracked js, mjs, ts, tsx, sh, py, rb and go files with git ls-files. It passes the whole list to check-quality-mechanical.sh. Any violation makes the script exit 1, which fails the job.",
         "why": "/code-refiner must leave every rubric score at 10/10. This job re-checks the three mechanical rules on the PR, for every source file and not only the ones the slice touched.",
         "kind": "enforces"

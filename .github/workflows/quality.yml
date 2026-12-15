@@ -1,14 +1,17 @@
 name: Quality Gate
 
 on:
+  # Draft PRs run nothing here: the local preflight is the gate while work is in progress, and
+  # Actions confirm once the PR is marked ready (AGENTS.md "Integrate locally").
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
 
 jobs:
   mechanical:
+    if: ${{ !github.event.pull_request.draft }}
     name: Mechanical checks
     runs-on: ubuntu-latest
     steps:
@@ -21,6 +24,7 @@ jobs:
           [ ${#FILES[@]} -gt 0 ] && bash scripts/check-quality-mechanical.sh "${FILES[@]}"
 
   shellcheck:
+    if: ${{ !github.event.pull_request.draft }}
     name: Shellcheck (dogfood)
     runs-on: ubuntu-latest
     steps:
