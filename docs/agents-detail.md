@@ -946,6 +946,18 @@ Full rationale and pilot plan: [`docs/knowledge-architecture.md`](docs/knowledge
   the origin as a `requested-by:human` tag (`scripts/queue-task-origin.ts`); the quote is
   unauthenticated text, so only quote real words, as with owner sign-offs. (Owner: "only I can
   authorize new tasks / you can augment existing tasks".)
+- **Every owner work request is a task, tracked to the end.** When the owner asks for work — in chat,
+  on an answers page, or through an in-game or in-app bug report — add the task right then, quoting
+  their words (`--requested`), under a parent when one fits. Nothing the owner asked for lives only in
+  a scratch list, a plan or a chat summary. A dispatched lane claims its task
+  (`claim <id> --worker <slot> --branch <b>`); a lane stopped with work parks it with a resume note
+  (`park <id> --branch <b> --resume "..."`); an integrated lane closes it (`done <id>`). Briefs, merge
+  commits and owner reports cite the task id, and any working list the orchestrator keeps is a view of
+  the queue, not a second source of truth. Priority is the queue order, which the owner can see and
+  reorder (the queue console, or a published board that the orchestrator applies on its tick). This is
+  what lets a resumed session pick up with full context. (Owner: "everything we are doing now and in
+  the future must be tasks ... that way when we resume our agents can immediately jump right in with
+  proper context and history"; "and we can prioritize and visualize tasks".)
 - **Time-box tasks; no forever tasks.** Each task gets a fixed budget of worker time (default 4–6
   hours, or the owner's own box). The worker brief states the box and ONE concrete outcome with a stop
   condition, and says workers never create tasks. The orchestrator checks lane run age every loop

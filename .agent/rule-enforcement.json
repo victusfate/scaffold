@@ -43,7 +43,7 @@
     },
     "f8f13ffc": {
       "by": "scripts/check-handoff.ts",
-      "note": "rejects shell syntax inside [verified: …] tags"
+      "note": "rejects shell syntax inside [verified: \u2026] tags"
     },
     "1834dbec": {
       "by": "judgment"
@@ -68,6 +68,14 @@
     "d369ddff": {
       "by": "judgment",
       "note": "the harness itself prompts on variable rm; scripts/expand-rm.ts (tested) produces the literal line"
+    },
+    "2519364e": {
+      "by": "scripts/queue-task-origin.ts",
+      "note": "agent-created tasks need a --requested owner quote or --parent; origin recorded as requested-by:human"
+    },
+    "94242b6d": {
+      "by": "judgment",
+      "note": "whether an owner request reached the queue is decided by reading the conversation"
     }
   }
 }

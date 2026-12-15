@@ -71,8 +71,8 @@ and escalate a real blocker with evidence.
   by code; promote repeated judgment to a check; gate model output that drives decisions; mechanical results win.
 - **Done requires evidence** (PR, test ids, commit, scope), which goes stale when covered files change. Keep
   current facts in types, contracts and source-derived evidence; docs record intent, comments explain why.
-- **Only the owner creates tasks:** add one only when the owner explicitly asks, quoting their words
-  (`--requested`); otherwise augment an existing task. A child (`--parent`) is no exception; findings go to the
+- **Only the owner creates tasks:** each owner work request becomes one at once, quoting their words
+  (`--requested`); lanes claim, park and finish it by id. Otherwise augment an existing task. A child (`--parent`) is no exception; findings go to the
   owner, never into new tasks. Record each owner decision when made, with an id and the owner's words, no broader than those words.
 → [veracity](docs/agents-detail.md#veracity--done-means-reachable-not-just-built) ·
 [deterministic](docs/agents-detail.md#deterministic-first--code-over-model-judgment) ·

@@ -5,10 +5,10 @@
       "node": "request",
       "origin": "spec",
       "kind": "role",
-      "claim": "Only the owner creates tasks; the agent records the request in the queue.",
+      "claim": "Only the owner creates tasks; each owner work request is recorded in the queue at once and tracked to done.",
       "verdict": "confirmed",
       "file": "AGENTS.md",
-      "quote": "**Only the owner creates tasks:** add one only when the owner explicitly asks, quoting their words"
+      "quote": "**Only the owner creates tasks:** each owner work request becomes one at once, quoting their words"
     },
     {
       "node": "request",
