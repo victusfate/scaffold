@@ -46,7 +46,7 @@ export function drift(d: Drift, limits: Limits = { maxDays: MAX_DAYS, maxCommits
   return errors;
 }
 
-/** Check-run names a workflow's jobs report: the job's `name:` when set, else its id. Matrix suffixes are not modelled. */
+/** Check-run names a workflow's jobs report: the job's `name:` when set, else its id. A matrix job reports `<name> (<values>)`. */
 export function jobNames(yaml: string): string[] {
   const names: string[] = [];
   const lines = yaml.split('\n');
@@ -75,7 +75,8 @@ export function hostedPrJobs(dir = WORKFLOWS): string[] {
 }
 
 export function requiredErrors(required: string[], emitted: string[]): string[] {
-  return required.filter((c) => !emitted.includes(c))
+  const emits = (c: string) => emitted.some((j) => c === j || c.startsWith(`${j} (`));
+  return required.filter((c) => !emits(c))
     .map((c) => `required check "${c}" is emitted by no workflow job: every PR to main blocks; require a job that exists (jobs: ${emitted.join(', ') || 'none'})`);
 }
 

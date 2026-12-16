@@ -31,6 +31,9 @@ assert.deepEqual(requiredErrors(['Mechanical checks'], ['Mechanical checks', 'sh
 const stale = requiredErrors(['ci', 'quality', 'Mechanical checks'], ['Mechanical checks']);
 assert.equal(stale.length, 2);
 assert.match(stale[0], /required check "ci" is emitted by no workflow job/);
+// A matrix job reports one check per leg, `<job> (<values>)`.
+assert.deepEqual(requiredErrors(['loop (ubuntu-latest)'], ['loop']), []);
+assert.equal(requiredErrors(['looper (x)'], ['loop']).length, 1);
 
 // Hosted PR jobs come only from workflows that run on pull requests.
 const dir = mkdtempSync(join(tmpdir(), 'main-path-'));
