@@ -104,3 +104,4 @@ scripts/explorer-atlas-markdown.ts
 .github/workflows/dependency-watch.yml
 .github/dependency-watch/
 .github/dependabot.yml
+.agent/local-gate.json

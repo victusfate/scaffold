@@ -115,6 +115,12 @@ export function interactiveHtml(svg: string, title: string, template: string): s
 // needs --no-sandbox, passed via a temp puppeteer config; (2) portable mode (the default) emits
 // SVG-text labels (htmlLabels:false) via a temp mermaid config. Temp files are
 // cleaned up after the run.
+/** Windows ships npx as npx.cmd, which Node only spawns through a shell; quote args that hold spaces there. */
+function runNpx(args: string[]): void {
+  if (process.platform !== 'win32') { execFileSync('npx', args, { stdio: ['ignore', 'inherit', 'inherit'] }); return; }
+  execFileSync('npx.cmd', args.map((a) => (/\s/.test(a) ? `"${a}"` : a)), { stdio: ['ignore', 'inherit', 'inherit'], shell: true });
+}
+
 function runMmdc(input: string, output: string, opts: { portable?: boolean; scale?: number; background?: string } = {}): void {
   const args = ['-y', '@mermaid-js/mermaid-cli', '-i', input, '-o', output];
   if (opts.scale) args.push('-s', String(opts.scale));
@@ -132,7 +138,7 @@ function runMmdc(input: string, output: string, opts: { portable?: boolean; scal
     args.push('-p', pcfg); temps.push(pcfg);
   }
   try {
-    execFileSync('npx', args, { stdio: ['ignore', 'inherit', 'inherit'] });
+    runNpx(args);
   } finally {
     for (const f of temps) { try { rmSync(f); } catch { /* best effort */ } }
   }

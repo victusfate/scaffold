@@ -123,7 +123,7 @@ fi
     "test:node": "node --test --test-concurrency=1 'scripts/**/*.test.ts' 'tools/**/*.test.ts' 'lib/**/*.test.ts'",
     "test:tools": "tools/hoist-skill/test && tools/sync/test && node tools/linter-setup/test && node tools/dependency-watch/test",
     "test:shell": "for f in scripts/test-*.sh; do [ \"$f\" = scripts/test-read-once.sh ] || bash \"$f\" || exit 1; done",
-    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-guidelines.ts && node scripts/check-ratchet.ts && node scripts/rule-inventory.ts --check && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
+    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-main-path.ts local && node scripts/check-guidelines.ts && node scripts/check-ratchet.ts && node scripts/rule-inventory.ts --check && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
 ```
 
 [`package.json:8-13`](https://github.com/victusfate/scaffold/blob/main/package.json#L8-L13)
@@ -629,7 +629,7 @@ The PR workflow page matches skills/create-pr.md and AGENTS.md closely: every ga
 
 | Confirmed | Partly | Not found | Contradicted | In the source, not shown in the flow | Code excerpts |
 |---:|---:|---:|---:|---:|---:|
-| 33 | 2 | 0 | 0 | 8 | 13 |
+| 35 | 2 | 0 | 0 | 8 | 13 |
 
 An agent judged each claim against the source; each quote is found in its file when this page is built.
 
@@ -641,14 +641,14 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Pull the latest main and cut a fresh branch for one independent task.
   > \1. Pull latest main: \`git checkout main &amp;&amp; git pull origin main\`
   >
-  > [`docs/agents-detail.md:716`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L716)
+  > [`docs/agents-detail.md:726`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L726)
 
   AGENTS.md says "cut a fresh branch before the next task" but the explicit pull-main step is only in docs/agents-detail.md, which is not a listed source.
 
 - **Confirmed**: One task per PR and merge cycle.
   > \*\*One independent task per PR/merge cycle.\*\* Validate locally, open the PR, verify real required checks on the
   >
-  > [`docs/agents-detail.md:691`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L691)
+  > [`docs/agents-detail.md:692`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L692)
 
 - **Confirmed**: branch → local: Task built on the branch (payload: commits)
   > \- No commits ahead of main → stop; there is nothing to PR.
@@ -759,7 +759,7 @@ An agent judged each claim against the source; each quote is found in its file w
 ### Verify checks: checks
 
 <details>
-<summary>8 confirmed, with the supporting line</summary>
+<summary>9 confirmed, with the supporting line</summary>
 
 - **Confirmed**: Read the actual check conclusions on the final head, not the merge button.
   > \- \*\*Read the actual check conclusions, not the merge button\*\* (\`gh pr checks &lt;pr&gt;\`;
@@ -801,6 +801,11 @@ An agent judged each claim against the source; each quote is found in its file w
   >
   > [`AGENTS.md:94`](https://github.com/victusfate/scaffold/blob/main/AGENTS.md#L94)
 
+- **Confirmed** (from the diagram): check-main-path required + local: required checks name real jobs, each hosted job has a local twin
+  > Three checks keep that path honest: \`drift\` fails when the working branch holds unmerged work
+  >
+  > [`docs/agents-detail.md:709`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L709)
+
 </details>
 
 ### Authorized merge: checks
@@ -808,7 +813,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly**: Confirm the PR is MERGED, pull main, and cut a fresh branch before the next task.
   > the task. Confirm the merge and cut a fresh branch before the next task. Never commit feature work to main.
   >
-  > [`docs/agents-detail.md:693`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L693)
+  > [`docs/agents-detail.md:694`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L694)
 
   The listed sources say confirm the merge and cut a fresh branch; the "pull main" step is only in docs/agents-detail.md (PR Workflow step 7), not a listed source.
 
@@ -820,12 +825,12 @@ An agent judged each claim against the source; each quote is found in its file w
   The gate is real, but the source defines what happens without authorization and the diagram draws no "no" path.
 
 <details>
-<summary>5 confirmed, with the supporting line</summary>
+<summary>6 confirmed, with the supporting line</summary>
 
 - **Confirmed**: With the owner's explicit authorization, the orchestrator squash-merges it onto main as one commit.
   > final head, and merge \*\*only with explicit authorization\*\* (a PR is not approval). A failed gate stays part of
   >
-  > [`docs/agents-detail.md:692`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L692)
+  > [`docs/agents-detail.md:693`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L693)
 
 - **Confirmed**: A PR is not approval.
   > PR creation is not merge authorization. In the default queue flow, the orchestrator keeps this task current until local and required hosted
@@ -840,14 +845,19 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Squash merge: One PR lands as one commit on main.
   > \*\*Merge by squash:\*\* one commit per PR on main, titled with the PR title; publication follows
   >
-  > [`docs/agents-detail.md:694`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L694)
+  > [`docs/agents-detail.md:695`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L695)
 
 - **Confirmed** (from the diagram): Fresh branch from updated main
   > the current task; never grow the branch with another feature to defer it. Confirm the actual merge and
   >
-  > [`docs/agents-detail.md:710`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L710)
+  > [`docs/agents-detail.md:720`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L720)
 
   "From updated main" is spelled out only in docs/agents-detail.md (next line: "cut a fresh branch from updated main"), not a listed source; AGENTS.md says only "cut a fresh branch".
+
+- **Confirmed** (from the diagram): Releases package from origin/main only; check-main-path drift each tick
+  > on main; releases, deploys and store uploads package from \`origin/main\` and refuse any other commit, never from a
+  >
+  > [`docs/agents-detail.md:708`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L708)
 
 </details>
 
@@ -886,12 +896,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - Roll-up jobs must be made to fail closed, and a local receipt lets hosted CI skip a check only where the local scope covers the hosted scope.
   > command's own exit, and make roll-up jobs fail closed (\`if: always()\` plus a guard). \*\*Handoffs live only on
   >
-  > [`docs/agents-detail.md:697`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L697)
+  > [`docs/agents-detail.md:698`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L698)
 
 - A failed gate stays part of the current task; it is not deferred by starting another feature.
   > final head, and merge \*\*only with explicit authorization\*\* (a PR is not approval). A failed gate stays part of
   >
-  > [`docs/agents-detail.md:692`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L692)
+  > [`docs/agents-detail.md:693`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L693)
 
 ## Glossary
 

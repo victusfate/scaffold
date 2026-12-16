@@ -263,7 +263,7 @@ staged() { git diff --cached --name-only --diff-filter=ACMR -z -- "$@"; }
     "test:node": "node --test --test-concurrency=1 'scripts/**/*.test.ts' 'tools/**/*.test.ts' 'lib/**/*.test.ts'",
     "test:tools": "tools/hoist-skill/test && tools/sync/test && node tools/linter-setup/test && node tools/dependency-watch/test",
     "test:shell": "for f in scripts/test-*.sh; do [ \"$f\" = scripts/test-read-once.sh ] || bash \"$f\" || exit 1; done",
-    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-guidelines.ts && node scripts/check-ratchet.ts && node scripts/rule-inventory.ts --check && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
+    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-main-path.ts local && node scripts/check-guidelines.ts && node scripts/check-ratchet.ts && node scripts/rule-inventory.ts --check && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
     "test:integration": "RUN_INTEGRATION=1 tools/hoist-skill/test-integration && RUN_INTEGRATION=1 tools/sync/test-integration && RUN_INTEGRATION=1 tools/linter-setup/test-integration",
 ```
 
@@ -788,7 +788,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Legend slug: short kebab-case name of the feature's docs folder
   > Feature-slug rule: kebab-case, drop articles, keep it under \~30 chars.
   >
-  > [`docs/agents-detail.md:652`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L652)
+  > [`docs/agents-detail.md:653`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L653)
 
   The sources use the slug as the docs folder name but never say kebab-case; that rule is in docs/agents-detail.md, which would need adding to sources.
 

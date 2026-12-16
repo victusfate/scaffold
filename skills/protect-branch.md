@@ -29,6 +29,16 @@ ls CODEOWNERS 2>/dev/null && echo "codeowners: exists" || echo "codeowners: miss
 - If `ci.yml` missing: warn that the `verify` status check won't exist until it's present and has run on at least one PR targeting main.
 - If `CODEOWNERS` missing: note it should be added — scaffold ships one at repo root.
 
+### Step 2b — required checks must name jobs that exist
+
+```bash
+node scripts/check-main-path.ts required
+```
+
+A required status-check context that no workflow job emits (a renamed or deleted job) blocks every PR to main
+forever, and drafts hide it because CI skips them. On FAIL, list the stale contexts and the current job names, and
+ask the user before changing protection.
+
 ### Step 3 — open the URL
 
 ```bash

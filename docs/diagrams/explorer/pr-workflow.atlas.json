@@ -319,6 +319,24 @@
       "verdict": "confirmed",
       "file": "skills/create-pr.md",
       "quote": "Under the two-tier CI model, GitHub Actions runs instant unit checks only; heavy integration gates (too slow or"
+    },
+    {
+      "node": "checks",
+      "origin": "diagram",
+      "kind": "box",
+      "claim": "check-main-path required + local: required checks name real jobs, each hosted job has a local twin",
+      "verdict": "confirmed",
+      "file": "docs/agents-detail.md",
+      "quote": "Three checks keep that path honest: `drift` fails when the working branch holds unmerged work"
+    },
+    {
+      "node": "merge",
+      "origin": "diagram",
+      "kind": "box",
+      "claim": "Releases package from origin/main only; check-main-path drift each tick",
+      "verdict": "confirmed",
+      "file": "docs/agents-detail.md",
+      "quote": "on main; releases, deploys and store uploads package from `origin/main` and refuse any other commit, never from a"
     }
   ],
   "missing": [
@@ -384,7 +402,7 @@
         "anchor": "\"test:checks\": \"node scripts/check-resolvable.ts --strict",
         "before": 5,
         "count": 6,
-        "hash": "8457dd1bae84",
+        "hash": "a46e472d2917",
         "title": "npm test: the local test and check commands",
         "explain": "test runs four parts in order and stops at the first failure: the node tests one file at a time, the tool tests, every scripts/test-*.sh, and the repo checks (resolver, skills doc, agents detail, handoff, guidelines, explorer pages, diagrams, C4 files). test:integration is separate and needs RUN_INTEGRATION=1.",
         "why": "These are the commands the local gates run in this repo, and the same ones CI runs. The skill looks for `make ci` or scripts/ci-local.sh first; neither exists here, so the agent runs these directly.",

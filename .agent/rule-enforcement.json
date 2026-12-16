@@ -76,6 +76,21 @@
     "94242b6d": {
       "by": "judgment",
       "note": "whether an owner request reached the queue is decided by reading the conversation"
+    },
+    "b47b0efd": {
+      "by": "scripts/check-main-path.ts",
+      "note": "drift mode prints the line the report includes"
+    },
+    "ffae5191": {
+      "by": "scripts/check-main-path.ts"
+    },
+    "5414b301": {
+      "by": "scripts/check-main-path.ts",
+      "note": "drift, required and local modes; local runs in npm test"
+    },
+    "6ebaa2db": {
+      "by": "judgment",
+      "note": "each project's release script refuses non-main commits; no generic packaging step to check"
     }
   }
 }
