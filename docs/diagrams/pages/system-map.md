@@ -87,7 +87,7 @@ flowchart LR
 | [Agentic task queue](agentic-task-queue.md) | 25 | 0 | 0 | 0 | 8 | 14 |
 | [Feature chain](feature-chain.md) | 38 | 2 | 0 | 0 | 7 | 12 |
 | [TDD](tdd.md) | 43 | 3 | 0 | 0 | 4 | 11 |
-| [PR workflow](pr-workflow.md) | 33 | 2 | 0 | 0 | 8 | 13 |
+| [PR workflow](pr-workflow.md) | 35 | 2 | 0 | 0 | 8 | 13 |
 | [Review gates](review-gates.md) | 36 | 3 | 0 | 0 | 6 | 12 |
 | [QA](qa.md) | 41 | 0 | 0 | 0 | 10 | 6 |
 | [Investigate](investigate.md) | 32 | 1 | 0 | 0 | 6 | 6 |
@@ -97,7 +97,7 @@ flowchart LR
 | [Retro](retro.md) | 44 | 1 | 0 | 0 | 9 | 1 |
 | [Council](council.md) | 43 | 1 | 0 | 0 | 4 | 6 |
 | [Mind meld](mind-meld.md) | 45 | 1 | 0 | 0 | 7 | 14 |
-| **All flows** | **619** | **32** | **0** | **0** | **121** | **185** |
+| **All flows** | **621** | **32** | **0** | **0** | **121** | **185** |
 
 The verdicts and explanations were written by an agent and are judgments. Quotes and code are read from the repo when the pages are built, and `npm test` fails when a quoted line or an explained block of code changes.
 

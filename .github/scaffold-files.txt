@@ -6,6 +6,8 @@ AGENTS.md
 scripts/check-agents-detail.ts
 scripts/check-handoff.ts
 scripts/check-handoff.test.ts
+scripts/check-main-path.ts
+scripts/check-main-path.test.ts
 scripts/check-ratchet.ts
 scripts/check-ratchet.test.ts
 scripts/expand-rm.ts

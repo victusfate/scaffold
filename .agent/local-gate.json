@@ -1,0 +1,13 @@
+{
+  "_why": "Each hosted PR job and the local command that covers its scope (scripts/check-main-path.ts local). Hosted CI only confirms; the local gate is the merge gate.",
+  "covers": {
+    "verify": "npm test",
+    "loop": "npm test (scripts/agent-loop*.test.ts, queue-edit, queue-lock run under test:node)",
+    "integration": "npm run test:integration",
+    "lint": "npm run lint && npm run typecheck && node scripts/check-import-boundaries.ts",
+    "mind-meld-sandbox": "npm run test:mind-meld:sandbox",
+    "Mechanical checks": "bash scripts/check-quality-mechanical.sh $(git ls-files '*.js' '*.mjs' '*.ts' '*.tsx' '*.sh' '*.py' '*.rb' '*.go')",
+    "Shellcheck (dogfood)": "shellcheck with the shipped config, as in .github/workflows/quality.yml",
+    "Security scan": "gitleaks, osv-scanner and zizmor on the changed files, as in .github/workflows/security.yml"
+  }
+}

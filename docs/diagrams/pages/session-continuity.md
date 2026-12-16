@@ -277,7 +277,7 @@ export function preMerge(path: string): string[] {
     "test:node": "node --test --test-concurrency=1 'scripts/**/*.test.ts' 'tools/**/*.test.ts' 'lib/**/*.test.ts'",
     "test:tools": "tools/hoist-skill/test && tools/sync/test && node tools/linter-setup/test && node tools/dependency-watch/test",
     "test:shell": "for f in scripts/test-*.sh; do [ \"$f\" = scripts/test-read-once.sh ] || bash \"$f\" || exit 1; done",
-    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-guidelines.ts && node scripts/check-ratchet.ts && node scripts/rule-inventory.ts --check && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
+    "test:checks": "node scripts/check-resolvable.ts --strict && node scripts/update-skills-doc.ts --check && node scripts/check-agents-detail.ts && node scripts/check-handoff.ts && node scripts/check-main-path.ts local && node scripts/check-guidelines.ts && node scripts/check-ratchet.ts && node scripts/rule-inventory.ts --check && node scripts/render-explorer-pages.ts --check && node scripts/render-diagrams.ts --check && node scripts/render-c4.ts --check",
     "test:integration": "RUN_INTEGRATION=1 tools/hoist-skill/test-integration && RUN_INTEGRATION=1 tools/sync/test-integration && RUN_INTEGRATION=1 tools/linter-setup/test-integration",
     "test:loop:integration": "RUN_INTEGRATION=1 node scripts/agent-loop.integration.test.ts",
     "lint": "eslint . --max-warnings 0",
@@ -631,7 +631,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (from the diagram): Stage 4 "Next session starts" (sync check, PR watch, claude -c) runs before stage 5 "/resume continues"
   > On your first response in a new session:
   >
-  > [`docs/agents-detail.md:513`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L513)
+  > [`docs/agents-detail.md:514`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L514)
 
   Session start steps and /resume are both in the sources, but no source orders them; the sequence is the diagram's own.
 
@@ -646,7 +646,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Session start also merges origin/main if behind and watches the branch's PR.
   > \2. \*\*PR watch\*\* — If the current branch has an open PR, subscribe to it with
   >
-  > [`docs/agents-detail.md:523`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L523)
+  > [`docs/agents-detail.md:524`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L524)
 
 - **Confirmed**: On the same machine, claude -c keeps the full chat history and is richer.
   > \- If \`claude -c\` (or \`pi -c\`) is available on \*this\* machine, mention it: full conversation
@@ -666,7 +666,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Work finished (PR)
   > poisoning). So the orchestrator's last commit before merging to main is \`git rm .pause/handoff.md\`
   >
-  > [`docs/agents-detail.md:759`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L759)
+  > [`docs/agents-detail.md:769`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L769)
 
 - **Confirmed**: claude -c: Reopens this exact chat on this machine (pi -c and agy -c in other harnesses).
   > &gt; Also: for full same-machine history use \`claude -c\` in Claude Code, \`pi -c\` under pi, or \`agy -c\` under agy.
@@ -676,7 +676,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): PR watch: subscribe or gh pr view
   > \`gh pr view\` and \`gh pr checks\`; this is a snapshot, not a webhook subscription.
   >
-  > [`docs/agents-detail.md:526`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L526)
+  > [`docs/agents-detail.md:527`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L527)
 
 </details>
 
@@ -693,7 +693,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Remove .pause/handoff.md with git rm, then check-handoff --pre-merge must pass on the merged head.
   > (\`chore: clear handoff before merge\`). \`node scripts/check-handoff.ts --pre-merge\` must exit 0 on the head
   >
-  > [`docs/agents-detail.md:760`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L760)
+  > [`docs/agents-detail.md:770`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L770)
 
 - **Confirmed**: The PR then lands on main by the repo's merge method; scaffold itself squashes.
   > gh pr merge &lt;pr&gt; --match-head-commit "$sha"   \# plus the repo's merge-method flag (--squash / --merge)
@@ -710,7 +710,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): main never carries a handoff (scaffold squash merges); legend: one PR lands as one commit on main
   > \*\*Merge by squash.\*\* Every PR merges to main as a single squash commit: \`gh pr merge &lt;n&gt; --squash\`
   >
-  > [`docs/agents-detail.md:724`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L724)
+  > [`docs/agents-detail.md:734`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L734)
 
 - **Confirmed** (from the diagram): Legend: pre-merge = check run just before a branch lands on main
   > node scripts/check-handoff.ts --pre-merge   \# must exit 0 on the head you merge
@@ -754,7 +754,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - Before clearing the handoff, anything worth keeping moves to the PR body, design.md or the decision registry, and the merge is pinned to the checked head with --match-head-commit.
   > being merged, and the merge uses that head (\`--match-head-commit\`). The decisions and facts it held belong
   >
-  > [`docs/agents-detail.md:761`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L761)
+  > [`docs/agents-detail.md:771`](https://github.com/victusfate/scaffold/blob/main/docs/agents-detail.md#L771)
 
 - /save pushes only after local preflight and under the process-ownership rule (only the authorized orchestrator publishes).
   > \- Publish the one working branch after local preflight, following

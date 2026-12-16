@@ -281,7 +281,8 @@ another client). Subagents never send it.
   page, dev blog, experiments, model galleries. Ship any gap as its own small
   merged change, deployed and checked in a real browser, before reporting.
 - **Contents.** Keep it skimmable and factual, with links:
-  1. **Merged into main:** PR number, title, one plain-language line each.
+  1. **Merged into main:** PR number, title, one plain-language line each. When nothing merged, say so and
+     include `node scripts/check-main-path.ts drift`'s line: work that ships but never reaches main is not done.
   2. **In progress:** lanes and tasks, with their state.
   3. **Needs your decision:** each item with a recommended option.
   4. **Problems and risks:** failing checks, regressions, blocked work.
@@ -702,6 +703,15 @@ runs in full.
 **The local preflight is the gate.** Integrate and verify locally (build, the full tests, lint, the security scan),
 then push. Hosted CI confirms what it can run; its limits (no engine, GPU, device or platform SDK, minutes caps)
 never define what gets tested, and a project's policy file says which checks only run locally.
+
+**Only main ships, and the path to it stays open** (`scripts/check-main-path.ts`). Work is complete when it is
+on main; releases, deploys and store uploads package from `origin/main` and refuse any other commit, never from a
+working branch. Three checks keep that path honest: `drift` fails when the working branch holds unmerged work
+older than two days or more than 200 commits (run it each loop tick and in status reports); `required` fails when
+branch protection or a ruleset requires a status-check context no workflow job emits, which blocks every PR
+forever and hides behind drafts that skip CI (run it after any workflow rename and before marking a PR ready);
+`local` fails when a hosted PR job has no local equivalent in `.agent/local-gate.json`, so a local PASS always
+means the PR passes.
 
 **Default: one independent task per PR/merge cycle.** Finish full acceptance, review and validate
 locally, create/update its PR, verify real required hosted checks on the final head, then merge **only

@@ -48,7 +48,8 @@ flowchart TB
     C2{"Required check skipped?<br/>suspect, not a pass"}:::gate
     C3["Capture the watch<br/>command's own exit"]:::gate
     C4["Security scan<br/>must pass"]:::gate
-    M1 --> C1 --> C2 --> C3 --> C4
+    C5["check-main-path required + local:<br/>required checks name real jobs,<br/>each hosted job has a local twin"]:::gate
+    M1 --> C1 --> C2 --> C3 --> C4 --> C5
   end
 
   subgraph MERGE["5 · Owner-authorized merge"]
@@ -62,7 +63,8 @@ flowchart TB
     direction TB
     N1["Confirm MERGED<br/>pull main"]:::git
     N2["Fresh branch from<br/>updated main"]:::git
-    N1 --> N2
+    N3["Releases package from<br/>origin/main only;<br/>check-main-path drift each tick"]:::gate
+    N1 --> N2 --> N3
   end
 
   BRANCH ==> LOCAL ==> OPEN ==> CHECKS ==> MERGE ==> NEXT
