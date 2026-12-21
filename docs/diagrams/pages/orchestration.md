@@ -1676,7 +1676,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: request → dispatch: Task waits in the queue (payload: queue task)
   > A resumed \`active\` task is preferred next wake; otherwise the topmost \*\*eligible\*\*
   >
-  > [`skills/queue.md:403`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L403)
+  > [`skills/queue.md:406`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L406)
 
 </details>
 
@@ -1769,7 +1769,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly**: Worktree: An isolated git checkout per worker, so workers never collide.
   > worktree add\|remove\|list &lt;id&gt;          \# isolated git worktree per task
   >
-  > [`skills/queue.md:143`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L143)
+  > [`skills/queue.md:146`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L146)
 
   The sources say worktrees are isolated, one per task or lane; "so workers never collide" is the page's own rationale.
 
@@ -1851,7 +1851,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: integrate → ship: Gates green, PR opened (payload: PR)
   > \3. Run \`/create-pr\`; inspect actual required hosted check conclusions on the final
   >
-  > [`skills/queue.md:349`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L349)
+  > [`skills/queue.md:352`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L352)
 
 </details>
 
@@ -1860,7 +1860,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (from the diagram): Owner authorized the merge? session or standing (only a "yes" exit is drawn)
   >    Creating a PR or draining a queue does \*\*not\*\* grant merge permission. Without
   >
-  > [`skills/queue.md:354`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L354)
+  > [`skills/queue.md:357`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L357)
 
   The gate is real, but the source also defines the "no" path (keep the ready PR, report, gate the next task), which the diagram omits.
 
@@ -1870,7 +1870,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: With the owner's session or standing authorization, the orchestrator squash-merges and queue advance records the delivery.
   > \4. Merge only with explicit session authorization or standing project policy.
   >
-  > [`skills/queue.md:353`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L353)
+  > [`skills/queue.md:356`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L356)
 
 - **Confirmed**: The PR lands on main as one squash commit.
   > \*\*Merge by squash:\*\* one commit per PR on main, titled with the PR title; publication follows
@@ -1880,7 +1880,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: queue advance --pr --branch records the merge and the fresh branch.
   > advance &lt;id&gt; --pr &lt;url&gt; --branch &lt;name&gt; \# root attests merged PR and fresh branch
   >
-  > [`skills/queue.md:134`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L134)
+  > [`skills/queue.md:137`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L137)
 
 </details>
 
@@ -1889,12 +1889,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - When merge authority is absent the orchestrator keeps the ready PR, reports the missing authorization and gates the next task; the flow shows only the authorized path.
   >    authority, keep the ready PR, report the missing authorization, and gate the
   >
-  > [`skills/queue.md:355`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L355)
+  > [`skills/queue.md:358`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L358)
 
 - A subagent never asks the user a question; on real ambiguity it fails the task with a needs-spec note instead of guessing or waiting.
   >   \*\*fails the task with a \`needs-spec: &lt;what's missing&gt;\` note\*\* (\`queue fail &lt;id&gt;
   >
-  > [`skills/queue.md:334`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L334)
+  > [`skills/queue.md:337`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L337)
 
 - Completed lane worktrees and branches are retired at integration, and zombie worktrees from interrupted sessions are reaped.
   > \- \*\*Retire completed artifacts at integration.\*\*
@@ -1909,7 +1909,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - queue advance checks nothing on GitHub; the orchestrator must verify the merge, branch and CI itself before calling it.
   > requires evidence references, but \*\*does not query GitHub, verify the branch,
   >
-  > [`skills/queue.md:369`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L369)
+  > [`skills/queue.md:372`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L372)
 
 - Every task is time-boxed (default 4–6 h of worker time): at the box the green part ships and the task closes or returns to the owner.
   > work is unbuilt: "exhausted" means built and reachable. \*\*Time-box every task\*\* (default 4–6 h of worker time, or
@@ -1919,7 +1919,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - done records implementation acceptance only, not a merge; the delivery gate remains until the PR merges.
   >    integrated branch. \`done\` records implementation acceptance, \*\*not a merge\*\*.
   >
-  > [`skills/queue.md:348`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L348)
+  > [`skills/queue.md:351`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L351)
 
 ## Glossary
 
