@@ -124,7 +124,10 @@ list | show <id>                       # overview | one task's full spec
 add "<title>" [flags]                  # append a task (flags below); --top to prepend
                                        #   agents: add --requested "<human words>" (tasks are human-owned; --parent adds lineage only)
 add-many                               # seed many tasks from stdin, one per line (same origin flags)
-set <id> <field> <value>               # edit a field (mode/slug/deps/files/validate/accept)
+set <id> <field> <value>               # edit a field (mode/slug/deps/files/validate/accept/note)
+                                       #   REPLACES the whole field, note included: it never appends. To add to a note,
+                                       #   read it with `show <id>` and pass "<old note> | <new text>", or the human's
+                                       #   --requested words recorded there are lost.
 next | ready                           # serial pick | fan-out candidate set (under the cap)
 tick                                    # serial loop entry: ownership check → begin → print task
 signal                                  # print DRAIN-WANTED iff drainable (Monitor poll; exit 0/3)

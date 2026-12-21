@@ -2268,7 +2268,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: The owner asks for work and the agent records it with the owner's words.
   > human-owned: an agent adds one only when the owner asked for it, quoting their words with
   >
-  > [`skills/queue.md:266`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L266)
+  > [`skills/queue.md:269`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L269)
 
 - **Confirmed**: queue add --requested stores the owner's words with a title, an accept note and an optional validate command.
   >   const note = \[parent &amp;&amp; \`Child of ${parent}.\`, requested &amp;&amp; \`Requested by a human: "${requested}"\`\].filter(Boolean).join(' ');
@@ -2300,7 +2300,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: The task waits its turn; a resumed active task goes first, then the top eligible line.
   > A resumed \`active\` task is preferred next wake; otherwise the topmost \*\*eligible\*\*
   >
-  > [`skills/queue.md:403`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L403)
+  > [`skills/queue.md:406`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L406)
 
 - **Confirmed**: Eligible: its deps are done, it is not held and delivery allows it.
   > return task.status === 'pending' &amp;&amp; !task.held &amp;&amp; deliveryAllows(q, task.id)
@@ -2310,7 +2310,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Waiting: a dep or gate is unfinished.
   > A \*\*gate\*\* is a task that everything else depends on: while it's unfinished,
   >
-  > [`skills/queue.md:156`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L156)
+  > [`skills/queue.md:159`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L159)
 
 - **Confirmed**: Held: set aside; the drain skips it until unheld.
   >  \* Park or unpark a task: held tasks stay pending but are never eligible, so
@@ -2325,12 +2325,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Gate: A task every other task depends on, used to block work temporarily.
   > is the mechanical form of a \*\*temporary priority block\*\* — e.g. the 2026
   >
-  > [`skills/queue.md:158`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L158)
+  > [`skills/queue.md:161`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L161)
 
 - **Confirmed** (from the diagram): waiting: a dep or gate is unfinished (gate / ungate)
   > Apply and lift blocks only with \`gate\` / \`ungate\`; \*\*never hand-edit \`queue.md\`
   >
-  > [`skills/queue.md:162`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L162)
+  > [`skills/queue.md:165`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L165)
 
 </details>
 
@@ -2347,7 +2347,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: tick marks the task active; claim --worker sets its owner to the worker or slot.
   >    \- otherwise it marks the current task \`active\` and prints a \`&lt;queue\_task&gt;\`
   >
-  > [`skills/queue.md:393`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L393)
+  > [`skills/queue.md:396`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L396)
 
 - **Confirmed**: release, or park --resume, returns it to pending.
   >  \* Park a task whose lane stopped with work in hand: it returns to pending (owner and lease cleared,
@@ -2357,17 +2357,17 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: The lease is the age of the claim, not a process id; tick never reclaims an expired lease, it stops and reports.
   > \`tick\` and \`ready\` never reclaim an expired lease: they exit 6 and leave the task active.
   >
-  > [`skills/queue.md:416`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L416)
+  > [`skills/queue.md:419`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L419)
 
 - **Confirmed**: active → outcome: Work finished (payload: validate result)
   > \3. \*\*Complete:\*\* \`queue done &lt;id&gt;\` (runs \`validate\`; refuses → counts as a failure)
   >
-  > [`skills/queue.md:397`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L397)
+  > [`skills/queue.md:400`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L400)
 
 - **Confirmed**: Lease: How long a claim has been held; not a process id.
   > for cleanup. \`owner\` is a queue label and \`startedAt\` is a lease clock; neither is a
   >
-  > [`skills/queue.md:413`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L413)
+  > [`skills/queue.md:416`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L416)
 
 - **Confirmed** (from the diagram): release --worker, or park --branch --resume [~] → back to pending
   >   \`node scripts/queue.ts park &lt;id&gt; --branch &lt;b&gt; --resume "&lt;next step&gt;"\` to preserve work and release ownership.
@@ -2386,7 +2386,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Partly** (from the diagram): fail below maxFailures → retry, back to pending
   > current delivery task: retries stay selected; terminal failure blocks advancement
   >
-  > [`skills/queue.md:405`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L405)
+  > [`skills/queue.md:408`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L408)
 
   True, but the diagram does not show that in per-task mode the retrying task stays the selected delivery task, while in batch mode it drops to the back.
 
@@ -2396,7 +2396,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: Running validate on done, or an explicit fail, decides done, retry or failed.
   > \3. \*\*Complete:\*\* \`queue done &lt;id&gt;\` (runs \`validate\`; refuses → counts as a failure)
   >
-  > [`skills/queue.md:397`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L397)
+  > [`skills/queue.md:400`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L400)
 
 - **Confirmed**: A failure below maxFailures goes back to pending for a retry.
   >  \* pending) until it reaches maxFailures, then goes terminal \`failed\`. Either way
@@ -2406,7 +2406,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: At maxFailures it is marked failed and stays visible; requeue revives it.
   > requeue &lt;id&gt;                           \# revive a failed task (pending again, failures cleared)
   >
-  > [`skills/queue.md:138`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L138)
+  > [`skills/queue.md:141`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L141)
 
 - **Confirmed**: A done task auto-archives to archive.md, but stays while unfinished work depends on it.
   > out of \`queue.md\`, so the live queue shrinks to empty as work finishes (a \`done\` task
@@ -2421,7 +2421,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: outcome → deliver: Done and archived (payload: PR)
   > \4. \*\*Deliver\*\* through the PR/merge/fresh-branch cycle above, then \`advance\`.
   >
-  > [`skills/queue.md:400`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L400)
+  > [`skills/queue.md:403`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L403)
 
 - **Confirmed**: maxFailures: The retry cap before a task fails for good.
   > \- \*\*config:\*\* \`status\` run/pause · \`interval\` wake cadence · \`maxFailures\` retry cap
@@ -2441,7 +2441,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed** (from the diagram): Legend validate: the task's own check command
   > \`--validate "&lt;cmd&gt;"\` · \`--accept "&lt;criteria&gt;"\` · \`--top\`. Override the view with
   >
-  > [`skills/queue.md:150`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L150)
+  > [`skills/queue.md:153`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L153)
 
 </details>
 
@@ -2453,27 +2453,27 @@ An agent judged each claim against the source; each quote is found in its file w
 - **Confirmed**: In per-task mode, the task's PR must merge before the queue moves on.
   > \5. Confirm the PR actually merged, update the target base (normally main), and
   >
-  > [`skills/queue.md:358`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L358)
+  > [`skills/queue.md:361`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L361)
 
 - **Confirmed**: PR, real checks, and the merge is authorized in session or by standing policy.
   > \4. Merge only with explicit session authorization or standing project policy.
   >
-  > [`skills/queue.md:353`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L353)
+  > [`skills/queue.md:356`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L356)
 
 - **Confirmed**: Then a fresh branch and queue advance --pr --branch.
   >    \`queue advance &lt;id&gt; --pr &lt;merged-pr-url&gt; --branch &lt;fresh-working-branch&gt;\`.
   >
-  > [`skills/queue.md:361`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L361)
+  > [`skills/queue.md:364`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L364)
 
 - **Confirmed**: tick exits 7 until the task is advanced; that means delivery is pending, not that the queue drained.
   > stop/start, and process restart do not release it. Exit \*\*7\*\* means delivery is
   >
-  > [`skills/queue.md:365`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L365)
+  > [`skills/queue.md:368`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L368)
 
 - **Confirmed**: advance: Records the merged PR and the fresh branch so the queue moves on.
   > advance &lt;id&gt; --pr &lt;url&gt; --branch &lt;name&gt; \# root attests merged PR and fresh branch
   >
-  > [`skills/queue.md:134`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L134)
+  > [`skills/queue.md:137`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L137)
 
 </details>
 
@@ -2482,17 +2482,17 @@ An agent judged each claim against the source; each quote is found in its file w
 - In per-task mode a failed task remains the current delivery task: retries stay selected and a terminal failure blocks the queue until it is repaired, requeued or the owner changes the plan.
   > current delivery task: retries stay selected; terminal failure blocks advancement
   >
-  > [`skills/queue.md:405`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L405)
+  > [`skills/queue.md:408`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L408)
 
 - A working agent never asks the user; an ambiguous task is failed with a needs-spec note, which is one of the ways a task reaches the fail path.
   > \2. \*\*No user input during a drain.\*\* Never ask; underspecified → \`fail\` with a
   >
-  > [`skills/queue.md:451`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L451)
+  > [`skills/queue.md:454`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L454)
 
 - Before a tick claims anything it can end without work: a stopped queue does nothing until queue start, and an idle queue ends the turn.
   >    \- \`STOPPED\` → do nothing (paused). \`IDLE\` → nothing eligible; end the turn.
   >
-  > [`skills/queue.md:390`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L390)
+  > [`skills/queue.md:393`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L393)
 
 - A pending task whose dependency failed can never become eligible; this deadlock state is not shown among the kinds of waiting.
   > /\*\* Pending tasks blocked by a dependency that failed (can never become eligible). \*/
@@ -2502,7 +2502,7 @@ An agent judged each claim against the source; each quote is found in its file w
 - advance is an acknowledgment that verifies nothing on GitHub; the orchestrator must confirm the merge, branch and CI before calling it.
   > requires evidence references, but \*\*does not query GitHub, verify the branch,
   >
-  > [`skills/queue.md:369`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L369)
+  > [`skills/queue.md:372`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L372)
 
 - Each loop run reconciles lanes before dispatch: an active task without a running subagent is resumed or parked, and an active task owned by a non-slot is adopted or parked.
   > \- Active task without a running subagent: resume it, or park it with
@@ -2512,12 +2512,12 @@ An agent judged each claim against the source; each quote is found in its file w
 - Without merge authority the ready PR is kept, the missing authorization is reported and the next task stays gated.
   >    authority, keep the ready PR, report the missing authorization, and gate the
   >
-  > [`skills/queue.md:355`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L355)
+  > [`skills/queue.md:358`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L358)
 
 - A bare agent add with neither --requested nor --parent is refused (exit 2).
   > the owner's request. A bare agent add exits 2.
   >
-  > [`skills/queue.md:269`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L269)
+  > [`skills/queue.md:272`](https://github.com/victusfate/scaffold/blob/main/skills/queue.md#L272)
 
 ## Glossary
 

@@ -6,7 +6,7 @@
 //   node scripts/queue.ts list                       # show the queue
 //   node scripts/queue.ts add "Do it" [flags]        # append a task (see flags below)
 //   node scripts/queue.ts add-many                   # seed tasks from stdin, one per line
-//   node scripts/queue.ts set <id> <field> <value>   # edit a task field
+//   node scripts/queue.ts set <id> <field> <value>   # edit a task field; REPLACES it (note too: never appends)
 //   node scripts/queue.ts show <id>                  # print a task's full spec
 //   node scripts/queue.ts next | ready               # serial pick | fan-out candidate set
 //   node scripts/queue.ts tick                       # serial loop entry (ownership-check→begin→print)
@@ -342,7 +342,7 @@ function dispatch(argv: string[], stdinItems?: string[]): number {
     }
     case 'set': {
       const [, field, ...v] = f.positionals;
-      if (!needId() || !field) { console.error('usage: queue set <id> <field> <value>'); return 1; }
+      if (!needId() || !field) { console.error('usage: queue set <id> <field> <value>  (replaces the field; for note, read it with show <id> and pass old | new)'); return 1; }
       if (!(SPEC_FLAGS as readonly string[]).includes(field) || (field === 'title' && !v.join(' ').trim())) {
         console.error('queue set: unsupported field or empty title'); return 1;
       }
